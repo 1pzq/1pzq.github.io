@@ -11,7 +11,7 @@ tags:
     - 心得体会
 ---
 
-# Fallback
+# 1.Fallback
 ### 下面是代码部分
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -101,3 +101,208 @@ receive() external payable {
 3.调用withdraw进行取款  
 ### 心得体会
 1.做题步骤：这是我第一次做题，最大的感受就是迷茫，当看到代码和要求的时候可以说
+***
+
+# 2.Fallout
+**代码部分**
+```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.6.0;
+
+import 'openzeppelin-contracts-06/math/SafeMath.sol';
+
+contract Fallout {
+  
+  using SafeMath for uint256;
+  mapping (address => uint) allocations;
+  address payable public owner;
+
+
+  /* constructor */
+  function Fal1out() public payable {
+    owner = msg.sender;
+    allocations[owner] = msg.value;
+  }
+
+  modifier onlyOwner {
+	        require(
+	            msg.sender == owner,
+	            "caller is not the owner"
+	        );
+	        _;
+	    }
+
+  function allocate() public payable {
+    allocations[msg.sender] = allocations[msg.sender].add(msg.value);
+  }
+  function sendAllocation(address payable allocator) public {
+    require(allocations[allocator] > 0);
+    allocator.transfer(allocations[allocator]);
+  }
+
+  function collectAllocations() public onlyOwner {
+    msg.sender.transfer(address(this).balance);
+  }
+
+  function allocatorBalance(address allocator) public view returns (uint) {
+    return allocations[allocator];
+  }
+}
+``
+### 解题思路以及步骤
+题目要求：获得合约的所有权
+**解题关键**
+```solidity
+```
+### 心得
+***
+
+# 3.Coin Filp
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+function Fal1out() public payable {
+    owner = msg.sender;
+    allocations[owner] = msg.value;
+  }
+
+```
+这个合约的名字为Fallout，这个函数的名字为Fal1out，很像是一个构造函数，所以我们可以通过调用这个函数来实现我们的目标
+1.写一个接口，
+```solidity
+progma solidity ^0.8;
+interface Fallout {
+    function owner() external view returns(address);
+    function Fal1out() external payable;
+}
+```
+### 心得
+1.关于0.6版本和0.8版本的构造函数的写法区别
+0.8版本
+```solidity
+contract Foo{
+    constructor(){
+}
+```
+0.6版本
+```solidity
+contract Foo{
+    function Foo(){} //构造函数与合约名字相同
+}
+```
+   
+2.
+***
+
+# 4.Telephone
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+```
+### 心得
+***
+
+# 5.Token
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+```
+### 心得
+***
+
+# 6.Delegation
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+```
+### 心得
+***
+
+# 7.Force
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+```
+### 心得
+***
+
+# 8.Vault
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+```
+### 心得
+***
+
+# 9.King
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+```
+### 心得
+***
+
+# 10.Re-entrancy
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+```
+### 心得
+***
+
+# 11.Elevator
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+```
+### 心得
+***
+
+# 12.Privacy
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+```
+### 心得
+***
+
+# 13.Gatekeeper One
+**代码部分**
+```solidity
+``
+### 解题思路以及步骤
+**解题关键**
+```solidity
+```
+### 心得
+***
