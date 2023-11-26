@@ -100,7 +100,7 @@ receive() external payable {
 2.利用Transact调用receive修改owner  
 3.调用withdraw进行取款  
 ### 心得体会
-1.做题步骤：这是我第一次做题，最大的感受就是迷茫，当看到代码和要求的时候可以说
+1.这道题还是蛮简单的，但是我觉得做题步骤和方法需要去有自己的一套方法
 ***
 
 
@@ -185,7 +185,7 @@ contract Foo{
    
 ***
 
-# 3.Coin Filp
+# 3.Coin Filp（伪随机数）
 **代码部分**
 ```solidity
 // SPDX-License-Identifier: MIT
@@ -223,7 +223,9 @@ contract CoinFlip {
 }
 ```
 ### 解题思路以及步骤
-目标是连续十次猜出正确结果
+1.目标是连续十次猜出正确结果
+2.我们在攻击合约里面创建一个函数flip，去调用目标合约里面的flip,放入我们guess为参数，接下来我们的目标就是获得guess的值
+3.如何获得guess的值，于是我们在攻击合约里面创建一个_guess函数用来获取guess的值，然后复制下用于guess生成的代码，然后返回结果
 **解题关键**
 1.创建一个Hack合约
 ```solidity
@@ -248,9 +250,10 @@ contract Hack{
 }
 
 ```
-这个合约的名字为Fallout，这个函数的名字为Fal1out，很像是一个构造函数，所以我们可以通过调用这个函数来实现我们的目标
 
 ### 心得
+1.关于伪随机数的一些理解：
+类似于真正的随机数序列，但实际上是通过确定的算法计算得到的。与真随机数相比较的话，伪随机数是通过确定性的、可重复的算法生成的。合约里面的体现就在于（通过这道题来看），如果是真正的随机数，合约会直接通过random来生成，而不会去用大量的计算来得到的
 
 ***
 # 4.Telephone
@@ -916,6 +919,35 @@ key = data.slice(0, 2 + 2*16)：对获取的数据进行切片操作，从 data 
 # 13.Gatekeeper One
 **源代码部分**
 ```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract GatekeeperOne {
+
+  address public entrant;
+
+  modifier gateOne() {
+    require(msg.sender != tx.origin);
+    _;
+  }
+
+  modifier gateTwo() {
+    require(gasleft() % 8191 == 0);
+    _;
+  }
+
+  modifier gateThree(bytes8 _gateKey) {
+      require(uint32(uint64(_gateKey)) == uint16(uint64(_gateKey)), "GatekeeperOne: invalid gateThree part one");
+      require(uint32(uint64(_gateKey)) != uint64(_gateKey), "GatekeeperOne: invalid gateThree part two");
+      require(uint32(uint64(_gateKey)) == uint16(uint160(tx.origin)), "GatekeeperOne: invalid gateThree part three");
+    _;
+  }
+
+  function enter(bytes8 _gateKey) public gateOne gateTwo gateThree(_gateKey) returns (bool) {
+    entrant = tx.origin;
+    return true;
+  }
+}
 
 ```
 
@@ -989,6 +1021,35 @@ contract GatekeeperOne {
 # 14.Gatekeeper Two
 **源代码部分**
 ```solidity
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.0;
+
+contract GatekeeperTwo {
+
+  address public entrant;
+
+  modifier gateOne() {
+    require(msg.sender != tx.origin);
+    _;
+  }
+
+  modifier gateTwo() {
+    uint x;
+    assembly { x := extcodesize(caller()) }
+    require(x == 0);
+    _;
+  }
+
+  modifier gateThree(bytes8 _gateKey) {
+    require(uint64(bytes8(keccak256(abi.encodePacked(msg.sender)))) ^ uint64(_gateKey) == type(uint64).max);
+    _;
+  }
+
+  function enter(bytes8 _gateKey) public gateOne gateTwo gateThree(_gateKey) returns (bool) {
+    entrant = tx.origin;
+    return true;
+  }
+}
 
 ```
 
@@ -1025,6 +1086,7 @@ contract Hack {
     }
 }
 ```
+
 
 ### 解题思路以及步骤
 1.这道题要求我们注册成为通行证，然后完成任务
@@ -1630,3 +1692,4 @@ contract Hack {
 ### 心得
 1.获得一个新的思路就是在没有检查执行是否成功的时候，可以通过将所以的gas全部消耗完来实现代码的不执行。
 ***
+
