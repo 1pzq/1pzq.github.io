@@ -1,6 +1,6 @@
 ---
 layout:     post
-title:      Git 代码回滚
+title:      
 subtitle:   回滚代码的正确姿势
 date:       2017-02-16
 author:     BY
