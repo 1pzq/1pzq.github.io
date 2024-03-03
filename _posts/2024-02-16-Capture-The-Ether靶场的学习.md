@@ -1,13 +1,13 @@
 ---
 layout:     post
 title:      
-subtitle:   回滚代码的正确姿势
+subtitle:   靶场的学习
 date:       2024-02-16
-author:     BY
+author:     蒲志秋
 header-img: img/post-bg-debug.png
 catalog: true
 tags:
-    - Mac
+    - 靶场
     - 终端
 ---
 
