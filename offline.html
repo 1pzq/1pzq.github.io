@@ -1,25 +1,14 @@
 ---
-layout: default
-description: "网络似乎出现了问题 😥"
-header-img: "img/404-bg.jpg"
-permalink: /offline.html
+layout: bento
+title: "Offline"
+nav_exclude: true
 ---
 
-
-<!-- Page Header -->
-<header class="intro-header" style="background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}')">
-	<div class="container">
-		<div class="row">
-			<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-				<div class="site-heading" id="tag-heading">
-					<h1>Offline</h1>
-					<span class="subheading">{{ page.description }}</span>
-				</div>
-			</div>
-		</div>
-	</div>
-</header>
-
-<script>
-	document.body.classList.add('page-fullscreen');
-</script>
+<section class="bt-grid">
+  <div class="bt-tile bt-span-12 bt-about-hero bt-reveal" style="text-align:center; align-items:center; padding:64px 32px;">
+    <p class="bt-kicker">NETWORK OFFLINE</p>
+    <h1 class="bt-about-title">当前处于离线状态</h1>
+    <p class="bt-about-lead">网络似乎断开了连接，恢复后刷新即可继续浏览。</p>
+    <a href="{{ site.baseurl }}/" class="bt-btn-primary"><span>重新尝试</span></a>
+  </div>
+</section>

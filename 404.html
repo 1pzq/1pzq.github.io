@@ -1,25 +1,15 @@
 ---
-layout: default
-description: "你来到了没有知识的荒原 🙊"
-header-img: "img/404-bg.jpg"
+layout: bento
+title: "404"
+nav_exclude: true
 permalink: /404.html
 ---
 
-
-<!-- Page Header -->
-<header class="intro-header" style="background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}')">
-	<div class="container">
-		<div class="row">
-			<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-				<div class="site-heading" id="tag-heading">
-					<h1>404</h1>
-					<span class="subheading">{{ page.description }}</span>
-				</div>
-			</div>
-		</div>
-	</div>
-</header>
-
-<script>
-	document.body.classList.add('page-fullscreen');
-</script>
+<section class="bt-grid">
+  <div class="bt-tile bt-span-12 bt-about-hero bt-reveal" style="text-align:center; align-items:center; padding:64px 32px;">
+    <p class="bt-kicker">PAGE NOT FOUND</p>
+    <h1 class="bt-about-title" style="font-size:clamp(3rem, 8vw, 5rem); margin:0;">404</h1>
+    <p class="bt-about-lead" style="max-width:420px;">你来到了没有知识的荒原，换条路逛逛吧。</p>
+    <a href="{{ site.baseurl }}/" class="bt-btn-primary"><span>返回首页画廊</span></a>
+  </div>
+</section>

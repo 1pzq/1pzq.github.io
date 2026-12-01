@@ -550,8 +550,126 @@
     }
   }
 
+  /* ------------------------------------------------------------
+   * 12. 文章详情页：阅读进度、字数统计、自动目录 TOC、代码复制、图片灯箱
+   * ---------------------------------------------------------- */
+  function initPostReader() {
+    var body = $('#bt-article-body');
+    if (!body) return;
+    var prose = $('.bt-prose', body) || body;
+
+    // 字数与阅读时长
+    var statEl = $('#bt-reading-stat');
+    if (statEl) {
+      var raw = (prose.innerText || '').trim();
+      var cn = (raw.match(/[\u4e00-\u9fa5]/g) || []).length;
+      var en = (raw.replace(/[\u4e00-\u9fa5]/g, ' ').match(/[a-zA-Z0-9]+/g) || []).length;
+      var words = cn + en;
+      var mins = Math.max(1, Math.round(cn / 320 + en / 200));
+      statEl.innerHTML = '<i class="fa fa-clock-o"></i><span>约 ' + words + ' 字 · 阅读 ' + mins + ' 分钟</span>';
+    }
+
+    // 顶部进度条 & 百分比
+    var bar = $('#bt-read-progress');
+    var pctEl = $('#bt-read-pct');
+    function updateProgress() {
+      var h = doc.documentElement.scrollHeight - win.innerHeight;
+      var p = h > 0 ? Math.min(1, Math.max(0, win.pageYOffset / h)) : 0;
+      if (bar) bar.style.transform = 'scaleX(' + p + ')';
+      if (pctEl) pctEl.textContent = Math.round(p * 100) + '%';
+    }
+    win.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    // 返回顶部按钮
+    var topBtn = $('#bt-scroll-top');
+    if (topBtn) {
+      topBtn.addEventListener('click', function () {
+        win.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    }
+
+    // 自动生成文章目录 TOC + 滚动高亮
+    var tocNav = $('#bt-toc-nav');
+    if (tocNav) {
+      var headings = $$('h1, h2, h3', prose);
+      if (!headings.length) {
+        tocNav.innerHTML = '<p class="bt-toc-empty">本文暂无小节标题</p>';
+      } else {
+        var links = [];
+        headings.forEach(function (h, i) {
+          if (!h.id) h.id = 'sec-' + (i + 1);
+          var a = doc.createElement('a');
+          a.className = 'bt-toc-link' + (h.tagName === 'H3' ? ' is-h3' : '');
+          a.href = '#' + h.id;
+          a.textContent = h.textContent.trim();
+          tocNav.appendChild(a);
+          links.push({ el: h, link: a });
+        });
+        function syncToc() {
+          var y = win.pageYOffset + 130;
+          var active = links[0];
+          for (var i = 0; i < links.length; i++) {
+            if (links[i].el.offsetTop <= y) active = links[i];
+          }
+          links.forEach(function (item) {
+            item.link.classList.toggle('is-active', item === active);
+          });
+        }
+        win.addEventListener('scroll', syncToc, { passive: true });
+        syncToc();
+      }
+    }
+
+    // 代码块一键复制
+    $$('div.highlighter-rouge, figure.highlight, .bt-prose > pre', body).forEach(function (block) {
+      if ($('.bt-code-copy', block)) return;
+      var btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'bt-code-copy';
+      btn.textContent = '复制';
+      btn.addEventListener('click', function () {
+        var code = $('pre', block) || block;
+        var text = code.innerText || '';
+        var done = function () {
+          btn.classList.add('is-done');
+          btn.textContent = '已复制';
+          setTimeout(function () {
+            btn.classList.remove('is-done');
+            btn.textContent = '复制';
+          }, 1500);
+        };
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(done);
+      });
+      block.appendChild(btn);
+    });
+
+    // 正文图片点击灯箱放大
+    $$('img', prose).forEach(function (img) {
+      if (img.closest('a')) return;
+      img.addEventListener('click', function () {
+        var box = doc.createElement('div');
+        box.className = 'bt-lightbox';
+        var big = doc.createElement('img');
+        big.src = img.currentSrc || img.src;
+        big.alt = img.alt || '';
+        box.appendChild(big);
+        doc.body.appendChild(box);
+        requestAnimationFrame(function () { box.classList.add('is-open'); });
+        function close() {
+          box.classList.remove('is-open');
+          doc.removeEventListener('keydown', onKey);
+          setTimeout(function () { box.remove(); }, 350);
+        }
+        function onKey(e) { if (e.key === 'Escape') close(); }
+        box.addEventListener('click', close);
+        doc.addEventListener('keydown', onKey);
+      });
+    });
+  }
+
   function boot() {
-    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initQuickPeek, initTilt, initReveal]
+    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initPostReader, initQuickPeek, initTilt, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });

@@ -1,14 +1,10 @@
 ---
-layout:     post
-title:      
-subtitle:   靶场的学习
-date:       2024-02-16
-author:     蒲志秋
-header-img: img/post-bg-debug.png
-catalog: true
+title: Capture The Ether 靶场的学习
+subtitle: 以太坊智能合约安全实战笔记
+date: 2024-02-16
 tags:
     - 靶场
-    - 终端
+    - Web3安全
 ---
 
 # Warmup

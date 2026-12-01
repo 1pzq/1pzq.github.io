@@ -1,228 +1,110 @@
 ---
-layout: default
+layout: bento
 ---
 
-<!-- Image to hack wechat -->
-<!-- <img src="/img/icon_wechat.png" width="0" height="0"> -->
-<!-- <img src="{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}" width="0" height="0"> -->
+<!-- 顶部极细阅读进度条 -->
+<div class="bt-read-progress" id="bt-read-progress" aria-hidden="true"></div>
 
-<!-- Post Header -->
-<style type="text/css">
-    header.intro-header{
-        position: relative;
-        background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}')
-    }
-
-    {% if page.header-mask %}
-    header.intro-header .header-mask{
-        width: 100%;
-        height: 100%;
-        position: absolute;
-        background: rgba(0,0,0, {{ page.header-mask }});
-    }
-    {% endif %}
-</style>
-<header class="intro-header" >
-    <div class="header-mask"></div>
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-                <div class="post-heading">
-                    <div class="tags">
-                        {% for tag in page.tags %}
-                        <a class="tag" href="{{ site.baseurl }}/tags/#{{ tag }}" title="{{ tag }}">{{ tag }}</a>
-                        {% endfor %}
-                    </div>
-                    <h1>{{ page.title }}</h1>
-                    {% comment %}
-                        always create a h2 for keeping the margin , Hux
-                    {% endcomment %}
-                    {% comment %} if page.subtitle {% endcomment %}
-                    <h2 class="subheading">{{ page.subtitle }}</h2>
-                    {% comment %} endif {% endcomment %}
-                    <span class="meta">Posted by {% if page.author %}{{ page.author }}{% else %}{{ site.title }}{% endif %} on {{ page.date | date: "%B %-d, %Y" }}</span>
-                </div>
-            </div>
-        </div>
+<!-- 文章头部 Bento 卡片 -->
+<section class="bt-grid">
+  <header class="bt-tile bt-span-12 bt-article-hero bt-reveal">
+    <div class="bt-article-hero-top">
+      <a class="bt-back-link" href="{{ site.baseurl }}/">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M11.5 8H4.5M7.5 4.5L4 8l3.5 3.5"/></svg>
+        <span>返回文章画廊</span>
+      </a>
+      <div class="bt-article-hero-tags">
+        {% for tag in page.tags %}
+        <a class="bt-mini-tag" href="{{ site.baseurl }}/tags/#{{ tag }}"># {{ tag }}</a>
+        {% endfor %}
+      </div>
     </div>
-</header>
 
-<!-- Post Content -->
-<article>
-    <div class="container">
-        <div class="row">
-
-    <!-- Post Container -->
-            <div class="
-                col-lg-8 col-lg-offset-2
-                col-md-10 col-md-offset-1
-                post-container">
-
-				{{ content }}
-
-                <hr style="visibility: hidden;">
-
-                <ul class="pager">
-                    {% if page.previous.url %}
-                    <li class="previous">
-                        <a href="{{ page.previous.url | prepend: site.baseurl | replace: '//', '/' }}" data-toggle="tooltip" data-placement="top" title="{{page.previous.title}}">
-                        Previous<br>
-                        <span>{{page.previous.title}}</span>
-                        </a>
-                    </li>
-                    {% endif %}
-                    {% if page.next.url %}
-                    <li class="next">
-                        <a href="{{ page.next.url | prepend: site.baseurl | replace: '//', '/' }}" data-toggle="tooltip" data-placement="top" title="{{page.next.title}}">
-                        Next<br>
-                        <span>{{page.next.title}}</span>
-                        </a>
-                    </li>
-                    {% endif %}
-                </ul>
-
-
-                <!--Gitalk评论start  -->
-                {% if site.gitalk.enable %}
-                <!-- 引入Gitalk评论插件  -->
-                <link rel="stylesheet" href="https://unpkg.com/gitalk/dist/gitalk.css">
-                <script src="https://unpkg.com/gitalk@latest/dist/gitalk.min.js"></script>
-                <div id="gitalk-container"></div>
-                <!-- 引入一个生产md5的js，用于对id值进行处理，防止其过长 -->
-                <!-- Thank DF:https://github.com/NSDingFan/NSDingFan.github.io/issues/3#issuecomment-407496538 -->
-                <script src="{{ site.baseurl }}/js/md5.min.js"></script>
-                <script type="text/javascript">
-                    var gitalk = new Gitalk({
-                    clientID: '{{site.gitalk.clientID}}',
-                    clientSecret: '{{site.gitalk.clientSecret}}',
-                    repo: '{{site.gitalk.repo}}',
-                    owner: '{{site.gitalk.owner}}',
-                    admin: ['{{site.gitalk.admin}}'],
-                    distractionFreeMode: {{site.gitalk.distractionFreeMode}},
-                    id: md5(location.pathname),
-                    });
-                    gitalk.render('gitalk-container');
-                </script>
-                {% endif %}
-                <!-- Gitalk end -->
-
-                {% if site.disqus_username %}
-                <!-- disqus 评论框 start -->
-                <div class="comment">
-                    <div id="disqus_thread" class="disqus-thread"></div>
-                </div>
-                <!-- disqus 评论框 end -->
-                {% endif %}
-
-            </div>  
-
-    <!-- Side Catalog Container -->
-        {% if page.catalog %}
-            <div class="
-                col-lg-2 col-lg-offset-0
-                visible-lg-block
-                sidebar-container
-                catalog-container">
-                <div class="side-catalog">
-                    <hr class="hidden-sm hidden-xs">
-                    <h5>
-                        <a class="catalog-toggle" href="#">CATALOG</a>
-                    </h5>
-                    <ul class="catalog-body"></ul>
-                </div>
-            </div>
-        {% endif %}
-
-    <!-- Sidebar Container -->
-            <div class="
-                col-lg-8 col-lg-offset-2
-                col-md-10 col-md-offset-1
-                sidebar-container">
-
-                <!-- Featured Tags -->
-                {% if site.featured-tags %}
-                <section>
-                    <hr class="hidden-sm hidden-xs">
-                    <h5><a href="/tags/">FEATURED TAGS</a></h5>
-                    <div class="tags">
-        				{% for tag in site.tags %}
-                            {% if tag[1].size > {{site.featured-condition-size}} %}
-                				<a href="/tags/#{{ tag[0] }}" title="{{ tag[0] }}" rel="{{ tag[1].size }}">
-                                    {{ tag[0] }}
-                                </a>
-                            {% endif %}
-        				{% endfor %}
-        			</div>
-                </section>
-                {% endif %}
-
-                <!-- Friends Blog -->
-                {% if site.friends %}
-                <hr>
-                <h5>FRIENDS</h5>
-                <ul class="list-inline">
-                    {% for friend in site.friends %}
-                        <li><a href="{{friend.href}}">{{friend.title}}</a></li>
-                    {% endfor %}
-                </ul>
-                {% endif %}
-            </div>
-        </div>
+    <div class="bt-article-hero-main">
+      {% assign p_title = page.title | strip %}
+      {% if p_title == "" %}{% assign p_title = page.subtitle | default: "未命名笔记" %}{% endif %}
+      <h1 class="bt-article-h1">{{ p_title }}</h1>
+      {% if page.subtitle %}
+      <p class="bt-article-subtitle">{{ page.subtitle }}</p>
+      {% endif %}
     </div>
-</article>
 
+    <div class="bt-article-meta-bar">
+      <span class="bt-meta-item">
+        <i class="fa fa-user-o"></i>
+        <span>{{ page.author | default: site.title }}</span>
+      </span>
+      <span class="bt-meta-dot">·</span>
+      <span class="bt-meta-item">
+        <i class="fa fa-calendar-o"></i>
+        <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y 年 %m 月 %d 日" }}</time>
+      </span>
+      <span class="bt-meta-dot">·</span>
+      <span class="bt-meta-item" id="bt-reading-stat">
+        <i class="fa fa-clock-o"></i>
+        <span>正在计算阅读时长…</span>
+      </span>
+    </div>
+  </header>
+</section>
 
-{% if site.disqus_username %}
-<!-- disqus 公共JS代码 start (一个网页只需插入一次) -->
-<script type="text/javascript">
-    /* * * CONFIGURATION VARIABLES * * */
-    var disqus_shortname = "{{site.disqus_username}}";
-    var disqus_identifier = "{{page.id}}";
-    var disqus_url = "{{site.url}}{{page.url}}";
+<!-- 文章主体 + 右侧悬浮目录 -->
+<section class="bt-article-workspace">
 
-    (function() {
-        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-    })();
-</script>
-<!-- disqus 公共JS代码 end -->
-{% endif %}
+  <!-- 正文阅读卡片 -->
+  <div class="bt-article-main">
+    <article class="bt-tile bt-article-card bt-reveal" id="bt-article-body">
+      <div class="bt-prose">
+        {{ content }}
+      </div>
+    </article>
 
+    <!-- 上一篇 / 下一篇 Bento 导航 -->
+    <nav class="bt-post-pager" aria-label="文章导航">
+      {% if page.previous.url %}
+      {% assign prev_title = page.previous.title | strip %}
+      {% if prev_title == "" %}{% assign prev_title = page.previous.subtitle | default: "上一篇文章" %}{% endif %}
+      <a class="bt-tile bt-pager-card bt-tilt" href="{{ page.previous.url | prepend: site.baseurl }}">
+        <span class="bt-pager-dir">← 上一篇</span>
+        <strong class="bt-pager-title">{{ prev_title }}</strong>
+      </a>
+      {% else %}
+      <div class="bt-pager-spacer"></div>
+      {% endif %}
 
-{% if site.anchorjs %}
-<!-- async load function -->
-<script>
-    function async(u, c) {
-      var d = document, t = 'script',
-          o = d.createElement(t),
-          s = d.getElementsByTagName(t)[0];
-      o.src = u;
-      if (c) { o.addEventListener('load', function (e) { c(null, e); }, false); }
-      s.parentNode.insertBefore(o, s);
-    }
-</script>
-<!-- anchor-js, Doc:http://bryanbraun.github.io/anchorjs/ -->
-<script>
-    async("//cdnjs.cloudflare.com/ajax/libs/anchor-js/1.1.1/anchor.min.js",function(){
-        // BY Fix:去除标题前的‘#’ issues:<https://github.com/qiubaiying/qiubaiying.github.io/issues/137>
-        // anchors.options = {
-        //   visible: 'always',
-        //   placement: 'right',
-        //   icon: '#'
-        // };
-        anchors.add().remove('.intro-header h1').remove('.subheading').remove('.sidebar-container h5');
-    })
-</script>
-<style>
-    /* place left on bigger screen */
-    @media all and (min-width: 800px) {
-        .anchorjs-link{
-            position: absolute;
-            left: -0.75em;
-            font-size: 1.1em;
-            margin-top : -0.1em;
-        }
-    }
-</style>
-{% endif %}
+      {% if page.next.url %}
+      {% assign next_title = page.next.title | strip %}
+      {% if next_title == "" %}{% assign next_title = page.next.subtitle | default: "下一篇文章" %}{% endif %}
+      <a class="bt-tile bt-pager-card bt-pager-next bt-tilt" href="{{ page.next.url | prepend: site.baseurl }}">
+        <span class="bt-pager-dir">下一篇 →</span>
+        <strong class="bt-pager-title">{{ next_title }}</strong>
+      </a>
+      {% endif %}
+    </nav>
+  </div>
+
+  <!-- 右侧悬浮目录与快捷操作 -->
+  <aside class="bt-toc-col">
+    <div class="bt-toc-sticky">
+      <div class="bt-tile bt-toc-card bt-reveal" id="bt-toc-card" style="--d:0.1s">
+        <div class="bt-tile-head">
+          <span class="bt-tile-label"><i class="fa fa-list-ul"></i> 文章目录</span>
+          <span class="bt-tile-hint" id="bt-read-pct">0%</span>
+        </div>
+        <nav class="bt-toc-nav" id="bt-toc-nav" aria-label="文章目录"></nav>
+      </div>
+
+      <div class="bt-toc-quick">
+        <button type="button" class="bt-btn-ghost bt-quick-btn" id="bt-scroll-top">
+          <i class="fa fa-arrow-up"></i>
+          <span>回到顶部</span>
+        </button>
+        <a class="bt-btn-ghost bt-quick-btn" href="{{ site.baseurl }}/">
+          <i class="fa fa-th-large"></i>
+          <span>画廊首页</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+</section>

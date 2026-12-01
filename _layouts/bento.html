@@ -22,6 +22,7 @@
     <script>(function(){try{if(localStorage.getItem('fx-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 
     <!-- Airy Gallery Bento Grid Styles -->
+    <link rel="stylesheet" href="{{ "/css/syntax.css" | prepend: site.baseurl }}">
     <link rel="stylesheet" href="{{ "/css/bento.css" | prepend: site.baseurl }}">
 </head>
 <body class="bt-body">
@@ -45,7 +46,7 @@
 
             <div class="bt-nav-links">
                 <a href="{{ site.baseurl }}/" class="bt-nav-link{% if page.url == '/' or page.url == '/index.html' %} is-active{% endif %}">首页</a>
-                {% for p in site.pages %}{% if p.title %}
+                {% for p in site.pages %}{% if p.title and p.nav_exclude != true %}
                 <a href="{{ p.url | prepend: site.baseurl }}" class="bt-nav-link{% if page.url == p.url %} is-active{% endif %}">{{ p.title }}</a>
                 {% endif %}{% endfor %}
             </div>

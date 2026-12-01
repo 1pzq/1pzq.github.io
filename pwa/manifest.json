@@ -1,7 +1,7 @@
 {
-  "name": "BY Blog",
-  "short_name": "BY Blog",
-  "description": "A personal blog by engineer",
+  "name": "pzqy",
+  "short_name": "pzqy",
+  "description": "pzqy 的个人数字花园",
   "icons": [{
     "src": "icons/pwa_icon_128.png",
     "sizes": "128x128",
@@ -11,8 +11,8 @@
     "sizes": "512x512",
     "type": "image/png"
   }],
-  "background_color": "#fff",
-  "theme_color": "#000",
+  "background_color": "#f6f7fb",
+  "theme_color": "#f6f7fb",
   "start_url": "/",
   "display": "standalone",
   "orientation": "portrait"
