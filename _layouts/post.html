@@ -81,6 +81,32 @@ layout: bento
       </a>
       {% endif %}
     </nav>
+
+    <!-- 评论区 (Giscus · 支持昼夜主题自动同步) -->
+    {% if site.giscus.enable %}
+    <section class="bt-tile bt-comments-card" id="bt-comments" aria-label="文章评论">
+      <div class="bt-tile-head">
+        <span class="bt-tile-label"><i class="fa fa-comments-o"></i> 评论与交流 · Discussion</span>
+        <span class="bt-tile-hint">支持 Markdown &amp; GitHub 登录</span>
+      </div>
+      {% if site.giscus.repo_id != "" and site.giscus.category_id != "" %}
+      <div class="bt-giscus-mount"
+           id="bt-giscus-mount"
+           data-repo="{{ site.giscus.repo }}"
+           data-repo-id="{{ site.giscus.repo_id }}"
+           data-category="{{ site.giscus.category | default: 'Announcements' }}"
+           data-category-id="{{ site.giscus.category_id }}"
+           data-mapping="{{ site.giscus.mapping | default: 'pathname' }}"
+           data-reactions-enabled="{{ site.giscus.reactions_enabled | default: '1' }}"
+           data-lang="{{ site.giscus.lang | default: 'zh-CN' }}">
+      </div>
+      {% else %}
+      <p class="bt-comments-setup">
+        评论组件已就绪：请在 GitHub 开启 Discussions、安装 Giscus 应用后，将 <code>repo_id</code> 与 <code>category_id</code> 填入 <code>_config.yml</code> 即可启用。
+      </p>
+      {% endif %}
+    </section>
+    {% endif %}
   </div>
 
   <!-- 右侧悬浮目录与快捷操作 -->

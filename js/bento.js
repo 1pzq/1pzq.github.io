@@ -57,11 +57,21 @@
       if (icon) icon.className = 'fa ' + (dark ? 'fa-sun-o' : 'fa-moon-o');
     }
 
+    function syncGiscusTheme(isDark) {
+      var frame = doc.querySelector('iframe.giscus-frame');
+      if (!frame || !frame.contentWindow) return;
+      frame.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: isDark ? 'dark_dimmed' : 'light' } } },
+        'https://giscus.app'
+      );
+    }
+
     function commitTheme(nextDark) {
       if (nextDark) doc.documentElement.setAttribute('data-theme', 'dark');
       else doc.documentElement.removeAttribute('data-theme');
       try { localStorage.setItem('fx-theme', nextDark ? 'dark' : 'light'); } catch (e) {}
       syncIcon();
+      syncGiscusTheme(nextDark);
     }
 
     syncIcon();
@@ -676,9 +686,40 @@
     }
   }
 
+  /* ------------------------------------------------------------
+   * 13. Giscus 评论动态挂载（按当前昼夜主题初始化，懒加载不阻塞首屏）
+   * ---------------------------------------------------------- */
+  function initGiscus() {
+    var mount = $('#bt-giscus-mount');
+    if (!mount) return;
+    var repo = mount.getAttribute('data-repo');
+    var repoId = mount.getAttribute('data-repo-id');
+    var catId = mount.getAttribute('data-category-id');
+    if (!repo || !repoId || !catId) return;
+
+    var isDark = doc.documentElement.getAttribute('data-theme') === 'dark';
+    var s = doc.createElement('script');
+    s.src = 'https://giscus.app/client.js';
+    s.async = true;
+    s.crossOrigin = 'anonymous';
+    s.setAttribute('data-repo', repo);
+    s.setAttribute('data-repo-id', repoId);
+    s.setAttribute('data-category', mount.getAttribute('data-category') || 'Announcements');
+    s.setAttribute('data-category-id', catId);
+    s.setAttribute('data-mapping', mount.getAttribute('data-mapping') || 'pathname');
+    s.setAttribute('data-strict', '0');
+    s.setAttribute('data-reactions-enabled', mount.getAttribute('data-reactions-enabled') || '1');
+    s.setAttribute('data-emit-metadata', '0');
+    s.setAttribute('data-input-position', 'top');
+    s.setAttribute('data-theme', isDark ? 'dark_dimmed' : 'light');
+    s.setAttribute('data-lang', mount.getAttribute('data-lang') || 'zh-CN');
+    s.setAttribute('data-loading', 'lazy');
+    mount.appendChild(s);
+  }
+
   function boot() {
     cleanupLegacySW();
-    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initPostReader, initQuickPeek, initTilt, initReveal]
+    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initPostReader, initGiscus, initQuickPeek, initTilt, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });

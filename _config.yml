@@ -47,3 +47,18 @@ exclude:
 friends:
   - title: GitHub
     href: https://github.com/1pzq
+
+# 评论系统 (Giscus · 基于 GitHub Discussions)
+# 配置步骤：
+# 1. 在 GitHub 仓库 1pzq/1pzq.github.io 的 Settings -> Features 中勾选开启 Discussions
+# 2. 安装 Giscus 应用：https://github.com/apps/giscus
+# 3. 打开 https://giscus.app/zh-CN 输入 1pzq/1pzq.github.io，把生成的 data-repo-id 和 data-category-id 填到下方即可生效
+giscus:
+  enable: true
+  repo: "1pzq/1pzq.github.io"
+  repo_id: "R_kgDOKGDKzQ"
+  category: "General"
+  category_id: "DIC_kwDOKGDKzc4DMaFn"
+  mapping: "pathname"
+  reactions_enabled: "1"
+  lang: "zh-CN"

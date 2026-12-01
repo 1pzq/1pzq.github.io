@@ -2093,6 +2093,30 @@ button { font-family: inherit; }
 }
 .bt-pager-card:hover .bt-pager-title { color: var(--bt-c1); }
 
+/* 评论区 Bento 卡片 */
+.bt-comments-card {
+  margin-top: 22px;
+  padding: 28px 34px;
+}
+.bt-giscus-mount {
+  margin-top: 8px;
+  min-height: 120px;
+}
+.bt-comments-setup {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  color: var(--bt-ink-muted);
+  line-height: 1.75;
+}
+.bt-comments-setup code {
+  font-family: var(--bt-font-mono);
+  font-size: 12.5px;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: rgba(99, 102, 241, 0.09);
+  color: var(--bt-c1);
+}
+
 /* 右侧悬浮目录 */
 .bt-toc-sticky {
   position: sticky;
