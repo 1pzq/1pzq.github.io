@@ -387,7 +387,7 @@
         io.unobserve(el);
         setTimeout(function () { el.classList.add('is-ready'); }, 900);
       });
-    }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -12px 0px' });
 
     nodes.forEach(function (n) { io.observe(n); });
   }
