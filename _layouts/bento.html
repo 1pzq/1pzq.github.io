@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ site.description }}">
+    <meta name="keywords" content="{{ site.keyword }}">
+    <meta name="theme-color" content="{{ site.chrome-tab-theme-color }}">
+
+    <title>{% if page.title %}{{ page.title }} - {{ site.SEOTitle }}{% else %}{{ site.SEOTitle }}{% endif %}</title>
+
+    <link rel="manifest" href="{{ site.baseurl }}/pwa/manifest.json">
+    <link rel="shortcut icon" href="{{ site.baseurl }}/img/favicon.ico">
+    <link rel="apple-touch-icon" href="{{ site.baseurl }}/img/apple-touch-icon.png">
+    <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
+
+    <!-- Font Awesome -->
+    <link href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+
+    <!-- Theme hydration before first paint -->
+    <script>(function(){try{if(localStorage.getItem('fx-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
+
+    <!-- Airy Gallery Bento Grid Styles -->
+    <link rel="stylesheet" href="{{ "/css/bento.css" | prepend: site.baseurl }}">
+</head>
+<body class="bt-body">
+
+    <!-- Soft Airy Pastel Aurora Canvas -->
+    <div class="bt-canvas" aria-hidden="true">
+        <div class="bt-wash bt-wash-1"></div>
+        <div class="bt-wash bt-wash-2"></div>
+        <div class="bt-wash bt-wash-3"></div>
+        <div class="bt-wash bt-wash-4"></div>
+        <div class="bt-dot-grid"></div>
+    </div>
+
+    <!-- Floating Frosted-Glass Pill Navbar -->
+    <header class="bt-nav-wrap">
+        <nav class="bt-nav" aria-label="主导航">
+            <a class="bt-brand" href="{{ site.baseurl }}/">
+                <span class="bt-brand-orb"></span>
+                <span class="bt-brand-name">{{ site.title }}</span>
+            </a>
+
+            <div class="bt-nav-links">
+                <a href="{{ site.baseurl }}/" class="bt-nav-link{% if page.url == '/' or page.url == '/index.html' %} is-active{% endif %}">首页</a>
+                {% for p in site.pages %}{% if p.title %}
+                <a href="{{ p.url | prepend: site.baseurl }}" class="bt-nav-link{% if page.url == p.url %} is-active{% endif %}">{{ p.title }}</a>
+                {% endif %}{% endfor %}
+            </div>
+
+            <div class="bt-nav-actions">
+                <button type="button" class="bt-pill-icon" id="bt-search-jump" title="搜索文章 ( / )" aria-label="搜索文章">
+                    <i class="fa fa-search"></i>
+                </button>
+                <button type="button" class="bt-pill-icon" id="bt-theme-btn" title="切换明暗画廊" aria-label="切换明暗画廊">
+                    <i class="fa fa-moon-o"></i>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Bento Grid Content -->
+    <main class="bt-main">
+        {{ content }}
+    </main>
+
+    <!-- Minimal Airy Footer -->
+    <footer class="bt-footer">
+        <div class="bt-footer-inner">
+            <p class="bt-footer-copy">
+                &copy; {{ site.time | date: "%Y" }} {{ site.title }}
+                <span class="bt-heart">♥</span>
+                Crafted with curiosity
+            </p>
+            <div class="bt-footer-links">
+                {% if site.github_username %}
+                <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener">GitHub</a>
+                {% endif %}
+                <a href="{{ site.baseurl }}/tags/">标签归档</a>
+                <a href="{{ site.baseurl }}/about/">关于我</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Quick-Peek Article Reader Drawer / Modal -->
+    <div class="bt-peek-backdrop" id="bt-peek" aria-hidden="true">
+        <div class="bt-peek-sheet" role="dialog" aria-modal="true" aria-labelledby="bt-peek-title">
+            <button type="button" class="bt-peek-close" id="bt-peek-close" aria-label="关闭速览">
+                <i class="fa fa-times"></i>
+            </button>
+            <div class="bt-peek-meta" id="bt-peek-meta"></div>
+            <h2 class="bt-peek-title" id="bt-peek-title"></h2>
+            <p class="bt-peek-sub" id="bt-peek-sub"></p>
+            <div class="bt-peek-divider"></div>
+            <div class="bt-peek-excerpt" id="bt-peek-excerpt"></div>
+            <div class="bt-peek-tags" id="bt-peek-tags"></div>
+            <div class="bt-peek-actions">
+                <a href="#" class="bt-btn-primary" id="bt-peek-link">
+                    <span>阅读完整文章</span>
+                    <i class="fa fa-long-arrow-right"></i>
+                </a>
+                <button type="button" class="bt-btn-ghost" id="bt-peek-dismiss">继续逛逛</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ "/js/bento.js" | prepend: site.baseurl }}"></script>
+</body>
+</html>

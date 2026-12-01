@@ -1,0 +1,562 @@
+/* ==========================================================================
+ * bento.js — 轻盈艺术画廊风 Bento Grid 交互脚本
+ * 纯原生 JS，无外部依赖，与文章页 fancy.js 共享昼夜主题偏好
+ * ========================================================================== */
+(function () {
+  'use strict';
+
+  var doc = document;
+  var win = window;
+  var reduceMotion = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var finePointer = win.matchMedia && win.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var PASTELS = ['#818cf8', '#f472b6', '#38bdf8', '#fbbf24', '#c084fc', '#34d399'];
+
+  function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
+  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
+
+  /* ------------------------------------------------------------
+   * 1. 柔和微光粒子爆发（用于互动小组件反馈）
+   * ---------------------------------------------------------- */
+  function burstAt(x, y, count) {
+    if (reduceMotion) return;
+    var n = count || 12;
+    for (var i = 0; i < n; i++) {
+      (function (idx) {
+        var dot = doc.createElement('span');
+        dot.className = 'bt-spark';
+        var color = PASTELS[idx % PASTELS.length];
+        dot.style.left = x + 'px';
+        dot.style.top = y + 'px';
+        dot.style.background = color;
+        dot.style.boxShadow = '0 0 8px ' + color;
+        doc.body.appendChild(dot);
+        var angle = (Math.PI * 2 * idx) / n + (Math.random() - 0.5) * 0.35;
+        var dist = 34 + Math.random() * 44;
+        var anim = dot.animate([
+          { transform: 'translate(-50%,-50%) scale(1)', opacity: 0.95 },
+          { transform: 'translate(' + (Math.cos(angle) * dist) + 'px,' + (Math.sin(angle) * dist) + 'px) scale(0)', opacity: 0 }
+        ], { duration: 620 + Math.random() * 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
+        anim.onfinish = function () { dot.remove(); };
+      })(i);
+    }
+  }
+
+  /* ------------------------------------------------------------
+   * 2. 明暗画廊切换（4 种慢速柔雾过渡自动轮换，全站同步）
+   * ---------------------------------------------------------- */
+  function initTheme() {
+    var btn = $('#bt-theme-btn');
+    if (!btn) return;
+    var FX_MODES = ['veil-down', 'veil-diag', 'iris-bloom', 'horizon-open'];
+    var fxIdx = 0;
+    try { fxIdx = parseInt(localStorage.getItem('fx-theme-mode') || '0', 10) || 0; } catch (e) {}
+
+    function syncIcon() {
+      var dark = doc.documentElement.getAttribute('data-theme') === 'dark';
+      var icon = $('i', btn);
+      if (icon) icon.className = 'fa ' + (dark ? 'fa-sun-o' : 'fa-moon-o');
+    }
+
+    function commitTheme(nextDark) {
+      if (nextDark) doc.documentElement.setAttribute('data-theme', 'dark');
+      else doc.documentElement.removeAttribute('data-theme');
+      try { localStorage.setItem('fx-theme', nextDark ? 'dark' : 'light'); } catch (e) {}
+      syncIcon();
+    }
+
+    syncIcon();
+    btn.addEventListener('click', function () {
+      var nextDark = doc.documentElement.getAttribute('data-theme') !== 'dark';
+      var mode = FX_MODES[fxIdx % FX_MODES.length];
+      fxIdx = (fxIdx + 1) % FX_MODES.length;
+      try { localStorage.setItem('fx-theme-mode', String(fxIdx)); } catch (e) {}
+
+      if (!reduceMotion && typeof doc.startViewTransition === 'function') {
+        var r = btn.getBoundingClientRect();
+        doc.documentElement.style.setProperty('--tx', (r.left + r.width / 2) + 'px');
+        doc.documentElement.style.setProperty('--ty', (r.top + r.height / 2) + 'px');
+        doc.documentElement.setAttribute('data-theme-fx', mode);
+        doc.documentElement.classList.add('bt-theme-sweeping');
+        var vt = doc.startViewTransition(function () {
+          commitTheme(nextDark);
+        });
+        vt.finished.finally(function () {
+          doc.documentElement.classList.remove('bt-theme-sweeping');
+          doc.documentElement.removeAttribute('data-theme-fx');
+        });
+      } else {
+        commitTheme(nextDark);
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------
+   * 3. 逐字弹性入场标题
+   * ---------------------------------------------------------- */
+  function initSplitTitle() {
+    if (reduceMotion) return;
+    $$('[data-split-chars]').forEach(function (el) {
+      var text = el.textContent.trim();
+      el.textContent = '';
+      el.setAttribute('aria-label', text);
+      Array.from(text).forEach(function (ch, i) {
+        var span = doc.createElement('span');
+        span.className = 'bt-char' + (ch === ' ' ? ' is-space' : '');
+        span.setAttribute('aria-hidden', 'true');
+        span.textContent = ch === ' ' ? '\u00a0' : ch;
+        span.style.animationDelay = (0.04 * i + 0.05) + 's';
+        el.appendChild(span);
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------
+   * 4. 实时本地时钟 & 时间段问候语
+   * ---------------------------------------------------------- */
+  function initClock() {
+    var clockEl = $('#bt-clock');
+    var greetEl = $('#bt-greeting');
+    if (!clockEl) return;
+
+    function pad(n) { return n < 10 ? '0' + n : '' + n; }
+    function tick() {
+      var now = new Date();
+      var h = now.getHours();
+      var m = now.getMinutes();
+      clockEl.textContent = pad(h) + ':' + pad(m);
+      if (greetEl) {
+        var msg = '你好，旅人';
+        if (h < 6) msg = '夜深了，注意休息';
+        else if (h < 11) msg = '早安，开启灵感一天';
+        else if (h < 14) msg = '午安，小憩片刻';
+        else if (h < 18) msg = '下午好，保持好奇';
+        else msg = '晚上好，欢迎来访';
+        greetEl.textContent = msg;
+      }
+    }
+    tick();
+    setInterval(tick, 15000);
+  }
+
+  /* ------------------------------------------------------------
+   * 5. 可点击切换的灵感格言 & 今日灵感签
+   * ---------------------------------------------------------- */
+  function initMottoAndMood() {
+    var mottoBox = $('#bt-motto');
+    if (mottoBox) {
+      var mottoText = $('.bt-motto-text', mottoBox);
+      var mottos = [
+        mottoText ? mottoText.textContent.trim() : 'Thinking will not overcome fear, but action will.',
+        'Every failure is leading towards success.',
+        'Stay curious, build with taste, ship with joy.',
+        '把复杂写简单，把思考变成可触摸的作品。',
+        '慢一点没关系，方向对了每一步都算数。'
+      ];
+      var mIdx = 0;
+      mottoBox.addEventListener('click', function () {
+        if (!mottoText) return;
+        mIdx = (mIdx + 1) % mottos.length;
+        mottoText.classList.add('is-switching');
+        setTimeout(function () {
+          mottoText.textContent = mottos[mIdx];
+          mottoText.classList.remove('is-switching');
+        }, 200);
+      });
+    }
+
+    var moodBtn = $('#bt-mood-btn');
+    if (moodBtn) {
+      var emojiEl = $('#bt-mood-emoji');
+      var textEl = $('#bt-mood-text');
+      var moods = [
+        ['✨', '宜：写几行优雅的代码'],
+        ['☕', '宜：泡杯咖啡慢慢读一篇文章'],
+        ['🚀', '宜：把脑海里的点子立刻落地'],
+        ['🎨', '宜：给生活加一点设计感'],
+        ['💡', '宜：复盘今天遇到的一个小问题'],
+        ['🌊', '宜：保持松弛，灵感自然会来']
+      ];
+      var idx = -1;
+      moodBtn.addEventListener('click', function () {
+        idx = (idx + 1) % moods.length;
+        if (emojiEl) emojiEl.textContent = moods[idx][0];
+        if (textEl) textEl.textContent = moods[idx][1];
+        var r = moodBtn.getBoundingClientRect();
+        burstAt(r.left + r.width / 2, r.top + r.height / 2, 12);
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------
+   * 6. 主题标签滤镜 + 实时关键词搜索
+   * ---------------------------------------------------------- */
+  function initFilters() {
+    var tagPills = $$('.bt-tag-pill');
+    var cards = $$('.bt-post-card');
+    var searchInput = $('#bt-search-input');
+    var clearBtn = $('#bt-search-clear');
+    var visibleCountEl = $('#bt-visible-count');
+    var hintEl = $('#bt-active-filter-hint');
+    var emptyEl = $('#bt-empty-state');
+    var resetBtn = $('#bt-reset-filters');
+    var searchJump = $('#bt-search-jump');
+
+    var activeTag = 'all';
+
+    function applyFilter() {
+      var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
+      if (clearBtn) clearBtn.classList.toggle('is-visible', q.length > 0);
+
+      var shown = 0;
+      cards.forEach(function (card) {
+        var tagsRaw = (card.getAttribute('data-tags') || '').split('|').filter(Boolean);
+        var tagMatch = activeTag === 'all' || tagsRaw.indexOf(activeTag) !== -1;
+        var textMatch = !q || (card.textContent || '').toLowerCase().indexOf(q) !== -1;
+        var match = tagMatch && textMatch;
+
+        card.classList.toggle('is-hidden', !match);
+        if (match) {
+          shown++;
+          card.classList.add('is-in', 'is-ready');
+        }
+      });
+
+      if (visibleCountEl) visibleCountEl.textContent = String(shown);
+      if (hintEl) {
+        if (activeTag === 'all' && !q) hintEl.textContent = '全部内容';
+        else if (activeTag !== 'all' && q) hintEl.textContent = '#' + activeTag + ' · 搜索中';
+        else if (activeTag !== 'all') hintEl.textContent = '主题：#' + activeTag;
+        else hintEl.textContent = '搜索：“' + q + '”';
+      }
+      if (emptyEl) emptyEl.classList.toggle('is-show', shown === 0);
+    }
+
+    tagPills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        activeTag = pill.getAttribute('data-tag') || 'all';
+        tagPills.forEach(function (p) { p.classList.toggle('is-active', p === pill); });
+        applyFilter();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+    }
+    if (clearBtn) {
+      clearBtn.addEventListener('click', function () {
+        if (searchInput) { searchInput.value = ''; searchInput.focus(); }
+        applyFilter();
+      });
+    }
+    if (resetBtn) {
+      resetBtn.addEventListener('click', function () {
+        activeTag = 'all';
+        tagPills.forEach(function (p) { p.classList.toggle('is-active', p.getAttribute('data-tag') === 'all'); });
+        if (searchInput) searchInput.value = '';
+        applyFilter();
+      });
+    }
+    if (searchJump && searchInput) {
+      searchJump.addEventListener('click', function () {
+        searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(function () { searchInput.focus(); }, 250);
+      });
+    }
+
+    doc.addEventListener('keydown', function (e) {
+      if (!searchInput) return;
+      if (e.key === '/' && doc.activeElement !== searchInput && !/INPUT|TEXTAREA/.test(doc.activeElement.tagName)) {
+        e.preventDefault();
+        searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        searchInput.focus();
+      } else if (e.key === 'Escape' && doc.activeElement === searchInput) {
+        searchInput.value = '';
+        applyFilter();
+        searchInput.blur();
+      }
+    });
+  }
+
+  /* ------------------------------------------------------------
+   * 7. 文章「速览」磨砂玻璃弹窗
+   * ---------------------------------------------------------- */
+  function initQuickPeek() {
+    var backdrop = $('#bt-peek');
+    if (!backdrop) return;
+    var closeBtn = $('#bt-peek-close');
+    var dismissBtn = $('#bt-peek-dismiss');
+    var metaEl = $('#bt-peek-meta');
+    var titleEl = $('#bt-peek-title');
+    var subEl = $('#bt-peek-sub');
+    var excerptEl = $('#bt-peek-excerpt');
+    var tagsEl = $('#bt-peek-tags');
+    var linkEl = $('#bt-peek-link');
+
+    function openPeek(card) {
+      var title = card.getAttribute('data-title') || '';
+      var sub = card.getAttribute('data-sub') || '';
+      var date = card.getAttribute('data-date') || '';
+      var author = card.getAttribute('data-author') || '';
+      var url = card.getAttribute('data-url') || '#';
+      var excerpt = card.getAttribute('data-excerpt') || '';
+      var tags = (card.getAttribute('data-tags') || '').split('|').filter(Boolean);
+
+      if (metaEl) metaEl.textContent = (author ? author + ' · ' : '') + date;
+      if (titleEl) titleEl.textContent = title;
+      if (subEl) {
+        subEl.textContent = sub;
+        subEl.style.display = sub ? '' : 'none';
+      }
+      if (excerptEl) excerptEl.textContent = excerpt;
+      if (linkEl) linkEl.setAttribute('href', url);
+      if (tagsEl) {
+        tagsEl.innerHTML = '';
+        tags.forEach(function (t) {
+          var s = doc.createElement('span');
+          s.className = 'bt-mini-tag';
+          s.textContent = '# ' + t;
+          tagsEl.appendChild(s);
+        });
+      }
+      backdrop.classList.add('is-open');
+      backdrop.setAttribute('aria-hidden', 'false');
+      doc.body.style.overflow = 'hidden';
+    }
+
+    function closePeek() {
+      backdrop.classList.remove('is-open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      doc.body.style.overflow = '';
+    }
+
+    $$('.bt-peek-trigger').forEach(function (btn) {
+      btn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var card = btn.closest('.bt-post-card');
+        if (card) openPeek(card);
+      });
+    });
+
+    if (closeBtn) closeBtn.addEventListener('click', closePeek);
+    if (dismissBtn) dismissBtn.addEventListener('click', closePeek);
+    backdrop.addEventListener('click', function (e) {
+      if (e.target === backdrop) closePeek();
+    });
+    doc.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && backdrop.classList.contains('is-open')) closePeek();
+    });
+  }
+
+  /* ------------------------------------------------------------
+   * 8. 轻盈 3D 倾斜 + 鼠标跟随高光
+   * ---------------------------------------------------------- */
+  function initTilt() {
+    if (!finePointer || reduceMotion) return;
+    $$('.bt-tilt').forEach(function (card) {
+      card.addEventListener('mousemove', function (e) {
+        var r = card.getBoundingClientRect();
+        var x = (e.clientX - r.left) / r.width;
+        var y = (e.clientY - r.top) / r.height;
+        card.style.setProperty('--mx', (x * 100) + '%');
+        card.style.setProperty('--my', (y * 100) + '%');
+        card.style.setProperty('--rx', ((0.5 - y) * 4) + 'deg');
+        card.style.setProperty('--ry', ((x - 0.5) * 4.5) + 'deg');
+      });
+      card.addEventListener('mouseleave', function () {
+        card.style.setProperty('--rx', '0deg');
+        card.style.setProperty('--ry', '0deg');
+      });
+    });
+  }
+
+  /* ------------------------------------------------------------
+   * 9. 滚动渐显
+   * ---------------------------------------------------------- */
+  function initReveal() {
+    var nodes = $$('.bt-reveal');
+    if (reduceMotion || !('IntersectionObserver' in win)) {
+      nodes.forEach(function (n) { n.classList.add('is-in', 'is-ready'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var el = entry.target;
+        el.classList.add('is-in');
+        io.unobserve(el);
+        setTimeout(function () { el.classList.add('is-ready'); }, 900);
+      });
+    }, { threshold: 0.06, rootMargin: '0px 0px -24px 0px' });
+
+    nodes.forEach(function (n) { io.observe(n); });
+  }
+
+  /* ------------------------------------------------------------
+   * 10. Hero 互动流体星云画布 + 展签坐标 + 唱片切换 + 灵感共振点赞
+   * ---------------------------------------------------------- */
+  function initHeroCanvas() {
+    var card = $('#bt-hero-card');
+    var canvas = $('#bt-hero-canvas');
+    var coord = $('#bt-coord');
+    if (!card || !canvas || reduceMotion) return;
+
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(win.devicePixelRatio || 1, 2);
+    var W = 0, H = 0, pts = [], mouse = { x: -999, y: -999 }, active = true, raf = null;
+
+    function resize() {
+      W = card.offsetWidth;
+      H = card.offsetHeight;
+      canvas.width = W * dpr;
+      canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pts = [];
+      for (var i = 0; i < 24; i++) {
+        pts.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 0.45,
+          vy: (Math.random() - 0.5) * 0.45,
+          r: 1.5 + Math.random() * 2.2,
+          c: PASTELS[i % PASTELS.length]
+        });
+      }
+    }
+
+    function pad3(n) {
+      var s = String(Math.max(0, Math.round(n)));
+      while (s.length < 3) s = '0' + s;
+      return s;
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        var dx = mouse.x - p.x, dy = mouse.y - p.y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 140 && dist > 1) {
+          p.vx += (dx / dist) * 0.025;
+          p.vy += (dy / dist) * 0.025;
+        }
+        p.vx *= 0.985;
+        p.vy *= 0.985;
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > W) p.vx *= -1;
+        if (p.y < 0 || p.y > H) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.c;
+        ctx.globalAlpha = 0.55;
+        ctx.fill();
+
+        for (var j = i + 1; j < pts.length; j++) {
+          var q = pts[j];
+          var d2 = (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y);
+          if (d2 < 12000) {
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(q.x, q.y);
+            ctx.strokeStyle = p.c;
+            ctx.globalAlpha = 0.16 * (1 - d2 / 12000);
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+      raf = active ? requestAnimationFrame(draw) : null;
+    }
+
+    card.addEventListener('mousemove', function (e) {
+      var r = card.getBoundingClientRect();
+      mouse.x = e.clientX - r.left;
+      mouse.y = e.clientY - r.top;
+      if (coord) coord.textContent = 'POS ' + pad3(mouse.x) + ' · ' + pad3(mouse.y);
+    });
+    card.addEventListener('mouseleave', function () {
+      mouse.x = mouse.y = -999;
+    });
+
+    win.addEventListener('resize', resize);
+    resize();
+    raf = requestAnimationFrame(draw);
+  }
+
+  function initVinylAndCheer() {
+    var vinyl = $('#bt-vinyl-btn');
+    var eq = $('#bt-eq');
+    if (vinyl) {
+      vinyl.addEventListener('click', function () {
+        var playing = vinyl.classList.toggle('is-spinning');
+        if (eq) eq.classList.toggle('is-paused', !playing);
+        var r = vinyl.getBoundingClientRect();
+        burstAt(r.left + r.width / 2, r.top + r.height / 2, 10);
+      });
+    }
+
+    var cheerBtn = $('#bt-cheer-btn');
+    var cheerCount = $('#bt-cheer-count');
+    if (cheerBtn && cheerCount) {
+      var count = 99;
+      try {
+        var saved = parseInt(localStorage.getItem('bt-cheers') || '', 10);
+        if (!isNaN(saved) && saved >= 99) count = saved;
+      } catch (e) {}
+      cheerCount.textContent = String(count);
+
+      cheerBtn.addEventListener('click', function () {
+        count += 1;
+        cheerCount.textContent = String(count);
+        try { localStorage.setItem('bt-cheers', String(count)); } catch (e) {}
+        var r = cheerBtn.getBoundingClientRect();
+        burstAt(r.left + 36, r.top + r.height / 2, 14);
+      });
+    }
+  }
+
+  /* ------------------------------------------------------------
+   * 11. Tags 归档页标签分组筛选（支持 URL #hash 定位）
+   * ---------------------------------------------------------- */
+  function initTagsArchive() {
+    var pills = $$('[data-archive-tag]');
+    var groups = $$('[data-group-tag]');
+    if (!pills.length || !groups.length) return;
+
+    function selectTag(tag) {
+      pills.forEach(function (p) {
+        p.classList.toggle('is-active', p.getAttribute('data-archive-tag') === tag);
+      });
+      groups.forEach(function (g) {
+        var match = tag === 'all' || g.getAttribute('data-group-tag') === tag;
+        g.classList.toggle('is-hidden', !match);
+        if (match) g.classList.add('is-in', 'is-ready');
+      });
+    }
+
+    pills.forEach(function (pill) {
+      pill.addEventListener('click', function () {
+        selectTag(pill.getAttribute('data-archive-tag') || 'all');
+      });
+    });
+
+    if (win.location.hash) {
+      var hashTag = decodeURIComponent(win.location.hash.slice(1));
+      var exists = pills.some(function (p) { return p.getAttribute('data-archive-tag') === hashTag; });
+      if (exists) selectTag(hashTag);
+    }
+  }
+
+  function boot() {
+    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initQuickPeek, initTilt, initReveal]
+      .forEach(function (fn) {
+        try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
+      });
+  }
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

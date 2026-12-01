@@ -1,42 +1,261 @@
 ---
-layout: page
-description: "Thinking will not overcome fear but action will."
+layout: bento
+description: "Thinking will not overcome fear, but action will."
 ---
 
-{% for post in paginator.posts %}
-<div class="post-preview">
-    <a href="{{ post.url | prepend: site.baseurl }}">
-        <h2 class="post-title">
-            {{ post.title }}
-        </h2>
-        {% if post.subtitle %}
-        <h3 class="post-subtitle">
-            {{ post.subtitle }}
-        </h3>
-        {% endif %}
-        <div class="post-content-preview">
-            {{ post.content | strip_html | truncate:200 }}
-        </div>
-    </a>
-    <p class="post-meta">
-        Posted by {% if post.author %}{{ post.author }}{% else %}{{ site.title }}{% endif %} on {{ post.date | date: "%B %-d, %Y" }}
-    </p>
-</div>
-<hr>
-{% endfor %}
+{% assign all_posts = site.posts %}
+{% assign total_posts = all_posts | size %}
+{% assign total_tags = site.tags | size %}
 
-<!-- Pager -->
-{% if paginator.total_pages > 1 %}
-<ul class="pager">
-    {% if paginator.previous_page %}
-    <li class="previous">
-        <a href="{{ paginator.previous_page_path | prepend: site.baseurl | replace: '//', '/' }}">&larr; Newer Posts</a>
-    </li>
-    {% endif %}
-    {% if paginator.next_page %}
-    <li class="next">
-        <a href="{{ paginator.next_page_path | prepend: site.baseurl | replace: '//', '/' }}">Older Posts &rarr;</a>
-    </li>
-    {% endif %}
-</ul>
-{% endif %}
+<!-- ===================================================================
+     SECTION 1: ART GALLERY HERO BENTO (海报级流体画布 + 静雅个人名片)
+     =================================================================== -->
+<section class="bt-grid bt-hero-grid">
+
+  <!-- Tile 1: 艺术海报级互动主视觉卡 (8 cols) -->
+  <div class="bt-tile bt-span-8 bt-hero-card bt-tilt bt-reveal" id="bt-hero-card">
+    <canvas class="bt-hero-canvas" id="bt-hero-canvas" aria-hidden="true"></canvas>
+
+    <!-- 右侧立体悬浮艺术轨道与漂浮徽章 -->
+    <div class="bt-hero-sculpture" aria-hidden="true">
+      <div class="bt-orbit bt-orbit-1"></div>
+      <div class="bt-orbit bt-orbit-2"></div>
+      <div class="bt-orbit bt-orbit-3"></div>
+      <div class="bt-glass-prism">
+        <div class="bt-prism-core"></div>
+      </div>
+      <span class="bt-float-badge bt-fb-1"><i class="fa fa-cube"></i> Web3</span>
+      <span class="bt-float-badge bt-fb-2"><i class="fa fa-code"></i> Craft</span>
+      <span class="bt-float-badge bt-fb-3"><i class="fa fa-shield"></i> Security</span>
+    </div>
+
+    <div class="bt-hero-content">
+      <div class="bt-hero-top">
+        <span class="bt-status-pill">
+          <span class="bt-pulse-dot"></span>
+          <span>EXHIBITION · {{ site.time | date: "%Y" }}</span>
+        </span>
+        <span class="bt-coord-tag" id="bt-coord">POS 000 · 000</span>
+      </div>
+
+      <div class="bt-hero-center">
+        <p class="bt-kicker">CURATED DIGITAL GARDEN &amp; NOTES</p>
+        <h1 class="bt-hero-title" data-split-chars>{{ site.title }}</h1>
+        <p class="bt-hero-motto" id="bt-motto" title="点击切换一句灵感">
+          <span class="bt-motto-text">{{ page.description | default: site.description }}</span>
+          <i class="fa fa-refresh bt-motto-refresh"></i>
+        </p>
+      </div>
+
+      <div class="bt-hero-footer">
+        <a href="#bt-gallery" class="bt-btn-primary">
+          <span>漫游文章画廊</span>
+          <i class="fa fa-arrow-down"></i>
+        </a>
+        <a href="{{ site.baseurl }}/about/" class="bt-btn-ghost">关于我</a>
+        {% if site.github_username %}
+        <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener" class="bt-btn-ghost">
+          <i class="fa fa-github"></i> GitHub
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Tile 2: 静雅个人名片卡（头像不旋转）(4 cols) -->
+  <div class="bt-tile bt-span-4 bt-profile-card bt-tilt bt-reveal" style="--d:0.08s">
+    <div class="bt-profile-banner" aria-hidden="true">
+      <div class="bt-banner-mesh"></div>
+    </div>
+
+    <div class="bt-profile-top-row">
+      <span class="bt-greeting-pill" id="bt-greeting">你好，旅人</span>
+      <time class="bt-clock-mini" id="bt-clock">--:--</time>
+    </div>
+
+    <div class="bt-portrait-stage">
+      {% if site.sidebar-avatar %}
+      <a href="{{ site.baseurl }}/about/" class="bt-portrait-frame" aria-label="关于我">
+        <img src="{{ site.sidebar-avatar | prepend: site.baseurl }}" alt="{{ site.title }}">
+        <span class="bt-portrait-wave" aria-hidden="true">👋</span>
+      </a>
+      {% endif %}
+      <div class="bt-portrait-info">
+        <strong class="bt-profile-name">{{ site.title }}</strong>
+        <p class="bt-profile-bio">{{ site.sidebar-about-description | default: site.description }}</p>
+      </div>
+    </div>
+
+    <button type="button" class="bt-mood-btn" id="bt-mood-btn">
+      <span class="bt-mood-emoji" id="bt-mood-emoji">✨</span>
+      <span class="bt-mood-text" id="bt-mood-text">抽一张今日灵感签</span>
+      <i class="fa fa-magic"></i>
+    </button>
+  </div>
+
+</section>
+
+<!-- ===================================================================
+     SECTION 2: EDITORIAL CONTENT + STICKY SIDEBAR (左文章画廊 · 右灵感侧栏)
+     =================================================================== -->
+<section class="bt-workspace" id="bt-gallery">
+
+  <!-- 左侧主区：错落文章 Bento 画廊 -->
+  <div class="bt-main-col">
+    <div class="bt-section-bar bt-reveal">
+      <h2 class="bt-section-title">精选文章 · Gallery</h2>
+      <span class="bt-section-sub">悬停感受光影 · 点「速览」展开预览</span>
+    </div>
+
+    <div class="bt-empty-state" id="bt-empty-state">
+      <span class="bt-empty-icon">🎨</span>
+      <p>这片画廊暂时没有匹配的作品，试试切换标签或清空关键词吧~</p>
+      <button type="button" class="bt-btn-ghost" id="bt-reset-filters">重置全部筛选</button>
+    </div>
+
+    <div class="bt-posts-bento" id="bt-posts-grid">
+      {% for post in all_posts %}
+        {% assign p_title = post.title | strip %}
+        {% if p_title == "" %}{% assign p_title = post.subtitle | default: "未命名笔记" %}{% endif %}
+        {% assign ch_num = forloop.index %}
+        {% assign mod_palette = forloop.index0 | modulo: 4 %}
+
+        {% if forloop.index == 1 %}
+          {% assign card_span = "bt-card-wide bt-post-featured" %}
+        {% else %}
+          {% assign card_span = "bt-card-half" %}
+        {% endif %}
+
+        <article class="bt-tile bt-post-card bt-tilt bt-reveal {{ card_span }} bt-accent-{{ mod_palette }}"
+                 style="--d:{{ forloop.index0 | modulo: 3 | times: 0.07 }}s"
+                 data-tags="{% for t in post.tags %}{{ t | escape }}|{% endfor %}"
+                 data-title="{{ p_title | escape }}"
+                 data-sub="{{ post.subtitle | escape }}"
+                 data-date="{{ post.date | date: '%Y.%m.%d' }}"
+                 data-author="{% if post.author %}{{ post.author | escape }}{% else %}{{ site.title | escape }}{% endif %}"
+                 data-url="{{ post.url | prepend: site.baseurl }}"
+                 data-excerpt="{{ post.content | strip_html | strip_newlines | truncate: 460 | escape }}">
+
+          <div class="bt-post-aura" aria-hidden="true"></div>
+
+          <div class="bt-post-head">
+            <span class="bt-post-num">{% if ch_num < 10 %}0{% endif %}{{ ch_num }}</span>
+            <div class="bt-post-head-right">
+              <span class="bt-post-date">{{ post.date | date: "%Y.%m.%d" }}</span>
+              <button type="button" class="bt-peek-trigger" title="展开速览">
+                <i class="fa fa-eye"></i>
+                <span>速览</span>
+              </button>
+            </div>
+          </div>
+
+          <a class="bt-post-body" href="{{ post.url | prepend: site.baseurl }}">
+            <h3 class="bt-post-title">{{ p_title }}</h3>
+            {% if post.subtitle %}
+            <p class="bt-post-sub">{{ post.subtitle }}</p>
+            {% endif %}
+            <p class="bt-post-excerpt">
+              {{ post.content | strip_html | strip_newlines | truncate: 135 }}
+            </p>
+          </a>
+
+          <div class="bt-post-foot">
+            <div class="bt-post-tags">
+              {% for tag in post.tags limit:3 %}
+              <span class="bt-mini-tag"># {{ tag }}</span>
+              {% endfor %}
+            </div>
+            <a class="bt-post-arrow" href="{{ post.url | prepend: site.baseurl }}" aria-label="阅读 {{ p_title }}">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5"/></svg>
+            </a>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- 右侧悬浮侧边栏：搜索、跑马灯、主题滤镜、灵感共振、友链 -->
+  <aside class="bt-side-col">
+    <div class="bt-side-sticky">
+
+      <!-- 侧栏 1：探索轨迹跑马灯 + 实时搜索 -->
+      <div class="bt-tile bt-side-card bt-marquee-card bt-reveal" style="--d:0.12s">
+        <div class="bt-tile-head">
+          <span class="bt-tile-label"><i class="fa fa-bolt"></i> 探索轨迹 · Stack</span>
+          <span class="bt-tile-hint"><strong id="bt-visible-count">{{ total_posts }}</strong> 篇可见</span>
+        </div>
+
+        <div class="bt-marquee" aria-hidden="true">
+          <div class="bt-marquee-track">
+            <span>Solidity</span><span>Uniswap V2</span><span>Ethernaut</span><span>Smart Contract</span><span>iOS Runtime</span><span>Git Craft</span><span>Web3 Security</span>
+            <span>Solidity</span><span>Uniswap V2</span><span>Ethernaut</span><span>Smart Contract</span><span>iOS Runtime</span><span>Git Craft</span><span>Web3 Security</span>
+          </div>
+        </div>
+
+        <div class="bt-search-box">
+          <i class="fa fa-search"></i>
+          <input type="text" id="bt-search-input" placeholder="搜索关键词... (按 /)" aria-label="搜索文章">
+          <button type="button" class="bt-search-clear" id="bt-search-clear" aria-label="清空搜索">
+            <i class="fa fa-times-circle"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- 侧栏 2：主题滤镜 -->
+      <div class="bt-tile bt-side-card bt-tags-card bt-reveal" style="--d:0.18s">
+        <div class="bt-tile-head">
+          <span class="bt-tile-label"><i class="fa fa-compass"></i> 主题滤镜</span>
+          <span class="bt-tile-hint" id="bt-active-filter-hint">全部 {{ total_posts }} 篇</span>
+        </div>
+        <div class="bt-tag-pills" id="bt-tag-pills">
+          <button type="button" class="bt-tag-pill is-active" data-tag="all">
+            <span>全部</span>
+            <em>{{ total_posts }}</em>
+          </button>
+          {% for tag in site.tags %}
+          <button type="button" class="bt-tag-pill" data-tag="{{ tag[0] | escape }}">
+            <span>{{ tag[0] }}</span>
+            <em>{{ tag[1].size }}</em>
+          </button>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- 侧栏 3：灵感共振点赞 -->
+      <div class="bt-tile bt-side-card bt-cheer-card bt-tilt bt-reveal" style="--d:0.24s">
+        <div class="bt-cheer-top">
+          <span class="bt-tile-label"><i class="fa fa-star-o"></i> 灵感共振</span>
+          <span class="bt-cheer-total">{{ total_posts }} 篇 · {{ total_tags }} 标签</span>
+        </div>
+        <button type="button" class="bt-cheer-btn" id="bt-cheer-btn">
+          <span class="bt-cheer-ring">
+            <i class="fa fa-heart"></i>
+          </span>
+          <span class="bt-cheer-meta">
+            <strong id="bt-cheer-count">99</strong>
+            <span>点一下送出灵感</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- 侧栏 4：友情链接 -->
+      {% if site.friends %}
+      <div class="bt-tile bt-side-card bt-friends-side bt-reveal" style="--d:0.3s">
+        <div class="bt-tile-head">
+          <span class="bt-tile-label"><i class="fa fa-paper-plane-o"></i> 友情链接</span>
+        </div>
+        <div class="bt-friends-pills">
+          {% for friend in site.friends %}
+          <a href="{{ friend.href }}" target="_blank" rel="noopener" class="bt-friend-pill">
+            <span>{{ friend.title }}</span>
+            <i class="fa fa-arrow-up"></i>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+    </div>
+  </aside>
+
+</section>

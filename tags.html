@@ -1,70 +1,71 @@
 ---
 title: Tags
-layout: default
-description: keep hungry keep foolish
-header-img: "img/tag-bg.jpg"
+layout: bento
+description: "keep hungry, keep foolish"
 ---
 
-<!-- Page Header -->
-<header class="intro-header" style="background-image: url('{{ site.baseurl }}/{% if page.header-img %}{{ page.header-img }}{% else %}{{ site.header-img }}{% endif %}')">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-                <div class="site-heading" id="tag-heading">
-                    <h1>{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}</h1>
-                    <span class="subheading">{{ page.description }}</span>
-                </div>
-            </div>
-        </div>
+{% assign total_tags = site.tags | size %}
+{% assign total_posts = site.posts | size %}
+
+<!-- 顶部标签总览与筛选 Bento 卡片 -->
+<section class="bt-grid">
+  <div class="bt-tile bt-span-12 bt-tags-hero bt-reveal">
+    <div class="bt-tags-hero-top">
+      <div>
+        <p class="bt-kicker" style="margin-bottom:4px;">TOPIC ARCHIVE</p>
+        <h1 class="bt-tags-hero-title">标签归档 · Tags</h1>
+        <p class="bt-tags-hero-sub">{{ page.description }} — 点击任意标签聚焦浏览对应文章</p>
+      </div>
+      <span class="bt-tags-count-badge">{{ total_tags }} 个主题 · {{ total_posts }} 篇文章</span>
     </div>
-</header>
 
-<!-- Main Content -->
-<div class="container">
-	<div class="row">
-		<div class="col-lg-8 col-lg-offset-2 col-md-10 col-md-offset-1">
-            <!-- 标签云 -->
-			<div id='tag_cloud' class="tags">
-				{% for tag in site.tags %}
-				<a href="#{{ tag[0] }}" title="{{ tag[0] }}" rel="{{ tag[1].size }}">{{ tag[0] }}</a>
-				{% endfor %}
-			</div>
+    <div class="bt-tag-pills" id="bt-archive-pills">
+      <button type="button" class="bt-tag-pill is-active" data-archive-tag="all">
+        <span>全部主题</span>
+        <em>{{ total_tags }}</em>
+      </button>
+      {% for tag in site.tags %}
+      <button type="button" class="bt-tag-pill" data-archive-tag="{{ tag[0] | escape }}">
+        <span>{{ tag[0] }}</span>
+        <em>{{ tag[1].size }}</em>
+      </button>
+      {% endfor %}
+    </div>
+  </div>
+</section>
 
-            <!--<blockquote class="tag-comments">
-                标签命名规范：
-                    <li>行业观察、职位、公司优先使用中文</li>
-                    <li>外国产品、术语优先使用英文</li>
-            </blockquote>-->
+<!-- 双栏 Bento 标签分组画廊 -->
+<section class="bt-tags-archive-grid" id="bt-tags-archive-grid">
+  {% for tag in site.tags %}
+  <article class="bt-tile bt-tag-group-card bt-tilt bt-reveal" id="{{ tag[0] }}" data-group-tag="{{ tag[0] | escape }}" style="--d:{{ forloop.index0 | modulo: 4 | times: 0.06 }}s">
+    <div class="bt-tag-group-head">
+      <h2 class="bt-tag-group-name">
+        <span class="bt-tag-hash">#</span>
+        <span>{{ tag[0] }}</span>
+      </h2>
+      <span class="bt-tag-group-num">{{ tag[1].size }} 篇</span>
+    </div>
 
-            <!-- 标签列表 -->
-			{% for tag in site.tags %}
-			<div class="one-tag-list">
-			  	<span class="fa fa-tag listing-seperator" id="{{ tag[0] }}">
-                    <span class="tag-text">{{ tag[0] }}</span>
-                </span>
-				{% for post in tag[1] %}
-				  <!-- <li class="listing-item">
-				  <time datetime="{{ post.date | date:"%Y-%m-%d" }}">{{ post.date | date:"%Y-%m-%d" }}</time>
-				  <a href="{{ post.url }}" title="{{ post.title }}">{{ post.title }}</a>
-				  </li> -->
-				 <div class="post-preview">
-				    <a href="{{ post.url | prepend: site.baseurl }}">
-				        <h2 class="post-title">
-                            {{ post.title }}
-				        </h2>
-				        {% if post.subtitle %}
-				        <h3 class="post-subtitle">
-				            {{ post.subtitle }}
-				        </h3>
-				        {% endif %}
-				    </a>
-				    <!-- <p class="post-meta">{{ post.date | date:"%Y-%m-%d" }}</p> -->
-				</div>
-				<hr>
-				{% endfor %}
-			</div>
-			{% endfor %}
-
-		</div>
-	</div>
-</div>
+    <ul class="bt-tag-post-list">
+      {% for post in tag[1] %}
+        {% assign p_title = post.title | strip %}
+        {% if p_title == "" %}{% assign p_title = post.subtitle | default: "未命名笔记" %}{% endif %}
+        <li>
+          <a class="bt-tag-post-link" href="{{ post.url | prepend: site.baseurl }}">
+            <div class="bt-tag-post-info">
+              <span class="bt-tag-post-title">{{ p_title }}</span>
+              {% if post.subtitle %}
+              <span class="bt-tag-post-sub">{{ post.subtitle }}</span>
+              {% endif %}
+            </div>
+            <span class="bt-tag-post-right">
+              <span>{{ post.date | date: "%Y.%m.%d" }}</span>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5"/></svg>
+            </span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  </article>
+  {% endfor %}
+</section>

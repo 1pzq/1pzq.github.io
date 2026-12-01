@@ -1,147 +1,144 @@
 ---
-layout: page
+layout: bento
 title: "About"
-description: "Hey, this is BY."
-header-img: "img/post-bg-rwd.jpg"
+description: "Goals determine what you going to be!"
 ---
 
-<!-- Language Selector -->
-<!-- <select class="sel-lang" onchange= "onLanChange(this.options[this.options.selectedIndex].value)">
-    <option value="0" selected> 中文 Chinese </option>
-    <option value="1"> 英文 English </option>
-</select> -->
+<section class="bt-grid">
 
-<!-- Chinese Version -->
-<div class="zh post-container">
-
-    <!--copied from markdown -->
-    <blockquote><p>冰冻三尺 非一日之寒<br>
-    积土成山 非斯须之作</p></blockquote>
-
-    <p>Hey，我是<strong>柏荧(BY)</strong>，一只iOS程序猿，现在厦门工作。</p>
-
-    <p>工作、学习之余，我还是一个健身爱好者，同时也非常喜欢拳击。</p>
-
-    <p>这是我的利用 <a href="https://pages.github.com/">GitHub Pages</a> 与 <a href="http://jekyll.com.cn/">Jekyll</a> 搭建的 个人博客。我在GitHub主页<a href="https://github.com/qiubaiying">👉GitHub·BY</a> 与 简书主页<a href="https://http://www.jianshu.com/u/e71990ada2fd">👉BY</a>。如果有什么问题，欢迎提出探讨~</p>
-
-    <p></p>
-    
-    <h5>Talks</h5>
-
-    <ul>
-        <li><a href="https://github.com">GitHub</a></li>
-        <li><a href="http://jekyll.com.cn/">jekyll</a></li>
-        <li><a href="http://huangxuan.me/">Hux</a></li> 
-        <li><a href="https://analytics.google.com/analytics">Google Analytics</a></li>
-    </ul>
-</div>
-
-<!-- English Version -->
-<!-- <div class="en post-container">
-    <blockquote><p>Yet another iOS Developer. <br>
-    Yet another Life-long Student.</p></blockquote>
-
-    <p>Hi, I am <strong>Baiying Qiu</strong>，you can call me <strong>BY</strong>. I am an iOS software engineer and currently working in Xiamen</p>
-
-    <p>This is my personal blog, through making Github Pages and Jekyll.My GitHub  👉 <a href="http://github.com/qiubaiying">Github·BY</a>.</p>
-    
-    <p>I am a sports enthusiast, I like fitness, running and boxing.</p>
-
-    <h5>Talks</h5>
-
-    <ul>
-    <li><a href="https://github.com">GitHub</a></li>
-    <li><a href="http://jekyll.com.cn/">jekyll</a></li>
-    <li><a href="https://pages.github.com/">GitHub Pages</a></li>
-    <li><a href="https://qiubaiying.github.io">BY</a></li>
-    </ul>
-</div> -->
-
-<!-- Handle Language Change -->
-<script type="text/javascript">
-    // get nodes
-    var $zh = document.querySelector(".zh");
-    var $en = document.querySelector(".en");
-    var $select = document.querySelector("select");
-
-    // bind hashchange event
-    window.addEventListener('hashchange', _render);
-
-    // handle render
-    function _render(){
-        var _hash = window.location.hash;
-        // en
-        if(_hash == "#en"){
-            $select.selectedIndex = 1;
-            $en.style.display = "block";
-            $zh.style.display = "none";
-        // zh by default
-        }else{
-            // not trigger onChange, otherwise cause a loop call.
-            $select.selectedIndex = 0;
-            $zh.style.display = "block";
-            $en.style.display = "none";
-        }
-    }
-
-    // handle select change
-    function onLanChange(index){
-        if(index == 0){
-            window.location.hash = "#zh"
-        }else{
-            window.location.hash = "#en"
-        }
-    }
-
-    // init
-    _render();
-</script>
-
-
-<!-- Gitalk 评论 start  -->
-{% if site.gitalk.enable %}
-<!-- Gitalk link  -->
-<link rel="stylesheet" href="https://unpkg.com/gitalk/dist/gitalk.css">
-<script src="https://unpkg.com/gitalk@latest/dist/gitalk.min.js"></script>
-
-<div id="gitalk-container"></div>
-    <script type="text/javascript">
-    var gitalk = new Gitalk({
-    clientID: '{{site.gitalk.clientID}}',
-    clientSecret: '{{site.gitalk.clientSecret}}',
-    repo: '{{site.gitalk.repo}}',
-    owner: '{{site.gitalk.owner}}',
-    admin: ['{{site.gitalk.admin}}'],
-    distractionFreeMode: {{site.gitalk.distractionFreeMode}},
-    id: 'about',
-    });
-    gitalk.render('gitalk-container');
-</script>
-{% endif %}
-<!-- Gitalk end -->
-
- <!-- disqus 评论框 start  -->
-{% if site.disqus.enable %}
-
-<div class="comment">
-    <div id="disqus_thread" class="disqus-thread">
+  <!-- 左主卡：个人名片 + 介绍 + 格言 (8 cols) -->
+  <div class="bt-tile bt-span-8 bt-about-hero bt-tilt bt-reveal">
+    <div class="bt-about-head">
+      {% if site.sidebar-avatar %}
+      <div class="bt-about-avatar">
+        <img src="{{ site.sidebar-avatar | prepend: site.baseurl }}" alt="{{ site.title }}">
+      </div>
+      {% endif %}
+      <div>
+        <p class="bt-kicker" style="margin-bottom:4px;">ABOUT THE AUTHOR</p>
+        <h1 class="bt-about-title">{{ site.title }}</h1>
+        <span class="bt-tile-hint">Web3 安全探索者 · 开发者 · 持续学习者</span>
+      </div>
     </div>
-</div>
-<!-- disqus 评论框 end -->
 
-<!-- disqus 公共JS代码 start (一个网页只需插入一次) -->
-<script type="text/javascript">
-    /* * * CONFIGURATION VARIABLES * * */
-    var disqus_shortname = "{{site.disqus.username}}";
-    var disqus_identifier = "{{site.disqus.username}}/{{page.url}}";
-    var disqus_url = "{{site.url}}{{page.url}}";
+    <blockquote class="bt-about-quote">
+      冰冻三尺，非一日之寒；积土成山，非斯须之作。
+    </blockquote>
 
-    (function() {
-        var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-        dsq.src = '//' + disqus_shortname + '.disqus.com/embed.js';
-        (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-    })();
-</script>
-<!-- disqus 公共JS代码 end -->
-{% endif %}
+    <p class="bt-about-lead">
+      你好，欢迎来到我的个人数字花园！这里主要记录我在 <strong>Web3 智能合约安全</strong>、<strong>DeFi 协议源码（如 Uniswap V2）</strong>、<strong>靶场攻防实战（Ethernaut / Capture The Ether）</strong> 以及日常工程实践中的学习笔记与心得体会。
+    </p>
 
+    <div class="bt-hero-footer">
+      <a href="{{ site.baseurl }}/" class="bt-btn-primary">
+        <span>返回文章画廊</span>
+        <i class="fa fa-long-arrow-right"></i>
+      </a>
+      {% if site.github_username %}
+      <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener" class="bt-btn-ghost">
+        <i class="fa fa-github"></i> GitHub
+      </a>
+      {% endif %}
+      {% if site.email %}
+      <a href="mailto:{{ site.email }}" class="bt-btn-ghost">
+        <i class="fa fa-envelope-o"></i> 联系我
+      </a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 右侧卡：关注领域 (4 cols) -->
+  <div class="bt-tile bt-span-4 bt-reveal" style="--d:0.08s">
+    <div class="bt-tile-head">
+      <span class="bt-tile-label"><i class="fa fa-compass"></i> 探索方向 · Focus</span>
+    </div>
+    <div class="bt-about-focus-list">
+      <div class="bt-focus-item">
+        <span class="bt-focus-icon"><i class="fa fa-shield"></i></span>
+        <div>
+          <strong>智能合约安全</strong>
+          <span>Ethernaut / Capture The Ether 攻防拆解</span>
+        </div>
+      </div>
+      <div class="bt-focus-item">
+        <span class="bt-focus-icon"><i class="fa fa-cube"></i></span>
+        <div>
+          <strong>DeFi 协议原理</strong>
+          <span>Uniswap V2 AMM 机制与源码剖析</span>
+        </div>
+      </div>
+      <div class="bt-focus-item">
+        <span class="bt-focus-icon"><i class="fa fa-code"></i></span>
+        <div>
+          <strong>底层技术与工具</strong>
+          <span>iOS Runtime · Git 工程实践</span>
+        </div>
+      </div>
+      <div class="bt-focus-item">
+        <span class="bt-focus-icon"><i class="fa fa-heart-o"></i></span>
+        <div>
+          <strong>保持热忱</strong>
+          <span>Every failure is leading towards success</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<section class="bt-grid">
+
+  <!-- 左下卡：足迹时间线 (7 cols) -->
+  <div class="bt-tile bt-span-7 bt-reveal" style="--d:0.14s">
+    <div class="bt-tile-head">
+      <span class="bt-tile-label"><i class="fa fa-clock-o"></i> 成长足迹 · Journey</span>
+    </div>
+    <ul class="bt-timeline">
+      <li>
+        <span class="bt-tl-year">2026</span>
+        <strong>重构个人数字画廊博客</strong>
+        <p>采用轻盈艺术画廊风 Bento Grid 排版，融入灵动微交互与昼夜柔雾切换体验。</p>
+      </li>
+      <li>
+        <span class="bt-tl-year">2024</span>
+        <strong>深入智能合约安全靶场实战</strong>
+        <p>系统完成 Capture The Ether 等经典以太坊安全挑战并沉淀复盘文章。</p>
+      </li>
+      <li>
+        <span class="bt-tl-year">2023</span>
+        <strong>探索 DeFi 与 Ethernaut 协议安全</strong>
+        <p>精读 Uniswap V2 核心合约架构，梳理常见合约漏洞与防护思路。</p>
+      </li>
+      <li>
+        <span class="bt-tl-year">2017</span>
+        <strong>开启技术写作之旅</strong>
+        <p>记录 Git 工程技巧与 iOS Tagged Pointer 底层内存优化原理解析。</p>
+      </li>
+    </ul>
+  </div>
+
+  <!-- 右下卡：建站信息 & 常用链接 (5 cols) -->
+  <div class="bt-tile bt-span-5 bt-colophon-card bt-reveal" style="--d:0.2s">
+    <div>
+      <div class="bt-tile-head">
+        <span class="bt-tile-label"><i class="fa fa-bookmark-o"></i> 关于本站 · Colophon</span>
+      </div>
+      <p class="bt-about-lead" style="font-size:14px;">
+        本站基于 <strong>Jekyll</strong> 与 <strong>GitHub Pages</strong> 构建，融合轻盈磨砂玻璃画廊风格与原生微交互动效。欢迎随时通过 GitHub 交流探讨！
+      </p>
+    </div>
+
+    <div>
+      <div class="bt-tile-head" style="margin-bottom:10px;">
+        <span class="bt-tile-label"><i class="fa fa-link"></i> 相关链接</span>
+      </div>
+      <div class="bt-friends-pills">
+        <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener" class="bt-friend-pill"><span>GitHub</span><i class="fa fa-arrow-up"></i></a>
+        <a href="https://pages.github.com/" target="_blank" rel="noopener" class="bt-friend-pill"><span>GitHub Pages</span><i class="fa fa-arrow-up"></i></a>
+        <a href="https://jekyllrb.com/" target="_blank" rel="noopener" class="bt-friend-pill"><span>Jekyll</span><i class="fa fa-arrow-up"></i></a>
+        <a href="{{ site.baseurl }}/tags/" class="bt-friend-pill"><span>全部标签</span><i class="fa fa-arrow-up"></i></a>
+      </div>
+    </div>
+  </div>
+
+</section>
