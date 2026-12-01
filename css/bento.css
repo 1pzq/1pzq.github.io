@@ -2095,7 +2095,7 @@ button { font-family: inherit; }
 
 /* 评论区 Bento 卡片 */
 .bt-comments-card {
-  margin-top: 22px;
+  margin-top: 28px;
   padding: 28px 34px;
 }
 .bt-giscus-mount {
