@@ -27,6 +27,10 @@
   --bt-radius: 26px;
   --bt-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --bt-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --bt-font-sans: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+  --bt-font-serif: "Cormorant Garamond", "Noto Serif SC", Georgia, "Songti SC", serif;
+  --bt-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 [data-theme="dark"] {
@@ -55,8 +59,7 @@ body.bt-body {
   min-height: 100vh;
   background-color: var(--bt-bg);
   color: var(--bt-ink);
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC",
-               "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  font-family: var(--bt-font-sans);
   -webkit-font-smoothing: antialiased;
   line-height: 1.65;
   overflow-x: clip;
@@ -560,7 +563,7 @@ button { font-family: inherit; }
 }
 
 .bt-coord-tag {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--bt-font-mono);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -584,11 +587,11 @@ button { font-family: inherit; }
 
 .bt-hero-title {
   margin: 0;
-  font-family: Georgia, "Times New Roman", "Songti SC", serif;
-  font-size: clamp(2.5rem, 5vw, 3.85rem);
+  font-family: var(--bt-font-serif);
+  font-size: clamp(2.8rem, 5.4vw, 4.3rem);
   font-weight: 700;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
   color: var(--bt-ink);
 }
 .bt-hero-title .bt-char {
@@ -727,7 +730,7 @@ button { font-family: inherit; }
   border: 1px solid var(--bt-border);
 }
 .bt-clock-mini {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--bt-font-mono);
   font-size: 14px;
   font-weight: 800;
   color: var(--bt-ink);
@@ -1199,10 +1202,11 @@ button { font-family: inherit; }
 }
 .bt-post-title {
   margin: 0 0 8px;
-  font-size: 21px;
-  font-weight: 750;
+  font-family: var(--bt-font-serif);
+  font-size: 22px;
+  font-weight: 700;
   line-height: 1.35;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   color: var(--bt-ink);
   transition: color 0.25s;
 }
@@ -1524,7 +1528,7 @@ button { font-family: inherit; }
 }
 .bt-about-title {
   margin: 4px 0 6px;
-  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-family: var(--bt-font-serif);
   font-size: clamp(1.9rem, 3.6vw, 2.75rem);
   font-weight: 700;
   line-height: 1.15;
@@ -1614,7 +1618,7 @@ button { font-family: inherit; }
   box-shadow: 0 0 0 4px var(--bt-surface-strong);
 }
 .bt-tl-year {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--bt-font-mono);
   font-size: 12px;
   font-weight: 700;
   color: var(--bt-c1);
@@ -1658,7 +1662,7 @@ button { font-family: inherit; }
 }
 .bt-tags-hero-title {
   margin: 4px 0 6px;
-  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-family: var(--bt-font-serif);
   font-size: clamp(2rem, 4vw, 2.9rem);
   font-weight: 700;
   line-height: 1.12;
@@ -1856,7 +1860,7 @@ button { font-family: inherit; }
 
 .bt-article-h1 {
   margin: 0;
-  font-family: Georgia, "Times New Roman", "Songti SC", serif;
+  font-family: var(--bt-font-serif);
   font-size: clamp(1.9rem, 3.8vw, 2.85rem);
   font-weight: 700;
   line-height: 1.24;
@@ -1920,9 +1924,13 @@ button { font-family: inherit; }
   line-height: 1.38;
   margin: 2em 0 0.75em;
 }
-.bt-prose h1 { font-size: 1.75em; }
+.bt-prose h1,
 .bt-prose h2 {
-  font-size: 1.42em;
+  font-family: var(--bt-font-serif);
+}
+.bt-prose h1 { font-size: 1.8em; }
+.bt-prose h2 {
+  font-size: 1.48em;
   padding-left: 14px;
   border-left: 3px solid var(--bt-c1);
 }
@@ -1978,7 +1986,7 @@ button { font-family: inherit; }
 }
 
 .bt-prose code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-family: var(--bt-font-mono);
   font-size: 0.88em;
   padding: 2px 7px;
   border-radius: 7px;
