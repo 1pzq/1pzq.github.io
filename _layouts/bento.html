@@ -11,24 +11,26 @@
     <title>{% if page.title %}{{ page.title }} - {{ site.SEOTitle }}{% else %}{{ site.SEOTitle }}{% endif %}</title>
 
     <link rel="manifest" href="{{ site.baseurl }}/pwa/manifest.json">
-    <link rel="shortcut icon" href="{{ site.baseurl }}/img/favicon.ico">
-    <link rel="apple-touch-icon" href="{{ site.baseurl }}/img/apple-touch-icon.png">
+    <link rel="icon" type="image/svg+xml" href="{{ site.baseurl }}/img/favicon.svg?v=2">
+    <link rel="shortcut icon" type="image/svg+xml" href="{{ site.baseurl }}/img/favicon.svg?v=2">
+    <link rel="apple-touch-icon" href="{{ site.baseurl }}/img/WechatIMG149.jpg">
     <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
-
-    <!-- Editorial Bilingual Fonts (Plus Jakarta Sans + Cormorant Garamond + Noto Serif/Sans SC + JetBrains Mono) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Font Awesome -->
-    <link href="//cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css" rel="stylesheet" type="text/css">
 
     <!-- Theme hydration before first paint -->
     <script>(function(){try{if(localStorage.getItem('fx-theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();</script>
 
-    <!-- Airy Gallery Bento Grid Styles -->
+    <!-- Local Critical CSS First (Never blocked by external CDNs) -->
     <link rel="stylesheet" href="{{ "/css/syntax.css" | prepend: site.baseurl }}">
     <link rel="stylesheet" href="{{ "/css/bento.css" | prepend: site.baseurl }}">
+
+    <!-- Async Non-Blocking Fonts (China-friendly mirror + graceful fallback) -->
+    <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+
+    <!-- Async Non-Blocking Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css" media="print" onload="this.media='all'">
+    <noscript>
+      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css">
+    </noscript>
 </head>
 <body class="bt-body">
 
