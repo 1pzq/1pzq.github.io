@@ -237,7 +237,7 @@ description: "Thinking will not overcome fear, but action will."
               <span class="bt-log-badge bt-log-badge-{{ item.type | default: 'update' }}">
                 {% if item.type == "new" %}新文{% else %}修订{% endif %}
               </span>
-              <span>{{ item.date | slice: 0, 10 }}</span>
+              <span class="bt-recent-log-time">{{ item.date }}</span>
             </div>
             <span class="bt-recent-log-name">{{ item.title }}</span>
           </li>
