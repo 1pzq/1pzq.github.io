@@ -27,17 +27,39 @@ description: "阶段目标、学习路线与个人成长计划表"
       <div>
         <p class="bt-kicker" style="margin-bottom:4px;">ROADMAP &amp; GOALS</p>
         <h1 class="bt-tags-hero-title">计划表 · Plan</h1>
-        <p class="bt-tags-hero-sub">{{ page.description }}（编辑 <code>_data/plans.yml</code> 即可随时更新）</p>
+        <p class="bt-tags-hero-sub">{{ page.description }}</p>
       </div>
 
-      <div class="bt-plan-overall">
-        <span class="bt-plan-overall-label">总体推进度</span>
-        <strong class="bt-plan-overall-num">{{ avg_prog }}%</strong>
+      <div class="bt-plan-hero-actions">
+        <div class="bt-plan-overall">
+          <span class="bt-plan-overall-label">总体推进度</span>
+          <strong class="bt-plan-overall-num">{{ avg_prog }}%</strong>
+        </div>
+        <button type="button" class="bt-btn-ghost bt-edit-entry" id="bt-plan-edit-toggle">
+          <i class="fa fa-pencil"></i>
+          <span>编辑计划</span>
+        </button>
       </div>
     </div>
 
     <div class="bt-plan-bar-wrap" aria-label="总体推进度 {{ avg_prog }}%">
       <div class="bt-plan-bar-fill" style="width: {{ avg_prog }}%;"></div>
+    </div>
+
+    <!-- 站内编辑工具栏（解锁后展开） -->
+    <div class="bt-editor-bar" id="bt-plan-editor-bar">
+      <button type="button" class="bt-btn-ghost" id="bt-plan-add-btn">
+        <i class="fa fa-plus"></i><span>新增一条计划</span>
+      </button>
+      <button type="button" class="bt-btn-primary" id="bt-plan-save-btn">
+        <i class="fa fa-cloud-upload"></i><span>保存并发布到 GitHub</span>
+      </button>
+      <button type="button" class="bt-btn-ghost" id="bt-plan-token-btn">
+        <i class="fa fa-key"></i><span>Token 设置</span>
+      </button>
+      <a href="{{ site.baseurl }}/studio/" class="bt-btn-ghost">
+        <i class="fa fa-file-text-o"></i><span>去在线写作台</span>
+      </a>
     </div>
 
     <div class="bt-tag-pills" id="bt-plan-filters">
@@ -62,7 +84,14 @@ description: "阶段目标、学习路线与个人成长计划表"
   {% for item in plans %}
   {% assign st = item.status | default: "todo" %}
   {% assign prog = item.progress | default: 0 %}
-  <article class="bt-tile bt-plan-card bt-tilt bt-reveal bt-plan-{{ st }}" data-plan-status="{{ st }}" style="--d:{{ forloop.index0 | modulo: 4 | times: 0.06 }}s">
+  <article class="bt-tile bt-plan-card bt-tilt bt-reveal bt-plan-{{ st }}"
+           data-plan-status="{{ st }}"
+           data-plan-title="{{ item.title | escape }}"
+           data-plan-cat="{{ item.category | default: '计划' | escape }}"
+           data-plan-prog="{{ prog }}"
+           data-plan-target="{{ item.target | default: '持续推进' | escape }}"
+           data-plan-note="{{ item.note | escape }}"
+           style="--d:{{ forloop.index0 | modulo: 4 | times: 0.06 }}s">
     <div class="bt-plan-card-head">
       <span class="bt-plan-status bt-plan-status-{{ st }}">
         {% if st == "doing" %}<span class="bt-pulse-dot"></span>进行中
@@ -90,3 +119,5 @@ description: "阶段目标、学习路线与个人成长计划表"
   </article>
   {% endfor %}
 </section>
+
+<script src="{{ "/js/editor.js" | prepend: site.baseurl }}?v={{ site.time | date: '%s' }}"></script>

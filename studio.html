@@ -1,0 +1,68 @@
+---
+title: Studio
+layout: bento
+nav_exclude: true
+description: "pzqy 专属在线写作与改文工作台"
+---
+
+<section class="bt-grid" id="bt-studio">
+
+  <!-- 顶部标题与操作条 -->
+  <div class="bt-tile bt-span-12 bt-log-hero">
+    <div class="bt-tags-hero-top" style="margin-bottom:0;">
+      <div>
+        <p class="bt-kicker" style="margin-bottom:4px;">PRIVATE STUDIO</p>
+        <h1 class="bt-tags-hero-title">在线写作台 · Studio</h1>
+        <p class="bt-tags-hero-sub" id="st-file-path">连接 GitHub 后即可在线新建或修改任意文章，发布时自动规范排版并记录更新日志</p>
+      </div>
+      <div class="bt-hero-footer">
+        <button type="button" class="bt-btn-ghost" id="st-auth-btn"><i class="fa fa-key"></i><span>连接 GitHub</span></button>
+        <button type="button" class="bt-btn-ghost" id="st-new-btn"><i class="fa fa-plus"></i><span>写新文章</span></button>
+        <button type="button" class="bt-btn-primary" id="st-save-btn"><i class="fa fa-paper-plane-o"></i><span>发布到 GitHub</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 左侧：仓库文章列表 (4 cols) -->
+  <aside class="bt-tile bt-span-4 bt-studio-list-card">
+    <div class="bt-tile-head">
+      <span class="bt-tile-label"><i class="fa fa-folder-open-o"></i> 已有文章 · _posts</span>
+    </div>
+    <div class="st-post-list" id="st-post-list">
+      <p class="bt-toc-empty">点击右上角「连接 GitHub」加载文章列表</p>
+    </div>
+  </aside>
+
+  <!-- 右侧：Markdown 编辑器 (8 cols) -->
+  <div class="bt-tile bt-span-8 bt-studio-editor-card">
+    <div class="st-form-grid">
+      <div class="st-field st-field-wide">
+        <label for="st-title">文章标题</label>
+        <input type="text" id="st-title" class="bt-field-input" placeholder="输入文章标题…">
+      </div>
+      <div class="st-field st-field-wide">
+        <label for="st-subtitle">副标题（可选）</label>
+        <input type="text" id="st-subtitle" class="bt-field-input" placeholder="一句话概括文章内容…">
+      </div>
+      <div class="st-field">
+        <label for="st-date">日期</label>
+        <input type="date" id="st-date" class="bt-field-input">
+      </div>
+      <div class="st-field">
+        <label for="st-tags">标签（逗号分隔）</label>
+        <input type="text" id="st-tags" class="bt-field-input" placeholder="如：Web3, 随笔">
+      </div>
+      <div class="st-field st-field-wide">
+        <label for="st-note">本次更新日志备注（会同步显示在 Log 页面）</label>
+        <input type="text" id="st-note" class="bt-field-input" placeholder="如：补充了第二部分的心得体会（留空自动生成）">
+      </div>
+      <div class="st-field st-field-wide">
+        <label for="st-body">Markdown 正文（自动首行缩进两格，提交时自动补齐代码块空行）</label>
+        <textarea id="st-body" class="bt-field-textarea" rows="18" placeholder="在这里自由写作…"></textarea>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<script src="{{ "/js/editor.js" | prepend: site.baseurl }}?v={{ site.time | date: '%s' }}"></script>
