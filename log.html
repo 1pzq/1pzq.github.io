@@ -1,0 +1,86 @@
+---
+title: Log
+layout: bento
+description: "记录每一篇文章的新增、修订与博客成长的完整更新路径"
+---
+
+{% assign logs = site.data.changelog %}
+{% assign total_logs = logs | size %}
+{% assign new_logs = logs | where: "type", "new" | size %}
+{% assign upd_logs = logs | where: "type", "update" | size %}
+{% assign site_logs = logs | where: "type", "site" | size %}
+
+<!-- 顶部更新日志总览 Bento 卡片 -->
+<section class="bt-grid">
+  <div class="bt-tile bt-span-12 bt-log-hero bt-reveal">
+    <div class="bt-tags-hero-top">
+      <div>
+        <p class="bt-kicker" style="margin-bottom:4px;">UPDATE CHANGELOG</p>
+        <h1 class="bt-tags-hero-title">更新轨迹 · Log</h1>
+        <p class="bt-tags-hero-sub">{{ page.description }}（同一篇文章的多次修改也会逐条完整留档）</p>
+      </div>
+      <span class="bt-tags-count-badge">共 {{ total_logs }} 条记录 · {{ upd_logs }} 次文章修订</span>
+    </div>
+
+    <div class="bt-tag-pills" id="bt-log-filters">
+      <button type="button" class="bt-tag-pill is-active" data-log-filter="all">
+        <span>全部动态</span><em>{{ total_logs }}</em>
+      </button>
+      <button type="button" class="bt-tag-pill" data-log-filter="new">
+        <span>新发布</span><em>{{ new_logs }}</em>
+      </button>
+      <button type="button" class="bt-tag-pill" data-log-filter="update">
+        <span>文章修订</span><em>{{ upd_logs }}</em>
+      </button>
+      <button type="button" class="bt-tag-pill" data-log-filter="site">
+        <span>站点升级</span><em>{{ site_logs }}</em>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 更新轨迹时间轴 Bento 卡片 -->
+<section class="bt-grid">
+  <div class="bt-tile bt-span-12 bt-log-timeline-card bt-reveal" style="--d:0.08s">
+    <ol class="bt-log-list" id="bt-log-list">
+      {% for item in logs %}
+        {% assign matched_url = "" %}
+        {% for post in site.posts %}
+          {% if post.path == item.path %}
+            {% assign matched_url = post.url | prepend: site.baseurl %}
+          {% endif %}
+        {% endfor %}
+        <li class="bt-log-item" data-log-type="{{ item.type | default: 'update' }}">
+          <div class="bt-log-dot bt-log-dot-{{ item.type | default: 'update' }}" aria-hidden="true"></div>
+          <div class="bt-log-card">
+            <div class="bt-log-meta">
+              <span class="bt-log-badge bt-log-badge-{{ item.type | default: 'update' }}">
+                {% if item.type == "new" %}新发布{% elsif item.type == "site" %}站点升级{% else %}文章修订{% endif %}
+              </span>
+              <time class="bt-log-date">{{ item.date }}</time>
+            </div>
+
+            <h2 class="bt-log-title">
+              {% if matched_url != "" %}
+              <a href="{{ matched_url }}">{{ item.title }}</a>
+              {% else %}
+              <span>{{ item.title }}</span>
+              {% endif %}
+            </h2>
+
+            {% if item.note %}
+            <p class="bt-log-note">{{ item.note }}</p>
+            {% endif %}
+
+            <div class="bt-log-foot">
+              <code class="bt-log-path"><i class="fa fa-file-text-o"></i> {{ item.path }}</code>
+              {% if matched_url != "" %}
+              <a class="bt-log-jump" href="{{ matched_url }}">前往阅读 →</a>
+              {% endif %}
+            </div>
+          </div>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

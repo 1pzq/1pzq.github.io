@@ -816,9 +816,44 @@
     mount.appendChild(s);
   }
 
+  /* ------------------------------------------------------------
+   * 14. Log 与 Plan 页面状态筛选
+   * ---------------------------------------------------------- */
+  function initLogAndPlan() {
+    var logPills = $$('[data-log-filter]');
+    var logItems = $$('[data-log-type]');
+    if (logPills.length && logItems.length) {
+      logPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          var f = pill.getAttribute('data-log-filter') || 'all';
+          logPills.forEach(function (p) { p.classList.toggle('is-active', p === pill); });
+          logItems.forEach(function (item) {
+            item.classList.toggle('is-hidden', f !== 'all' && item.getAttribute('data-log-type') !== f);
+          });
+        });
+      });
+    }
+
+    var planPills = $$('[data-plan-filter]');
+    var planCards = $$('[data-plan-status]');
+    if (planPills.length && planCards.length) {
+      planPills.forEach(function (pill) {
+        pill.addEventListener('click', function () {
+          var f = pill.getAttribute('data-plan-filter') || 'all';
+          planPills.forEach(function (p) { p.classList.toggle('is-active', p === pill); });
+          planCards.forEach(function (card) {
+            var match = f === 'all' || card.getAttribute('data-plan-status') === f;
+            card.classList.toggle('is-hidden', !match);
+            if (match) card.classList.add('is-in', 'is-ready');
+          });
+        });
+      });
+    }
+  }
+
   function boot() {
     cleanupLegacySW();
-    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initPostReader, initGiscus, initQuickPeek, initTilt, initReveal]
+    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initPostReader, initGiscus, initQuickPeek, initTilt, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });

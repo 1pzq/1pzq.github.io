@@ -101,7 +101,95 @@ DEFAULT_MSG="Update blog ($(date '+%Y-%m-%d %H:%M'))"
 read -r -p "✏️  请输入本次更新说明（直接回车使用默认「${DEFAULT_MSG}」）: " USER_MSG
 COMMIT_MSG="${USER_MSG:-$DEFAULT_MSG}"
 
-# 4. 提交并推送到 GitHub
+# 4. 自动把本次变动（含同一篇文章的多次修改）写入 _data/changelog.yml
+if command -v python3 >/dev/null 2>&1; then
+  COMMIT_MSG="$COMMIT_MSG" python3 - <<'PY'
+import os, re, subprocess
+from datetime import datetime
+
+msg = os.environ.get("COMMIT_MSG", "").strip()
+now = datetime.now().strftime("%Y-%m-%d %H:%M")
+
+# 读取 git status -uall --porcelain（关闭中文路径转义）
+raw = subprocess.check_output(
+    ["git", "-c", "core.quotepath=false", "status", "-uall", "--porcelain"],
+    text=True
+)
+
+post_changes = []
+other_changes = []
+for line in raw.splitlines():
+    if not line.strip():
+        continue
+    status = line[:2]
+    path = line[3:].strip().strip('"')
+    if path == "_data/changelog.yml":
+        continue
+    if path.startswith("_posts/") and path.endswith(".md"):
+        if "D" in status:
+            continue
+        is_new = ("?" in status) or ("A" in status)
+        post_changes.append((path, "new" if is_new else "update"))
+    else:
+        other_changes.append(path)
+
+def extract_title(md_path):
+    try:
+        txt = open(md_path, encoding="utf-8").read()
+        m = re.search(r'^title:\s*(.+)$', txt, re.M)
+        if m:
+            t = m.group(1).strip().strip('"').strip("'")
+            if t:
+                return t
+    except Exception:
+        pass
+    name = os.path.basename(md_path)
+    return re.sub(r'^\d{4}-\d{1,2}-\d{1,2}-', '', name).rsplit('.', 1)[0]
+
+def yq(s):
+    return '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+entries = []
+for path, kind in post_changes:
+    title = extract_title(path)
+    note = msg if msg else ("首次发布文章" if kind == "new" else "补充与修订文章内容")
+    entries.append(
+        f'- date: {yq(now)}\n'
+        f'  type: {kind}\n'
+        f'  title: {yq(title)}\n'
+        f'  path: {yq(path)}\n'
+        f'  note: {yq(note)}\n'
+    )
+
+if not post_changes and other_changes:
+    first_path = other_changes[0]
+    title = "更新个人计划表" if first_path == "_data/plans.yml" else (msg or "站点内容更新")
+    entries.append(
+        f'- date: {yq(now)}\n'
+        f'  type: site\n'
+        f'  title: {yq(title)}\n'
+        f'  path: {yq(first_path)}\n'
+        f'  note: {yq(msg or "站点配置与页面调整")}\n'
+    )
+
+if entries:
+    log_file = "_data/changelog.yml"
+    os.makedirs("_data", exist_ok=True)
+    old = open(log_file, encoding="utf-8").read() if os.path.exists(log_file) else ""
+    # 保留顶部注释头，把新记录插在第一条 "- date:" 之前
+    m = re.search(r'^- date:', old, re.M)
+    block = "\n".join(entries) + "\n"
+    if m:
+        new_content = old[:m.start()] + block + old[m.start():]
+    else:
+        header = "# 更新日志数据（publish.command 自动维护）\n\n"
+        new_content = (old.rstrip() + "\n\n" if old.strip() else header) + block
+    open(log_file, "w", encoding="utf-8").write(new_content)
+    print(f"🧾 已自动记录 {len(entries)} 条更新日志到 _data/changelog.yml")
+PY
+fi
+
+# 5. 提交并推送到 GitHub
 echo ""
 echo "🚀 正在提交并推送到 GitHub..."
 git add -A

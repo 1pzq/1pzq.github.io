@@ -1,0 +1,40 @@
+# ==========================================================================
+# 个人计划表数据（随时编辑此文件后双击 publish.command 即可同步上线）
+# status: doing（进行中） | todo（待开启） | done（已完成）
+# progress: 0 ~ 100
+# ==========================================================================
+
+- title: "坚持每周更新 1 篇博客笔记或随笔"
+  category: "写作习惯"
+  status: doing
+  progress: 35
+  target: "2026 Q4"
+  note: "重启博客之后保持节奏，记录技术思考与生活感悟。"
+
+- title: "深入梳理 DeFi 协议与智能合约安全实战系列"
+  category: "Web3 安全"
+  status: doing
+  progress: 50
+  target: "2026.12"
+  note: "结合 Ethernaut、Capture The Ether 与主流协议源码持续补充完善。"
+
+- title: "搭建并打磨 pzqy 个人数字画廊博客"
+  category: "个人项目"
+  status: done
+  progress: 100
+  target: "2026.12"
+  note: "完成 Bento 画廊风重构、昼夜柔雾切换、Giscus 评论与一键发布流程。"
+
+- title: "整理一份系统化的 Foundry 合约测试与审计工作流"
+  category: "工程实践"
+  status: todo
+  progress: 0
+  target: "2027 Q1"
+  note: "沉淀日常 Fuzzing、Invariant Test 与常见漏洞复现模板。"
+
+- title: "完善读书与阶段复盘专栏"
+  category: "个人成长"
+  status: todo
+  progress: 10
+  target: "2027 Q1"
+  note: "不局限于代码，多记录阅读心得与阶段性复盘。"

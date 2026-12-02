@@ -1,0 +1,92 @@
+---
+title: Plan
+layout: bento
+description: "阶段目标、学习路线与个人成长计划表"
+---
+
+{% assign plans = site.data.plans %}
+{% assign total_plans = plans | size %}
+{% assign doing_plans = plans | where: "status", "doing" | size %}
+{% assign done_plans = plans | where: "status", "done" | size %}
+{% assign todo_plans = plans | where: "status", "todo" | size %}
+{% assign sum_prog = 0 %}
+{% for item in plans %}
+  {% assign p_val = item.progress | default: 0 %}
+  {% assign sum_prog = sum_prog | plus: p_val %}
+{% endfor %}
+{% if total_plans > 0 %}
+  {% assign avg_prog = sum_prog | divided_by: total_plans %}
+{% else %}
+  {% assign avg_prog = 0 %}
+{% endif %}
+
+<!-- 顶部计划表总览 Bento 卡片 -->
+<section class="bt-grid">
+  <div class="bt-tile bt-span-12 bt-plan-hero bt-reveal">
+    <div class="bt-plan-hero-top">
+      <div>
+        <p class="bt-kicker" style="margin-bottom:4px;">ROADMAP &amp; GOALS</p>
+        <h1 class="bt-tags-hero-title">计划表 · Plan</h1>
+        <p class="bt-tags-hero-sub">{{ page.description }}（编辑 <code>_data/plans.yml</code> 即可随时更新）</p>
+      </div>
+
+      <div class="bt-plan-overall">
+        <span class="bt-plan-overall-label">总体推进度</span>
+        <strong class="bt-plan-overall-num">{{ avg_prog }}%</strong>
+      </div>
+    </div>
+
+    <div class="bt-plan-bar-wrap" aria-label="总体推进度 {{ avg_prog }}%">
+      <div class="bt-plan-bar-fill" style="width: {{ avg_prog }}%;"></div>
+    </div>
+
+    <div class="bt-tag-pills" id="bt-plan-filters">
+      <button type="button" class="bt-tag-pill is-active" data-plan-filter="all">
+        <span>全部计划</span><em>{{ total_plans }}</em>
+      </button>
+      <button type="button" class="bt-tag-pill" data-plan-filter="doing">
+        <span>进行中</span><em>{{ doing_plans }}</em>
+      </button>
+      <button type="button" class="bt-tag-pill" data-plan-filter="todo">
+        <span>待开启</span><em>{{ todo_plans }}</em>
+      </button>
+      <button type="button" class="bt-tag-pill" data-plan-filter="done">
+        <span>已完成</span><em>{{ done_plans }}</em>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- 双栏 Bento 计划卡片网格 -->
+<section class="bt-plan-grid" id="bt-plan-grid">
+  {% for item in plans %}
+  {% assign st = item.status | default: "todo" %}
+  {% assign prog = item.progress | default: 0 %}
+  <article class="bt-tile bt-plan-card bt-tilt bt-reveal bt-plan-{{ st }}" data-plan-status="{{ st }}" style="--d:{{ forloop.index0 | modulo: 4 | times: 0.06 }}s">
+    <div class="bt-plan-card-head">
+      <span class="bt-plan-status bt-plan-status-{{ st }}">
+        {% if st == "doing" %}<span class="bt-pulse-dot"></span>进行中
+        {% elsif st == "done" %}<i class="fa fa-check-circle"></i> 已完成
+        {% else %}<i class="fa fa-clock-o"></i> 待开启{% endif %}
+      </span>
+      <span class="bt-plan-cat">{{ item.category | default: "计划" }}</span>
+    </div>
+
+    <h2 class="bt-plan-title">{{ item.title }}</h2>
+
+    {% if item.note %}
+    <p class="bt-plan-note">{{ item.note }}</p>
+    {% endif %}
+
+    <div class="bt-plan-card-foot">
+      <div class="bt-plan-prog-row">
+        <span class="bt-plan-target"><i class="fa fa-flag-o"></i> {{ item.target | default: "持续推进" }}</span>
+        <span class="bt-plan-pct">{{ prog }}%</span>
+      </div>
+      <div class="bt-plan-mini-bar">
+        <div class="bt-plan-mini-fill" style="width: {{ prog }}%;"></div>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
