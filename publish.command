@@ -14,72 +14,10 @@ echo "  ✨ pzqy 博客一键发布助手"
 echo "=========================================="
 echo ""
 
-# 1. 自动规范 _posts/*.md 的代码块/标题/引用块空行，避免 Jekyll 解析错乱
-if command -v python3 >/dev/null 2>&1; then
-  echo "🔍 正在检查文章 Markdown 格式..."
-  python3 - <<'PY'
-import glob, re
-
-def fix_md(text):
-    lines = text.splitlines()
-    out, idx = [], 0
-    if lines and lines[0].strip() == "---":
-        out.append(lines[0]); idx = 1
-        while idx < len(lines):
-            out.append(lines[idx])
-            if lines[idx].strip() == "---":
-                idx += 1; break
-            idx += 1
-
-    in_code = False
-    while idx < len(lines):
-        line = lines[idx]
-        s = line.strip()
-        if s.startswith("```"):
-            if not in_code:
-                if out and out[-1].strip() != "": out.append("")
-                out.append(line); in_code = True
-            else:
-                out.append(line); in_code = False
-                if idx + 1 < len(lines) and lines[idx + 1].strip() != "": out.append("")
-            idx += 1; continue
-        if in_code:
-            out.append(line); idx += 1; continue
-        if re.match(r'^(\*{3,}|-{3,}|_{3,})$', s):
-            if out and out[-1].strip() != "": out.append("")
-            out.append("---")
-            if idx + 1 < len(lines) and lines[idx + 1].strip() != "": out.append("")
-            idx += 1; continue
-        if re.match(r'^#{1,6}\s+', s):
-            if out and out[-1].strip() != "": out.append("")
-            out.append(line)
-            if idx + 1 < len(lines) and lines[idx + 1].strip() != "": out.append("")
-            idx += 1; continue
-        if out and out[-1].lstrip().startswith(">") and s != "" and not line.lstrip().startswith(">"):
-            out.append("")
-        out.append(line); idx += 1
-
-    cleaned, blanks = [], 0
-    for l in out:
-        if l.strip() == "":
-            blanks += 1
-            if blanks <= 1: cleaned.append("")
-        else:
-            blanks = 0; cleaned.append(l)
-    return "\n".join(cleaned).rstrip() + "\n"
-
-fixed = 0
-for p in sorted(glob.glob("_posts/*.md")):
-    old = open(p, encoding="utf-8").read()
-    new = fix_md(old)
-    if new != old:
-        open(p, "w", encoding="utf-8").write(new)
-        fixed += 1
-if fixed:
-    print(f"   ✅ 已自动优化 {fixed} 篇文章的空行排版")
-else:
-    print("   ✅ 文章格式检查通过")
-PY
+# 1. 自动整理 _posts/*.md 的代码块排版（缩进/Tab/尾随空格/JSON美化）与 Markdown 空行
+if command -v python3 >/dev/null 2>&1 && [ -f "format_posts.py" ]; then
+  echo "🔍 正在自动整理文章与代码块排版..."
+  python3 format_posts.py
 fi
 
 # 2. 检查是否有改动

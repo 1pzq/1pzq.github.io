@@ -41,6 +41,7 @@ exclude:
   - README.md
   - new_post.sh
   - publish.command
+  - format_posts.py
   - NEW_POST_TEMPLATE.md
   - .DS_Store
 

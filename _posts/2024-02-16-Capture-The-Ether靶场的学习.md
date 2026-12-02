@@ -156,7 +156,7 @@ contract GuessTheSecretNumberChallenge {
 
 #### 解决方案
 
-> 解决思路在于 **uint8 n**，因为加密是不可逆的，但是 uint8 的范围很小 **0 <= 2^8**，直接强制进行破解
+> 解决思路在于 **uint8 n**，因为加密是不可逆的，但是 uint8 的范围很小**0 <= 2^8**，直接强制进行破解
 
 #### 解决代码
 
@@ -273,7 +273,7 @@ contract Hack {
         selfdestruct(msg.sender);
     }
 
-    function () external payable { 
+    function () external payable {
 
     }
 

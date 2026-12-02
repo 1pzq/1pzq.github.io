@@ -348,32 +348,64 @@
   /* ============================================================
    * 模块 2：Studio 在线写作 / 改文工作台 (/studio/)
    * ========================================================== */
+  function formatCodeLines(lang, codeLines) {
+    var expanded = codeLines.map(function (l) { return l.replace(/\t/g, '    ').replace(/\s+$/, ''); });
+    while (expanded.length && expanded[0] === '') expanded.shift();
+    while (expanded.length && expanded[expanded.length - 1] === '') expanded.pop();
+    if (!expanded.length) return [];
+
+    // 去除公共多余前导缩进 (dedent)
+    var minIndent = Infinity;
+    expanded.forEach(function (l) {
+      if (!l.trim()) return;
+      var m = l.match(/^ */);
+      if (m && m[0].length < minIndent) minIndent = m[0].length;
+    });
+    if (minIndent > 0 && minIndent < Infinity) {
+      expanded = expanded.map(function (l) { return l.slice(minIndent); });
+    }
+
+    var text = expanded.join('\n').replace(/\n{3,}/g, '\n\n');
+    if (/^jsonc?$/i.test(lang)) {
+      try { text = JSON.stringify(JSON.parse(text), null, 2); } catch (e) {}
+    }
+    return text.split('\n');
+  }
+
   function fixMarkdownBlankLines(md) {
     var lines = md.replace(/\r\n/g, '\n').split('\n');
-    var out = [], inCode = false;
+    var out = [];
     for (var i = 0; i < lines.length; i++) {
       var l = lines[i], s = l.trim();
       if (s.indexOf('```') === 0) {
-        if (!inCode) {
-          if (out.length && out[out.length - 1].trim() !== '') out.push('');
-          out.push(l); inCode = true;
-        } else {
-          out.push(l); inCode = false;
-          if (i + 1 < lines.length && lines[i + 1].trim() !== '') out.push('');
+        var lang = s.slice(3).trim();
+        var buf = [];
+        i++;
+        while (i < lines.length && lines[i].trim().indexOf('```') !== 0) {
+          buf.push(lines[i]);
+          i++;
         }
+        if (out.length && out[out.length - 1].trim() !== '') out.push('');
+        out.push('```' + lang);
+        Array.prototype.push.apply(out, formatCodeLines(lang, buf));
+        out.push('```');
+        if (i + 1 < lines.length && lines[i + 1].trim() !== '') out.push('');
         continue;
       }
-      if (inCode) { out.push(l); continue; }
       if (/^#{1,6}\s+/.test(s)) {
         if (out.length && out[out.length - 1].trim() !== '') out.push('');
-        out.push(l);
+        out.push(l.replace(/\s+$/, ''));
         if (i + 1 < lines.length && lines[i + 1].trim() !== '') out.push('');
         continue;
       }
       if (out.length && out[out.length - 1].trim().indexOf('>') === 0 && s !== '' && s.indexOf('>') !== 0) {
         out.push('');
       }
-      out.push(l);
+      // 修复误带空格的加粗语法
+      var fixed = l.replace(/\s+$/, '').replace(/\*\*\s+([^*`]+?)\*\*|\*\*([^*`]+?)\s+\*\*/g, function (_, a, b) {
+        return '**' + (a || b).trim() + '**';
+      });
+      out.push(fixed);
     }
     return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';
   }
@@ -384,6 +416,7 @@
 
     var listEl = $('#st-post-list');
     var newBtn = $('#st-new-btn');
+    var formatBtn = $('#st-format-btn');
     var authBtn = $('#st-auth-btn');
     var saveBtn = $('#st-save-btn');
     var titleEl = $('#st-title');
@@ -489,6 +522,12 @@
     }
 
     newBtn.addEventListener('click', resetNew);
+    if (formatBtn) {
+      formatBtn.addEventListener('click', function () {
+        bodyEl.value = fixMarkdownBlankLines(bodyEl.value);
+        toast('✨ 已自动整理代码块缩进与 Markdown 排版！', 'ok');
+      });
+    }
     authBtn.addEventListener('click', function () {
       openTokenModal(function () { loadPostList(); });
     });
