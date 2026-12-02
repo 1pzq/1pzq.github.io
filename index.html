@@ -155,9 +155,10 @@ description: "Thinking will not overcome fear, but action will."
             <p class="bt-post-sub">{{ post.subtitle }}</p>
             {% endif %}
             <p class="bt-post-excerpt">
-              {{ post.content | strip_html | strip_newlines | truncate: 135 }}
+              {{ post.subtitle | default: post.content | strip_html | strip_newlines | truncate: 110 }}
             </p>
           </a>
+          <template class="bt-peek-src">{{ post.content }}</template>
 
           <div class="bt-post-foot">
             <div class="bt-post-tags">

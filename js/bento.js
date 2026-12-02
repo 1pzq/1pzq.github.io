@@ -288,9 +288,63 @@
   }
 
   /* ------------------------------------------------------------
-   * 7. 文章「速览」磨砂玻璃弹窗
+   * 7. 文章「速览」结构化提取 & 磨砂玻璃弹窗（自动过滤代码块、提取章节与清爽段落）
    * ---------------------------------------------------------- */
+  function parseCardSummary(card) {
+    var tpl = $('.bt-peek-src', card);
+    var result = { headings: [], paras: [], codeCount: 0 };
+    if (!tpl) {
+      var fallback = card.getAttribute('data-excerpt') || '';
+      if (fallback) result.paras.push(fallback);
+      return result;
+    }
+    var box = doc.createElement('div');
+    box.appendChild(tpl.content.cloneNode(true));
+
+    // 统计并移除代码块，避免代码糊成一团
+    var codeBlocks = $$('div.highlighter-rouge, figure.highlight, pre', box);
+    result.codeCount = codeBlocks.length;
+    codeBlocks.forEach(function (el) { el.remove(); });
+    $$('script, style, img', box).forEach(function (el) { el.remove(); });
+
+    // 提取最多 6 个核心章节标题
+    var skipWords = /^(源代码|解决方案|解决代码|代码部分|心得|前言)$/;
+    $$('h1, h2, h3', box).forEach(function (h) {
+      if (result.headings.length >= 6) return;
+      var t = (h.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t && t.length <= 42 && !skipWords.test(t) && result.headings.indexOf(t) === -1) {
+        result.headings.push(t);
+      }
+    });
+
+    // 提取最多 3 段干净的正文或引用文字
+    $$('p, blockquote', box).forEach(function (p) {
+      if (result.paras.length >= 3) return;
+      if (p.tagName === 'P' && p.closest('blockquote')) return;
+      var t = (p.textContent || '').replace(/\s+/g, ' ').trim();
+      if (t.length >= 12 && !skipWords.test(t) && !/^pragma\s+solidity/i.test(t)) {
+        if (t.length > 150) t = t.slice(0, 148) + '…';
+        result.paras.push(t);
+      }
+    });
+
+    return result;
+  }
+
   function initQuickPeek() {
+    // 顺手把首页每张卡片的摘要也替换为过滤代码后的清爽段落或章节概览
+    $$('.bt-post-card').forEach(function (card) {
+      var summary = parseCardSummary(card);
+      var exEl = $('.bt-post-excerpt', card);
+      if (exEl) {
+        if (summary.paras.length > 0) {
+          exEl.textContent = summary.paras[0];
+        } else if (summary.headings.length > 0) {
+          exEl.textContent = '包含章节：' + summary.headings.slice(0, 4).join(' · ');
+        }
+      }
+    });
+
     var backdrop = $('#bt-peek');
     if (!backdrop) return;
     var closeBtn = $('#bt-peek-close');
@@ -308,8 +362,8 @@
       var date = card.getAttribute('data-date') || '';
       var author = card.getAttribute('data-author') || '';
       var url = card.getAttribute('data-url') || '#';
-      var excerpt = card.getAttribute('data-excerpt') || '';
       var tags = (card.getAttribute('data-tags') || '').split('|').filter(Boolean);
+      var summary = parseCardSummary(card);
 
       if (metaEl) metaEl.textContent = (author ? author + ' · ' : '') + date;
       if (titleEl) titleEl.textContent = title;
@@ -317,7 +371,52 @@
         subEl.textContent = sub;
         subEl.style.display = sub ? '' : 'none';
       }
-      if (excerptEl) excerptEl.textContent = excerpt;
+      if (excerptEl) {
+        excerptEl.innerHTML = '';
+
+        // 1. 章节概览卡片
+        if (summary.headings.length > 0) {
+          var olBox = doc.createElement('div');
+          olBox.className = 'bt-peek-outline';
+          var olLabel = doc.createElement('div');
+          olLabel.className = 'bt-peek-outline-label';
+          olLabel.innerHTML = '<span>文章章节概览</span>' +
+            (summary.codeCount > 0 ? '<span>含 ' + summary.codeCount + ' 段代码</span>' : '');
+          var olList = doc.createElement('div');
+          olList.className = 'bt-peek-outline-list';
+          summary.headings.forEach(function (h) {
+            var chip = doc.createElement('span');
+            chip.className = 'bt-peek-outline-chip';
+            chip.textContent = h;
+            olList.appendChild(chip);
+          });
+          olBox.appendChild(olLabel);
+          olBox.appendChild(olList);
+          excerptEl.appendChild(olBox);
+        }
+
+        // 2. 清爽正文段落
+        if (summary.paras.length > 0) {
+          summary.paras.forEach(function (txt) {
+            var p = doc.createElement('p');
+            p.className = 'bt-peek-para';
+            p.textContent = txt;
+            excerptEl.appendChild(p);
+          });
+        } else {
+          var tip = doc.createElement('p');
+          tip.className = 'bt-peek-para';
+          tip.textContent = '本文以代码解析与实战演练为主，点击下方按钮进入完整排版页面阅读。';
+          excerptEl.appendChild(tip);
+        }
+
+        if (summary.headings.length === 0 && summary.codeCount > 0) {
+          var note = doc.createElement('p');
+          note.className = 'bt-peek-code-note';
+          note.innerHTML = '<i class="fa fa-code"></i> 文中包含 ' + summary.codeCount + ' 段完整代码示例';
+          excerptEl.appendChild(note);
+        }
+      }
       if (linkEl) linkEl.setAttribute('href', url);
       if (tagsEl) {
         tagsEl.innerHTML = '';

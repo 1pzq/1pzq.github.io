@@ -12,7 +12,9 @@ tags:
 ---
 
 # 1.Fallback
+
 ### 下面是代码部分
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -84,28 +86,36 @@ function getContribution() public view returns (uint) {
   }
 }
 
-
 ```
+
  这道题的目标是获取合约的所有权，然后将余额减少到0
  这道题的关键就在于这句代码
+
 ```solidity
 receive() external payable {
     require(msg.value > 0 && contributions[msg.sender] > 0);
     owner = msg.sender;
   }
 ```
+
 去判断当前调用者的贡献是否大于0，如果大于0，则执行owner = msg.sender,这样就可以去修改合约的拥有者了
+
 ### 解题步骤
+
 1.调用contribute函数  
 2.利用Transact调用receive修改owner  
 3.调用withdraw进行取款  
-### 心得体会
-1.这道题还是蛮简单的，但是我觉得做题步骤和方法需要去有自己的一套方法
-***
 
+### 心得体会
+
+1.这道题还是蛮简单的，但是我觉得做题步骤和方法需要去有自己的一套方法
+
+---
 
 # 2.Fallout
+
 **代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.6.0;
@@ -113,11 +123,10 @@ pragma solidity ^0.6.0;
 import 'openzeppelin-contracts-06/math/SafeMath.sol';
 
 contract Fallout {
-  
+
   using SafeMath for uint256;
   mapping (address => uint) allocations;
   address payable public owner;
-
 
   /* constructor */
   function Fal1out() public payable {
@@ -150,17 +159,22 @@ contract Fallout {
   }
 }
 ```
+
 ## 解题思路和步骤
+
 题目要求：获得合约的所有权
 **解题关键**
+
 ```solidity
 function Fal1out() public payable {
     owner = msg.sender;
     allocations[owner] = msg.value;
   }
 ```
+
 这个合约的名字为Fallout，这个函数的名字为Fal1out，很像是一个构造函数，所以我们可以通过调用这个函数来实现我们的目标
 1.写一个接口，
+
 ```solidity
 progma solidity ^0.8;
 interface Fallout {
@@ -168,25 +182,32 @@ interface Fallout {
     function Fal1out() external payable;
 }
 ```
+
 ### 心得
+
 1.关于0.6版本和0.8版本的构造函数的写法区别
 0.8版本
+
 ```solidity
 contract Foo{
     constructor(){
 }
 ```
+
 0.6版本
+
 ```solidity
 contract Foo{
     function Foo(){} //构造函数与合约名字相同
 }
 ```
-   
-***
+
+---
 
 # 3.Coin Filp（伪随机数）
+
 **代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -222,19 +243,22 @@ contract CoinFlip {
   }
 }
 ```
+
 ### 解题思路以及步骤
+
 1.目标是连续十次猜出正确结果
 2.我们在攻击合约里面创建一个函数flip，去调用目标合约里面的flip,放入我们guess为参数，接下来我们的目标就是获得guess的值
 3.如何获得guess的值，于是我们在攻击合约里面创建一个_guess函数用来获取guess的值，然后复制下用于guess生成的代码，然后返回结果
 **解题关键**
 1.创建一个Hack合约
+
 ```solidity
 contract Hack{
 	CoinFile private immutable target;
         uint256 FACTOR = 57896044618658097711785492504343953926634992332820282019728792003956564819968;
 	constructor(address _target) {
 		target = CoinFlip(_target);
-		
+
 	}
 	function flip() external {
 		bool guess = _guess;
@@ -245,19 +269,23 @@ contract Hack{
 		uint256 coinFlip = blockValue / FACTOR;
                 bool side = coinFlip == 1 ? true : false;
 		return side;
-	
+
 	}
 }
 
 ```
 
 ### 心得
+
 1.关于伪随机数的一些理解：
 类似于真正的随机数序列，但实际上是通过确定的算法计算得到的。与真随机数相比较的话，伪随机数是通过确定性的、可重复的算法生成的。合约里面的体现就在于（通过这道题来看），如果是真正的随机数，合约会直接通过random来生成，而不会去用大量的计算来得到的
 
-***
+---
+
 # 4.Telephone
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -279,6 +307,7 @@ contract Telephone {
 ```
 
 **解决代码**
+
 ```solidity
 contract Hack {
     constructor(address _target) {
@@ -290,6 +319,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 1.利用其他合约去调用该合约，使得tx.origin=自己的合约地址，msg.sender=合约地址，满足条件，成功修改owner的值
 **解题关键**
 
@@ -300,6 +330,7 @@ if (tx.origin != msg.sender) {
 ```
 
 ### 心得
+
 关于tx.origin和msg.sender的区别
 **tx.origin**是发起交易的用户
 **msg.sender**是当前直接调用这个合约的即时账户
@@ -309,9 +340,12 @@ Alice调用A合约，然后A合约去调用B合约
 在A合约中，tx.origin和msg.sender都是Alice
 但是在B合约中，tx.origin是Alice，msg.sender是A合约
 
-***
+---
+
 # 5.Token
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.6.0;
@@ -339,6 +373,7 @@ contract Token {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -355,6 +390,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 1.我们可以看到当前版本是0.6的，当时还没有内置safemath，所以我们可以通过上溢或者下溢的方法来达到我们的目的
 2.在解题关键里面的第二段代码我们可以看到，如果我们使用一个空账号传入参数为1，这样就会满足balances[msg.sender] - _value >= 0的条件，从而达到我们的目的
 **解题关键**
@@ -366,10 +402,15 @@ require(balances[msg.sender] - _value >= 0);
 ```
 
 ### 心得
+
 关于数字溢出这个安全漏洞，其实原理是很简单的，但是找到关于他的漏洞需要一定的经验要求和观察要求。
-***
+
+---
+
 # 6.Delegation
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -407,6 +448,7 @@ contract Delegation {
 ```
 
 **解决代码**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -444,6 +486,7 @@ contract Delegation {
 ```
 
 ### 解题思路以及步骤
+
 1.获得部署合约地址，然后传入地址部署合约Delegate，然后调用pwn函数，改变owner
 2.原因就是出在delegatecall的使用上面，Delegation合约delegatecall Delegate合约，使得该合约的状态发生变化（具体原因看心得部分）
 **解题关键**
@@ -453,13 +496,16 @@ contract Delegation {
 ```
 
 ### 心得
+
 **关于call和delegatecall的区别和简单介绍：**
 介绍这一部分的话我就全部选取wtf里面的
 
+---
 
-***
 # 7.Force
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -477,6 +523,7 @@ contract Force {/*
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -488,6 +535,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 1.目标是使合约的余额大于1
 2.利用selfdestruct，直接强制向该合约转账，然后满足我们的条件
 **解题关键**
@@ -497,10 +545,15 @@ contract Hack {
 ```
 
 ### 心得
+
 1.关于selfdestruct的理解，selfdestruct是一个比较特别的函数，因为他有强制执行的功能，这个功能是很重要的，我觉得很多攻击合约如果加上selfdestruct一起使用的话肯定能更加强大
-***
+
+---
+
 # 8.Vault
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -523,10 +576,12 @@ contract Vault {
 ```
 
 **解决代码**
+
 ```solidity
 ```
 
 ### 解题思路以及步骤
+
 1.目标要求我们去开锁，也就是locked = true
 2.我们可以看到当我们password = 我们输入的值之后我们才能，解开锁，但是password在一开始的构造函数就已经被赋值成功，所以我们需要去想办法获得password的值才行
 3.所以我们需要去借助Web3.0库来帮我们去获得取值
@@ -543,10 +598,15 @@ if (password == _password) {
 ```
 
 ### 心得
+
 1.真是受益匪浅了，当时写的时候没有一点思路的，看到web3能获得里面用private标签的变量的值，真是有一点惊讶了。这一点也警示着我以后写合约的时候，千万不能把一些重要的取值放入到类似这种变量里面了
-***
+
+---
+
 # 9.King
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -577,6 +637,7 @@ contract King {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -601,6 +662,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 1.在这个题目中，我们需要成为King,但是这个题目会根据谁提供的币越多谁就会成为新的King，所以我的思路有两个（只看要求出现的思路）
 
 第一就是老老实实的按照规矩来，利用溢出的思想，让我自己在合约里面存入的币就是当前uint256的最大值，这样谁也超不过我
@@ -621,10 +683,15 @@ require(msg.value >= prize || msg.sender == owner);
 ```
 
 ### 心得
+
 1.这道题的细节其实还是比较难发现的，因为一般人在思考这道题的时候，会很难相信到第二种方法，我也是看了教程的接受后我才想到的，只能说自己写的题还是太少了，哈哈
-***
+
+---
+
 # 10.Re-entrancy
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.6.12;
@@ -632,7 +699,7 @@ pragma solidity ^0.6.12;
 import 'openzeppelin-contracts-06/math/SafeMath.sol';
 
 contract Reentrance {
-  
+
   using SafeMath for uint256;
   mapping(address => uint) public balances;
 
@@ -660,6 +727,7 @@ contract Reentrance {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -698,6 +766,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 **解题关键**
 1.这道题需要我们把所以的资金全部转走。看到withdraw函数里面合约是先转走钱，然后在改变状态，这样很容易发现这个就是一个很典型的重入攻击
 2.所以，我们定义了两个函数第一个是attack，他先传入了一个eth，这样才可以进行转账，接着就是调用withdraw函数进行转账，其中这个函数里面添加了一个require，这样是为了防止被攻击者合约为0时，我们依然进行转账，这样我们是拿不到的，最后是一个销毁合约，如果提取完之后自动进行销毁，然后把币转到我们的账户中
@@ -717,6 +786,7 @@ function withdraw(uint _amount) public {
 ```
 
 ### 心得
+
 关于一些找到的重入攻击的特点的总结吧
 
 **状态未及时验证：** 典型的重入攻击特点之一是在执行状态修改之前，没有适当地验证状态。这使得攻击者可以在同一调用栈中多次触发函数调用，导致未预期的状态修改。
@@ -731,11 +801,12 @@ function withdraw(uint _amount) public {
 
 **未预期的递归调用:** 重入攻击的原理中涉及到未预期的递归调用，攻击者通过在函数调用链中插入自己的调用，导致函数重复执行。
 
-
-***
+---
 
 # 11.Elevator
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -743,7 +814,6 @@ pragma solidity ^0.8.0;
 interface Building {
   function isLastFloor(uint) external returns (bool);
 }
-
 
 contract Elevator {
   bool public top;
@@ -762,6 +832,7 @@ contract Elevator {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -791,6 +862,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 1.这道题的目标是达到目标的顶点
 2.从解题关键代码里我们可以看出，这段代码会对isLastFloor(_floor)进行两次判断，第一线返回false，第二次则需要返回true，所以我们在设置攻击合约的时候就需要对其进行设置，使的第一次返回false，第二次返回true
 3.在攻击合约中，我们使用count来记录调用的次数，第一次调用返回false，第二次返回true，实现我们的目标
@@ -804,12 +876,16 @@ if (! building.isLastFloor(_floor)) {
 ```
 
 ### 心得
+
 这道题我学到最大的两个点，一个是关于**解题关键**这个思想，先返回false后返回true这个流程，让我有点觉得设计的很巧妙
 另一个就是关于对被攻击合约的重写问题，在攻击合约中重新了被攻击合约里面Building 接口中的 isLastFloor 函数。这一点我还没有在写题中自己写过，刚好可以去学习一下
-***
+
+---
 
 # 12.Privacy
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -826,7 +902,7 @@ contract Privacy {
   constructor(bytes32[3] memory _data) {
     data = _data;
   }
-  
+
   function unlock(bytes16 _key) public {
     require(_key == bytes16(data[2]));
     locked = false;
@@ -846,6 +922,7 @@ contract Privacy {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -885,6 +962,7 @@ interface IPrivacy {
 ```
 
 ### 解题思路以及步骤
+
 1.解锁这个合约，需要满足**require(_key == bytes16(data[2]))** 也就是说我们需要去找到data 数组的第三个元素转换为 bytes16 类型的值
 2.如何去获取到这个值，其实这个与我们前面写到的**Vault** 考点一样，我们依然可以通过web3.0来获取他的值
 3.但是这道题的关键是在于我们需要了解到智能合约中状态变量是如何储存的，才能获取到他的值
@@ -902,6 +980,7 @@ function unlock(bytes16 _key) public {
 ```
 
 ### 心得
+
 **智能合约中状态变量是如何储存的**
 拿我们这道题举例子
 第一个变量是bool类型，所以他将被储存在地0个位置上面
@@ -915,9 +994,13 @@ function unlock(bytes16 _key) public {
 key = data.slice(0, 2 + 2*16)：对获取的数据进行切片操作，从 data 的开头（索引 0）开始切取 2 + 2*16 个字符。这个长度计算的部分是 2 个字符（即 4 个十六进制数字）加上 2*16 个字符（即 32 个十六进制数字），总共是 36 个字符。这是因为每个字节（8 位）用两个十六进制数字表示，而 bytes16 有 16 个字节。
 
 解释 key 的结果： 这一步的目的是将获取的数据切片并转化为 bytes16 类型。在以太坊合约中，有时候需要以固定长度的 bytes 或 bytes32 来表示数据。这里的 key 变量可能是合约中的一个标识符或者密钥，用于后续的操作
-***
+
+---
+
 # 13.Gatekeeper One
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -952,6 +1035,7 @@ contract GatekeeperOne {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -1009,6 +1093,7 @@ contract GatekeeperOne {
 ```
 
 ### 解题思路以及步骤
+
 **解题关键**
 
 ```solidity
@@ -1016,10 +1101,13 @@ contract GatekeeperOne {
 ```
 
 ### 心得
-***
+
+---
 
 # 14.Gatekeeper Two
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -1054,6 +1142,7 @@ contract GatekeeperTwo {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -1087,13 +1176,14 @@ contract Hack {
 }
 ```
 
-
 ### 解题思路以及步骤
+
 1.这道题要求我们注册成为通行证，然后完成任务
 2.在解题关键里面有三个要求 
 **gateOne**:解决这个很简单，我们只需要写一个合约去调用这个这个函数就可以满足要求
 **gateTwo**:第二个 修饰器的目的是在修饰的函数执行前检查调用者是否为外部账户而不是合约。如果调用者是合约（extcodesize 不为 0），则会触发 require 异常，阻止函数的执行，所以我们在攻击合约的构造函数里面进行调用就可以满足条件了
 **gateThree**:看起来复杂的很多，我们把他分为两块
+
 ```solidity
 uint64 s = uint64(bytes8(keccak256(abi.encodePacked(msg.sender))));
 
@@ -1142,19 +1232,25 @@ modifier gateOne() {
 ```
 
 ### 心得
+
 1.关于
+
 ```solidity
  assembly { x := extcodesize(caller()) }
     require(x == 0);
     _;
 ```
+
 如何去解决问题，了解到通过构造函数就可以满足条件
 
 2.关于异或运算的法制的一个回顾吧
-***
+
+---
 
 # 15.Naught Coin
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -1179,7 +1275,7 @@ import 'openzeppelin-contracts-08/token/ERC20/ERC20.sol';
     _mint(player, INITIAL_SUPPLY);
     emit Transfer(address(0), player, INITIAL_SUPPLY);
   }
-  
+
   function transfer(address _to, uint256 _value) override public lockTokens returns(bool) {
     super.transfer(_to, _value);
   }
@@ -1197,6 +1293,7 @@ import 'openzeppelin-contracts-08/token/ERC20/ERC20.sol';
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -1223,6 +1320,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 1.这道题需要我们转出全部余额，但是在transfer我们可以看到，我们需要等十年我们才能提取货币
 2.所以我们可以借助ERC20的transferFrom接口来实现我们的转账功能，因为transferFrom没有要求需要10年才能提取的要求
 3.所以我们需要三个接口，第一个是查询代币的余额，第二个则是需要我们授权给其他账户使他能够取出余额，最好就是调用pwn函数进行取款
@@ -1237,10 +1335,15 @@ function transfer(address _to, uint256 _value) override public lockTokens return
 ```
 
 ### 心得
+
 1.最大的心得就是使用ERC20接口的代币还可以通过transferFrom来进行提取，写这道题让我对代币的转出的流程有了一点认知
-***
+
+---
+
 # 16.Preservation
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -1260,7 +1363,7 @@ contract Preservation {
     timeZone2Library = _timeZone2LibraryAddress; 
     owner = msg.sender;
   }
- 
+
   // set the time for timezone 1
   function setFirstTime(uint _timeStamp) public {
     timeZone1Library.delegatecall(abi.encodePacked(setTimeSignature, _timeStamp));
@@ -1286,6 +1389,7 @@ contract LibraryContract {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -1316,6 +1420,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 1.这道题的题目要求是获得这个合约的所有权
 2.我们可以看到这个合约是没有任何可以改变所以权的函数
 3.但是我们可以看到setFirstTime委托调用了setTimeSignature，而setTimeSignature又调用了setTime，改变了storedTime的值，根据对齐storage变量来看，改变的storedTime是第一个状态变量，在Preservation里面第一个状态变量是timeZone1Library，也就是说如果我们调用setFirstTime函数将会更新timeZone1Library地址
@@ -1326,10 +1431,8 @@ contract Hack {
   address public timeZone1Library;
   address public timeZone2Library;
 
-
   timeZone1Library = _timeZone1LibraryAddress; 
   timeZone2Library = _timeZone2LibraryAddress; 
-
 
   contract LibraryContract {
   uint storedTime;  
@@ -1341,10 +1444,15 @@ contract Hack {
 ```
 
 ### 心得
+
 1.这道题的解析视频我重复看了很多次而且看了好几个，当时让我疑惑的是为什么改变timeZone1Library变成我们的地址，然后我再在攻击合约里面加入setTime函数，就可以去调用攻击函数的setTime，结果后来我才看到timeZone1Library = _timeZone1LibraryAddress; 这句代码，真的是恍然大悟。
-***
+
+---
+
 # 17.Recovery
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -1354,7 +1462,7 @@ contract Recovery {
   //generate tokens
   function generateToken(string memory _name, uint256 _initialSupply) public {
     new SimpleToken(_name, msg.sender, _initialSupply);
-  
+
   }
 }
 
@@ -1389,6 +1497,7 @@ contract SimpleToken {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -1411,13 +1520,16 @@ contract Dev {
 ```
 
 ### 解题思路以及步骤
+
 1.这道题的目的是有一个部署合约，创建者发送了0.01的eth,我们需要去提取到这0.01eth
 2.代码里面有destroy函数，当我们调用这个函数的时候，触发销毁函数，将所有的币都转入到我们的账户里面，但是前提是我们需要获得这个账户的地址，所以我们现在的目的就是获得账户的地址然后调用destroy函数即可
 3.我们可以计算合约的地址
+
 ```solidity
  以太坊的合约地址是通过其创建者的地址，nonce和创建者发送的交易数量来确定的 
  bytes32 hash = keccak256(abi.encodePacked(bytes1(0xd6), bytes1(0x94), sender, bytes1(0x01)));
 ```
+
 **解题关键**
 
 ```solidity
@@ -1427,10 +1539,15 @@ function destroy(address payable _to) public {
 ```
 
 ### 心得
+
 1.学到了合约地址居然是可以计算出来的
-***
+
+---
+
 # 18.MagicNum
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -1449,6 +1566,7 @@ contract MagicNum {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -1477,6 +1595,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 1.这道题的目的是编写一个智能合约可以响应whatIsTheMeaningOfLife()的调用，并返回42，同时合约的代码大小不超过10个操作码
 2.这
 **解题关键**
@@ -1486,9 +1605,13 @@ contract Hack {
 ```
 
 ### 心得
-***
+
+---
+
 # 19.Alien Codex
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.5.0;
@@ -1504,7 +1627,7 @@ contract AlienCodex is Ownable {
     assert(contact);
     _;
   }
-  
+
   function makeContact() public {
     contact = true;
   }
@@ -1524,6 +1647,7 @@ contract AlienCodex is Ownable {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -1570,6 +1694,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 1.目标是获得该合约的所有权，将owner变成msg.sender,但是我们无法直接访问状态变量owner
 2.分析下面这句代码，在0.8之前，solidity可以通过减少数值长度的方式去去除最后一个元素
 3.在0.8版本之前，数字会在没有任何错误的情况下发生溢出，意味着如果codex数组长度为0的话，调用retract就会造成下溢的情况发生
@@ -1584,9 +1709,11 @@ function retract() contacted public {
 ```
 
 ### 心得
+
 关于
+
 ```solidity
-   
+
     storage
     slot 0 - owner (20 bytes), contact (1 byte)
     //在最开始的时候，owner为20字节，因为没有超过32字节所有储存在了第0个slot中，下一个是contact它是布尔类型，占一个字节，所以它也会被放在第0个slot中
@@ -1610,14 +1737,17 @@ function retract() contacted public {
     slot h + i = slot 0
     h + i = 0 so i = 0 - h
     //所以，如果我们能够找到一个索引i,使得slot H+i重叠到slot0,那么我们就可以覆盖
-    
+
 ```
+
 的状态变量的变化的一些理解，在注解里面
 
-***
+---
 
 # 20.Denial
+
 **源代码部分**
+
 ```solidity
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.0;
@@ -1656,6 +1786,7 @@ contract Denial {
 ```
 
 **解决代码**
+
 ```solidity
 pragma solidity ^0.8;
 
@@ -1678,6 +1809,7 @@ contract Hack {
 ```
 
 ### 解题思路以及步骤
+
 1.在这道题中我们需要拒绝所合同的所以者，然后调用withdraw取出资金
 2.在下面这两句代码里面我们可以看到，先将发送的金额给partner，然后将相同的金额发送给所以者，我们需要想办法不让代码实现，这样就可以完成我们的功能了，
 3.当有人在调用withdraw函数时，会触发Hack里面的fallback函数，仔细看第一句代码，没有检查call函数是否调用成功，即时没有成功，也不会影响下面的代码的执行，
@@ -1690,6 +1822,7 @@ contract Hack {
 ```
 
 ### 心得
-1.获得一个新的思路就是在没有检查执行是否成功的时候，可以通过将所以的gas全部消耗完来实现代码的不执行。
-***
 
+1.获得一个新的思路就是在没有检查执行是否成功的时候，可以通过将所以的gas全部消耗完来实现代码的不执行。
+
+---

@@ -1462,10 +1462,57 @@ button { font-family: inherit; }
   margin: 20px 0;
 }
 .bt-peek-excerpt {
-  font-size: 15px;
+  font-size: 14.5px;
   line-height: 1.85;
   color: var(--bt-ink-soft);
   margin-bottom: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.bt-peek-outline {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--bt-surface);
+  border: 1px solid var(--bt-border-outer);
+}
+.bt-peek-outline-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--bt-ink-muted);
+  margin-bottom: 10px;
+}
+.bt-peek-outline-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.bt-peek-outline-chip {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bt-ink);
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--bt-surface-strong);
+  border: 1px solid var(--bt-border-outer);
+}
+.bt-peek-para {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--bt-ink-soft);
+}
+.bt-peek-code-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--bt-ink-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 .bt-peek-tags {
   display: flex;
