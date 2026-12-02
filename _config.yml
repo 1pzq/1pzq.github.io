@@ -40,6 +40,7 @@ defaults:
 exclude:
   - README.md
   - new_post.sh
+  - publish.command
   - NEW_POST_TEMPLATE.md
   - .DS_Store
 
