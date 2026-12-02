@@ -1,47 +1,90 @@
 ---
 title: Log
 layout: bento
-description: "记录每一篇文章的新增、修订与博客成长的完整更新路径"
+description: "记录每一篇推文的发布、修订轨迹与近 30 天写作提交数据分析"
 ---
 
-{% assign logs = site.data.changelog %}
+{% assign logs = site.data.changelog | where_exp: "item", "item.type != 'site'" %}
 {% assign total_logs = logs | size %}
 {% assign new_logs = logs | where: "type", "new" | size %}
 {% assign upd_logs = logs | where: "type", "update" | size %}
-{% assign site_logs = logs | where: "type", "site" | size %}
 
-<!-- 顶部更新日志总览 Bento 卡片 -->
+<!-- 顶部推文更新轨迹 Bento 卡片 -->
 <section class="bt-grid">
   <div class="bt-tile bt-span-12 bt-log-hero bt-reveal">
     <div class="bt-tags-hero-top">
       <div>
-        <p class="bt-kicker" style="margin-bottom:4px;">UPDATE CHANGELOG</p>
-        <h1 class="bt-tags-hero-title">更新轨迹 · Log</h1>
-        <p class="bt-tags-hero-sub">{{ page.description }}（同一篇文章的多次修改也会逐条完整留档）</p>
+        <p class="bt-kicker" style="margin-bottom:4px;">WRITING LOG &amp; ANALYTICS</p>
+        <h1 class="bt-tags-hero-title">推文日志 · Log</h1>
+        <p class="bt-tags-hero-sub">{{ page.description }}（仅展示推文动态，同篇多次修订逐条留档）</p>
       </div>
-      <span class="bt-tags-count-badge">共 {{ total_logs }} 条记录 · {{ upd_logs }} 次文章修订</span>
+      <span class="bt-tags-count-badge">共 {{ total_logs }} 条推文记录 · {{ upd_logs }} 次修订</span>
     </div>
 
     <div class="bt-tag-pills" id="bt-log-filters">
       <button type="button" class="bt-tag-pill is-active" data-log-filter="all">
-        <span>全部动态</span><em>{{ total_logs }}</em>
+        <span>全部推文动态</span><em>{{ total_logs }}</em>
       </button>
       <button type="button" class="bt-tag-pill" data-log-filter="new">
         <span>新发布</span><em>{{ new_logs }}</em>
       </button>
       <button type="button" class="bt-tag-pill" data-log-filter="update">
-        <span>文章修订</span><em>{{ upd_logs }}</em>
-      </button>
-      <button type="button" class="bt-tag-pill" data-log-filter="site">
-        <span>站点升级</span><em>{{ site_logs }}</em>
+        <span>修订补充</span><em>{{ upd_logs }}</em>
       </button>
     </div>
   </div>
 </section>
 
-<!-- 更新轨迹时间轴 Bento 卡片 -->
+<!-- 近 30 天每日提交次数 & 内容量数据分析图表 Bento 卡片 -->
+{% if site.data.activity %}
 <section class="bt-grid">
-  <div class="bt-tile bt-span-12 bt-log-timeline-card bt-reveal" style="--d:0.08s">
+  <div class="bt-tile bt-span-12 bt-analytics-card bt-reveal" style="--d:0.06s" id="bt-analytics-card">
+    <div class="bt-analytics-head">
+      <div>
+        <span class="bt-tile-label"><i class="fa fa-bar-chart"></i> 近 30 天推文提交数据分析</span>
+        <p class="bt-analytics-sub">统计最近一个月每天对 <code>_posts/</code> 推文的提交次数与内容增改行数</p>
+      </div>
+      <div class="bt-metric-switch" id="bt-metric-switch">
+        <button type="button" class="bt-metric-btn is-active" data-metric="commits">提交次数</button>
+        <button type="button" class="bt-metric-btn" data-metric="added">内容量（新增行）</button>
+      </div>
+    </div>
+
+    <!-- 4 项月度汇总指标 -->
+    <div class="bt-kpi-grid" id="bt-kpi-grid">
+      <div class="bt-kpi-box">
+        <span class="bt-kpi-label">活跃天数</span>
+        <strong class="bt-kpi-val" id="bt-kpi-days">0</strong>
+      </div>
+      <div class="bt-kpi-box">
+        <span class="bt-kpi-label">月累计提交</span>
+        <strong class="bt-kpi-val" id="bt-kpi-commits">0</strong>
+      </div>
+      <div class="bt-kpi-box">
+        <span class="bt-kpi-label">累计新增内容</span>
+        <strong class="bt-kpi-val" id="bt-kpi-added">+0 行</strong>
+      </div>
+      <div class="bt-kpi-box">
+        <span class="bt-kpi-label">最高产单日</span>
+        <strong class="bt-kpi-val" id="bt-kpi-peak">—</strong>
+      </div>
+    </div>
+
+    <!-- 30 天交互柱状图 -->
+    <div class="bt-chart-wrap">
+      <div class="bt-chart-tooltip" id="bt-chart-tooltip" aria-hidden="true"></div>
+      <div class="bt-chart-bars" id="bt-chart-bars"></div>
+      <div class="bt-chart-axis" id="bt-chart-axis"></div>
+    </div>
+
+    <script type="application/json" id="bt-activity-data">{{ site.data.activity | jsonify }}</script>
+  </div>
+</section>
+{% endif %}
+
+<!-- 推文更新轨迹时间轴 Bento 卡片 -->
+<section class="bt-grid">
+  <div class="bt-tile bt-span-12 bt-log-timeline-card bt-reveal" style="--d:0.1s">
     <ol class="bt-log-list" id="bt-log-list">
       {% for item in logs %}
         {% assign matched_url = "" %}
@@ -55,7 +98,7 @@ description: "记录每一篇文章的新增、修订与博客成长的完整更
           <div class="bt-log-card">
             <div class="bt-log-meta">
               <span class="bt-log-badge bt-log-badge-{{ item.type | default: 'update' }}">
-                {% if item.type == "new" %}新发布{% elsif item.type == "site" %}站点升级{% else %}文章修订{% endif %}
+                {% if item.type == "new" %}新发布{% else %}修订补充{% endif %}
               </span>
               <time class="bt-log-date">{{ item.date }}</time>
             </div>

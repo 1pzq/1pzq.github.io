@@ -851,9 +851,102 @@
     }
   }
 
+  /* ------------------------------------------------------------
+   * 15. 近 30 天推文提交数据分析柱状图 (/log/)
+   * ---------------------------------------------------------- */
+  function initActivityChart() {
+    var dataEl = $('#bt-activity-data');
+    var barsEl = $('#bt-chart-bars');
+    if (!dataEl || !barsEl) return;
+
+    var data = [];
+    try { data = JSON.parse(dataEl.textContent || '[]'); } catch (e) { return; }
+    if (!Array.isArray(data) || !data.length) return;
+
+    var axisEl = $('#bt-chart-axis');
+    var tipEl = $('#bt-chart-tooltip');
+    var switchBtns = $$('[data-metric]');
+
+    // 汇总 4 项 KPI
+    var activeDays = 0, totalCommits = 0, totalAdded = 0, peakDay = null;
+    data.forEach(function (d) {
+      if (d.commits > 0) activeDays++;
+      totalCommits += d.commits || 0;
+      totalAdded += d.added || 0;
+      if (!peakDay || (d.added || 0) > (peakDay.added || 0)) peakDay = d;
+    });
+    var elDays = $('#bt-kpi-days');
+    var elCommits = $('#bt-kpi-commits');
+    var elAdded = $('#bt-kpi-added');
+    var elPeak = $('#bt-kpi-peak');
+    if (elDays) elDays.textContent = activeDays + ' 天';
+    if (elCommits) elCommits.textContent = totalCommits + ' 次';
+    if (elAdded) elAdded.textContent = '+' + totalAdded + ' 行';
+    if (elPeak) elPeak.textContent = (peakDay && peakDay.commits > 0) ? peakDay.date.slice(5) : '—';
+
+    // 底部日期刻度（取 5 个均匀节点）
+    if (axisEl) {
+      axisEl.innerHTML = '';
+      [0, 7, 14, 21, data.length - 1].forEach(function (idx) {
+        if (!data[idx]) return;
+        var sp = doc.createElement('span');
+        sp.textContent = data[idx].date.slice(5);
+        axisEl.appendChild(sp);
+      });
+    }
+
+    var currentMetric = 'commits';
+    var barNodes = [];
+
+    data.forEach(function (d) {
+      var col = doc.createElement('div');
+      col.className = 'bt-bar-col';
+      var fill = doc.createElement('div');
+      fill.className = 'bt-bar-fill' + (d.commits > 0 ? ' has-data' : '');
+      col.appendChild(fill);
+
+      col.addEventListener('mouseenter', function () {
+        if (!tipEl) return;
+        tipEl.textContent = d.date + ' · 提交 ' + d.commits + ' 次 · +' + d.added + ' / -' + d.deleted + ' 行';
+        tipEl.classList.add('is-show');
+      });
+      col.addEventListener('mouseleave', function () {
+        if (tipEl) tipEl.classList.remove('is-show');
+      });
+
+      barsEl.appendChild(col);
+      barNodes.push({ data: d, fill: fill });
+    });
+
+    function renderMetric(metric) {
+      currentMetric = metric;
+      var maxVal = 1;
+      data.forEach(function (d) {
+        var v = metric === 'added' ? (d.added || 0) : (d.commits || 0);
+        if (v > maxVal) maxVal = v;
+      });
+      barNodes.forEach(function (item) {
+        var v = metric === 'added' ? (item.data.added || 0) : (item.data.commits || 0);
+        var pct = v > 0 ? Math.max(12, Math.round((v / maxVal) * 100)) : 4;
+        item.fill.style.height = pct + '%';
+        item.fill.classList.toggle('has-data', v > 0);
+      });
+    }
+
+    switchBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var m = btn.getAttribute('data-metric') || 'commits';
+        switchBtns.forEach(function (b) { b.classList.toggle('is-active', b === btn); });
+        renderMetric(m);
+      });
+    });
+
+    renderMetric(currentMetric);
+  }
+
   function boot() {
     cleanupLegacySW();
-    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initPostReader, initGiscus, initQuickPeek, initTilt, initReveal]
+    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });

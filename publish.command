@@ -99,32 +99,23 @@ for path, kind in post_changes:
         f'  note: {yq(note)}\n'
     )
 
-if not post_changes and other_changes:
-    first_path = other_changes[0]
-    title = "更新个人计划表" if first_path == "_data/plans.yml" else (msg or "站点内容更新")
-    entries.append(
-        f'- date: {yq(now)}\n'
-        f'  type: site\n'
-        f'  title: {yq(title)}\n'
-        f'  path: {yq(first_path)}\n'
-        f'  note: {yq(msg or "站点配置与页面调整")}\n'
-    )
-
 if entries:
     log_file = "_data/changelog.yml"
     os.makedirs("_data", exist_ok=True)
     old = open(log_file, encoding="utf-8").read() if os.path.exists(log_file) else ""
-    # 保留顶部注释头，把新记录插在第一条 "- date:" 之前
     m = re.search(r'^- date:', old, re.M)
     block = "\n".join(entries) + "\n"
     if m:
         new_content = old[:m.start()] + block + old[m.start():]
     else:
-        header = "# 更新日志数据（publish.command 自动维护）\n\n"
+        header = "# 推文更新日志数据（publish.command 自动维护）\n\n"
         new_content = (old.rstrip() + "\n\n" if old.strip() else header) + block
     open(log_file, "w", encoding="utf-8").write(new_content)
-    print(f"🧾 已自动记录 {len(entries)} 条更新日志到 _data/changelog.yml")
+    print(f"🧾 已自动记录 {len(entries)} 条推文更新日志到 _data/changelog.yml")
 PY
+  if [ -f "gen_activity.py" ]; then
+    python3 gen_activity.py
+  fi
 fi
 
 # 5. 提交并推送到 GitHub

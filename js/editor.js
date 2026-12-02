@@ -329,9 +329,6 @@
             return ghPutFile('_data/plans.yml', toPlansYaml(), 'Update plans via web editor', file.sha);
           })
           .then(function () {
-            return appendChangelog('site', '在线更新个人计划表', '_data/plans.yml', '通过网页编辑模式更新计划进度');
-          })
-          .then(function () {
             toast('✅ 计划表已保存到 GitHub，约 1 分钟后全网生效！', 'ok');
           })
           .catch(function (err) {

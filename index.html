@@ -222,19 +222,20 @@ description: "Thinking will not overcome fear, but action will."
         </div>
       </div>
 
-      <!-- 侧栏 3：最近更新轨迹速览 -->
-      {% if site.data.changelog %}
+      <!-- 侧栏 3：最近推文更新速览（仅显示推文） -->
+      {% assign post_logs = site.data.changelog | where_exp: "item", "item.type != 'site'" %}
+      {% if post_logs.size > 0 %}
       <div class="bt-tile bt-side-card bt-reveal" style="--d:0.22s">
         <div class="bt-tile-head">
           <span class="bt-tile-label"><i class="fa fa-history"></i> 更新日志 · Log</span>
-          <a href="{{ site.baseurl }}/log/" class="bt-log-jump">全部 →</a>
+          <a href="{{ site.baseurl }}/log/" class="bt-log-jump">分析与全部 →</a>
         </div>
         <ul class="bt-recent-log-list">
-          {% for item in site.data.changelog limit:3 %}
+          {% for item in post_logs limit:3 %}
           <li class="bt-recent-log-item">
             <div class="bt-recent-log-top">
               <span class="bt-log-badge bt-log-badge-{{ item.type | default: 'update' }}">
-                {% if item.type == "new" %}新文{% elsif item.type == "site" %}站点{% else %}修订{% endif %}
+                {% if item.type == "new" %}新文{% else %}修订{% endif %}
               </span>
               <span>{{ item.date | slice: 0, 10 }}</span>
             </div>

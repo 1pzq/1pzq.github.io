@@ -42,6 +42,7 @@ exclude:
   - new_post.sh
   - publish.command
   - format_posts.py
+  - gen_activity.py
   - NEW_POST_TEMPLATE.md
   - .DS_Store
 

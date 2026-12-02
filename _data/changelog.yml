@@ -1,6 +1,6 @@
 # ==========================================================================
-# 更新日志数据（publish.command 每次一键发布时会自动在顶部追加记录）
-# type: new（新文章） | update（文章修订/补充） | site（站点更新）
+# 推文更新日志数据（仅记录 _posts/ 文章的新发布与修订，publish.command 自动维护）
+# type: new（新发布） | update（文章修订/补充）
 # ==========================================================================
 
 - date: "2026-12-02 20:52"
@@ -15,12 +15,6 @@
   path: "_posts/2026-12-02-重启博客.md"
   note: "恢复博客第一步"
 
-- date: "2026-12-02 16:17"
-  type: site
-  title: "新增一键发布脚本 publish.command"
-  path: "publish.command"
-  note: "支持双击自动排版体检、提交并推送到 GitHub"
-
 - date: "2026-12-02 11:30"
   type: update
   title: "Capture The Ether 靶场的学习"
@@ -31,19 +25,7 @@
   type: update
   title: "Ethernaut / UniswapV2 / Capture The Ether 等文章排版修复"
   path: "_posts/2024-02-16-Capture-The-Ether靶场的学习.md"
-  note: "规范全部文章代码块空行格式，重构首页速览弹窗"
-
-- date: "2026-12-01 23:53"
-  type: site
-  title: "接入 Giscus 评论系统"
-  path: "_layouts/post.html"
-  note: "基于 GitHub Discussions，支持明暗主题自动同步"
-
-- date: "2026-12-01 20:42"
-  type: site
-  title: "重塑 pzqy 轻盈画廊风 Bento 博客"
-  path: "index.html"
-  note: "全面升级首页、About、Tags 与文章阅读页，精简历史冗余代码"
+  note: "规范全部文章代码块空行格式"
 
 - date: "2024-03-03 16:12"
   type: update
