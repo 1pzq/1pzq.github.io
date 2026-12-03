@@ -1,0 +1,67 @@
+---
+title: Papers
+layout: bento
+description: "论文精读笔记、核心方法拆解与原论文 PDF 归档"
+---
+
+{% assign paper_posts = site.posts | where_exp: "p", "p.paper_pdf or p.paper_title or p.tags contains '论文笔记'" %}
+{% assign total_papers = paper_posts | size %}
+
+<!-- 顶部论文专栏 Bento 卡片 -->
+<section class="bt-grid">
+  <div class="bt-tile bt-span-12 bt-log-hero bt-reveal">
+    <div class="bt-tags-hero-top" style="margin-bottom:0;">
+      <div>
+        <p class="bt-kicker" style="margin-bottom:4px;">PAPER READING &amp; NOTES</p>
+        <h1 class="bt-tags-hero-title">论文精读 · Papers</h1>
+        <p class="bt-tags-hero-sub">{{ page.description }}（在文章头部添加 <code>paper_pdf</code> 即可自动收录于此）</p>
+      </div>
+      <span class="bt-tags-count-badge">已精读 {{ total_papers }} 篇论文</span>
+    </div>
+  </div>
+</section>
+
+<!-- 双栏论文精读画廊 -->
+<section class="bt-papers-grid">
+  {% for post in paper_posts %}
+    {% assign p_title = post.title | strip %}
+    {% if p_title == "" %}{% assign p_title = post.subtitle | default: "论文笔记" %}{% endif %}
+    {% assign pdf_href = post.paper_pdf %}
+    {% if pdf_href %}{% unless pdf_href contains '://' %}{% assign pdf_href = pdf_href | prepend: site.baseurl %}{% endunless %}{% endif %}
+
+    <article class="bt-tile bt-paper-gallery-card bt-tilt bt-reveal" style="--d:{{ forloop.index0 | modulo: 4 | times: 0.06 }}s">
+      <div class="bt-paper-ref-top">
+        <span class="bt-paper-venue">{{ post.paper_venue | default: "Paper Note" }}</span>
+        <span class="bt-post-date">{{ post.date | date: "%Y.%m.%d" }}</span>
+      </div>
+
+      <h2 class="bt-paper-gallery-title">
+        <a href="{{ post.url | prepend: site.baseurl }}">{{ p_title }}</a>
+      </h2>
+
+      {% if post.paper_title %}
+      <p class="bt-paper-orig-name"><i class="fa fa-file-text-o"></i> {{ post.paper_title }}</p>
+      {% endif %}
+
+      {% if post.paper_authors %}
+      <p class="bt-paper-ref-authors">{{ post.paper_authors }}</p>
+      {% endif %}
+
+      {% if post.subtitle %}
+      <p class="bt-paper-gallery-desc">{{ post.subtitle }}</p>
+      {% endif %}
+
+      <div class="bt-paper-gallery-foot">
+        <a class="bt-btn-primary bt-paper-btn" href="{{ post.url | prepend: site.baseurl }}">
+          <span>阅读精读笔记</span>
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4.5 11.5L11.5 4.5M5.5 4.5H11.5V10.5"/></svg>
+        </a>
+        {% if pdf_href %}
+        <a class="bt-btn-ghost bt-paper-btn" href="{{ pdf_href }}" target="_blank" rel="noopener">
+          <i class="fa fa-file-pdf-o"></i><span>原论文 PDF</span>
+        </a>
+        {% endif %}
+      </div>
+    </article>
+  {% endfor %}
+</section>

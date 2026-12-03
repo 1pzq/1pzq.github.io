@@ -53,6 +53,53 @@ layout: bento
 
   <!-- 正文阅读卡片 -->
   <div class="bt-article-main">
+
+    <!-- 原论文信息卡 & 站内 PDF 预览（在文章头部配置 paper_pdf 或 paper_title 时自动显示） -->
+    {% if page.paper_pdf or page.paper_title %}
+    <section class="bt-tile bt-paper-ref-card" aria-label="原论文引用">
+      <div class="bt-paper-ref-top">
+        <span class="bt-tile-label"><i class="fa fa-graduation-cap"></i> 原论文引用 · Original Paper</span>
+        {% if page.paper_venue %}
+        <span class="bt-paper-venue">{{ page.paper_venue }}</span>
+        {% endif %}
+      </div>
+      {% if page.paper_title %}
+      <h2 class="bt-paper-ref-title">{{ page.paper_title }}</h2>
+      {% endif %}
+      {% if page.paper_authors %}
+      <p class="bt-paper-ref-authors">{{ page.paper_authors }}</p>
+      {% endif %}
+      <div class="bt-paper-ref-actions">
+        {% if page.paper_pdf %}
+        {% assign pdf_href = page.paper_pdf %}
+        {% unless pdf_href contains '://' %}{% assign pdf_href = pdf_href | prepend: site.baseurl %}{% endunless %}
+        <a class="bt-btn-primary bt-paper-btn" href="{{ pdf_href }}" target="_blank" rel="noopener">
+          <i class="fa fa-file-pdf-o"></i><span>在线阅读 PDF</span>
+        </a>
+        <button type="button" class="bt-btn-ghost bt-paper-btn" id="bt-pdf-toggle" data-pdf="{{ pdf_href }}">
+          <i class="fa fa-eye"></i><span>展开站内预览</span>
+        </button>
+        <a class="bt-btn-ghost bt-paper-btn" href="{{ pdf_href }}" download>
+          <i class="fa fa-download"></i><span>下载原文</span>
+        </a>
+        {% endif %}
+        {% if page.paper_doi %}
+        <a class="bt-btn-ghost bt-paper-btn" href="{{ page.paper_doi }}" target="_blank" rel="noopener">
+          <i class="fa fa-external-link"></i><span>DOI</span>
+        </a>
+        {% endif %}
+        {% if page.paper_code %}
+        <a class="bt-btn-ghost bt-paper-btn" href="{{ page.paper_code }}" target="_blank" rel="noopener">
+          <i class="fa fa-github"></i><span>论文代码</span>
+        </a>
+        {% endif %}
+      </div>
+      {% if page.paper_pdf %}
+      <div class="bt-pdf-drawer" id="bt-pdf-drawer" hidden></div>
+      {% endif %}
+    </section>
+    {% endif %}
+
     <article class="bt-tile bt-article-card" id="bt-article-body">
       <div class="bt-prose">
         {{ content }}
@@ -134,3 +181,11 @@ layout: bento
   </aside>
 
 </section>
+
+<!-- 论文/数学公式按需加载 KaTeX（非阻塞） -->
+{% if page.math or page.paper_pdf %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" media="print" onload="this.media='all'">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"
+        onload="renderMathInElement(document.getElementById('bt-article-body'),{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>
+{% endif %}

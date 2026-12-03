@@ -753,6 +753,28 @@
       block.appendChild(btn);
     });
 
+    // 论文原件站内 PDF 预览折叠开关（按需懒加载 iframe）
+    var pdfToggle = $('#bt-pdf-toggle');
+    var pdfDrawer = $('#bt-pdf-drawer');
+    if (pdfToggle && pdfDrawer) {
+      pdfToggle.addEventListener('click', function () {
+        var opening = pdfDrawer.hasAttribute('hidden');
+        if (opening) {
+          if (!pdfDrawer.querySelector('iframe')) {
+            var ifr = doc.createElement('iframe');
+            ifr.src = pdfToggle.getAttribute('data-pdf') || '';
+            ifr.title = '原论文 PDF 预览';
+            pdfDrawer.appendChild(ifr);
+          }
+          pdfDrawer.removeAttribute('hidden');
+          pdfToggle.innerHTML = '<i class="fa fa-eye-slash"></i><span>收起站内预览</span>';
+        } else {
+          pdfDrawer.setAttribute('hidden', '');
+          pdfToggle.innerHTML = '<i class="fa fa-eye"></i><span>展开站内预览</span>';
+        }
+      });
+    }
+
     // 正文图片点击灯箱放大
     $$('img', prose).forEach(function (img) {
       if (img.closest('a')) return;

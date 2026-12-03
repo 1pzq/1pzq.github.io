@@ -15,6 +15,12 @@
   path: "_posts/2026-12-02-python基础.md"
   note: "python学习中加入了量子和机器学习部分"
 
+- date: "2026-12-03 18:24"
+  type: new
+  title: "论文精读：基于量子神经网络（QNN）的短期风速预测模型"
+  path: "_posts/2026-12-03-量子神经网络短期风速预测论文笔记.md"
+  note: "新增 Papers 论文精读专栏与首篇 QNN 风速预测论文笔记"
+
 - date: "2026-12-02 20:52"
   type: new
   title: "python基础"
