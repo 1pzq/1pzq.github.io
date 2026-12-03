@@ -3,12 +3,6 @@
 # type: new（新发布） | update（文章修订/补充）
 # ==========================================================================
 
-- date: "2026-12-03 18:27"
-  type: new
-  title: "重启博客"
-  path: "_posts/2026-12-03-A quantum neural network model for short term wind speed forecasting using weather data.md"
-  note: "量子论文"
-
 - date: "2026-12-03 15:50"
   type: update
   title: "python基础"
