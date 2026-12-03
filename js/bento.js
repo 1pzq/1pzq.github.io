@@ -9,7 +9,7 @@
   var win = window;
   var reduceMotion = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = win.matchMedia && win.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var PASTELS = ['#818cf8', '#f472b6', '#38bdf8', '#fbbf24', '#c084fc', '#34d399'];
+  var PASTELS = ['#38bdf8', '#2563eb', '#10b981', '#34d399', '#0ea5e9', '#6ee7b7'];
 
   function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
