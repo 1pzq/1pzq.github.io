@@ -1152,6 +1152,38 @@ button { font-family: inherit; }
 .bt-accent-2 .bt-post-aura { background: radial-gradient(circle, #67e8f9, transparent 70%); }
 .bt-accent-3 .bt-post-aura { background: radial-gradient(circle, #5eead4, transparent 70%); }
 
+/* 文章卡片淡雅油画底影轮换 */
+.bt-post-card.bt-accent-1:not(.bt-post-featured) {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.8) 65%, rgba(255, 255, 255, 0.65) 100%),
+    url('/img/art-lake.jpg') right bottom / cover no-repeat;
+}
+.bt-post-card.bt-accent-2:not(.bt-post-featured) {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.8) 65%, rgba(255, 255, 255, 0.66) 100%),
+    url('/img/art-sky.jpg') right center / cover no-repeat;
+}
+.bt-post-card.bt-accent-3:not(.bt-post-featured) {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.8) 65%, rgba(255, 255, 255, 0.66) 100%),
+    url('/img/art-forest.jpg') right center / cover no-repeat;
+}
+[data-theme="dark"] .bt-post-card.bt-accent-1:not(.bt-post-featured) {
+  background:
+    linear-gradient(135deg, rgba(13, 27, 44, 0.92) 0%, rgba(13, 27, 44, 0.84) 68%, rgba(13, 27, 44, 0.72) 100%),
+    url('/img/art-lake.jpg') right bottom / cover no-repeat;
+}
+[data-theme="dark"] .bt-post-card.bt-accent-2:not(.bt-post-featured) {
+  background:
+    linear-gradient(135deg, rgba(13, 27, 44, 0.92) 0%, rgba(13, 27, 44, 0.84) 68%, rgba(13, 27, 44, 0.72) 100%),
+    url('/img/art-sky.jpg') right center / cover no-repeat;
+}
+[data-theme="dark"] .bt-post-card.bt-accent-3:not(.bt-post-featured) {
+  background:
+    linear-gradient(135deg, rgba(13, 27, 44, 0.92) 0%, rgba(13, 27, 44, 0.84) 68%, rgba(13, 27, 44, 0.72) 100%),
+    url('/img/art-forest.jpg') right center / cover no-repeat;
+}
+
 .bt-post-head {
   position: relative;
   z-index: 1;
@@ -1708,9 +1740,13 @@ button { font-family: inherit; }
 .bt-tags-hero {
   padding: 34px 38px;
   background:
-    radial-gradient(circle at 88% 20%, rgba(125, 211, 252, 0.2), transparent 52%),
-    radial-gradient(circle at 12% 88%, rgba(186, 230, 253, 0.22), transparent 50%),
-    var(--bt-surface);
+    linear-gradient(115deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.72) 58%, rgba(255, 255, 255, 0.42) 100%),
+    url('/img/art-lake.jpg') center / cover no-repeat;
+}
+[data-theme="dark"] .bt-tags-hero {
+  background:
+    linear-gradient(115deg, rgba(13, 27, 44, 0.9) 0%, rgba(13, 27, 44, 0.78) 60%, rgba(13, 27, 44, 0.56) 100%),
+    url('/img/art-lake.jpg') center / cover no-repeat;
 }
 .bt-tags-hero-top {
   display: flex;
@@ -1872,9 +1908,13 @@ button { font-family: inherit; }
   flex-direction: column;
   gap: 20px;
   background:
-    radial-gradient(circle at 90% 18%, rgba(14, 165, 233, 0.16), transparent 50%),
-    radial-gradient(circle at 12% 88%, rgba(125, 211, 252, 0.16), transparent 50%),
-    var(--bt-surface);
+    linear-gradient(115deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.78) 58%, rgba(255, 255, 255, 0.5) 100%),
+    url('/img/art-lake.jpg') center 38% / cover no-repeat;
+}
+[data-theme="dark"] .bt-article-hero {
+  background:
+    linear-gradient(115deg, rgba(13, 27, 44, 0.92) 0%, rgba(13, 27, 44, 0.8) 60%, rgba(13, 27, 44, 0.6) 100%),
+    url('/img/art-lake.jpg') center 38% / cover no-repeat;
 }
 .bt-article-hero-top {
   display: flex;
