@@ -22,6 +22,8 @@ chrome-tab-theme-color: "#f6f7fb"
 
 # Build settings
 permalink: pretty
+timezone: Asia/Shanghai
+future: true
 markdown: kramdown
 highlighter: rouge
 kramdown:
@@ -31,7 +33,7 @@ kramdown:
 # 写文章默认 Front Matter：以后新文章只需写 title、date、tags（可选 subtitle）
 defaults:
   - scope:
-      path: "_posts"
+      path: ""
       type: "posts"
     values:
       layout: "post"
