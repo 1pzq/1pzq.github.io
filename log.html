@@ -4,7 +4,7 @@ layout: bento
 description: "记录每一篇推文的发布、修订轨迹与近 30 天写作提交数据分析"
 ---
 
-{% assign logs = site.data.changelog | where_exp: "item", "item.type != 'site'" %}
+{% assign logs = site.data.changelog | where_exp: "item", "item.type != 'site'" | sort: "date" | reverse %}
 {% assign total_logs = logs | size %}
 {% assign new_logs = logs | where: "type", "new" | size %}
 {% assign upd_logs = logs | where: "type", "update" | size %}

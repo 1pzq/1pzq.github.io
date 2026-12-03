@@ -223,7 +223,7 @@ description: "Thinking will not overcome fear, but action will."
       </div>
 
       <!-- 侧栏 3：最近推文更新速览（仅显示推文） -->
-      {% assign post_logs = site.data.changelog | where_exp: "item", "item.type != 'site'" %}
+      {% assign post_logs = site.data.changelog | where_exp: "item", "item.type != 'site'" | sort: "date" | reverse %}
       {% if post_logs.size > 0 %}
       <div class="bt-tile bt-side-card bt-reveal" style="--d:0.22s">
         <div class="bt-tile-head">
