@@ -3,6 +3,12 @@
 # type: new（新发布） | update（文章修订/补充）
 # ==========================================================================
 
+- date: "2026-12-03 15:50"
+  type: update
+  title: "python基础"
+  path: "_posts/2026-12-02-python基础.md"
+  note: "量子方面的继续学习"
+
 - date: "2026-12-02 23:08"
   type: update
   title: "python基础"
