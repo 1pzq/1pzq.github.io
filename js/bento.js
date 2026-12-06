@@ -213,6 +213,23 @@
 
     var activeTag = 'all';
 
+    // 为每张卡片预先索引完整正文（含 <template class="bt-peek-src"> 中的全部内容）
+    cards.forEach(function (card) {
+      var exEl = $('.bt-post-excerpt', card);
+      if (exEl) card._origExcerpt = exEl.textContent;
+      var tpl = $('.bt-peek-src', card);
+      var bodyPlain = tpl ? (tpl.content.textContent || '') : '';
+      bodyPlain = bodyPlain.replace(/\s+/g, ' ').trim();
+      card._bodyPlain = bodyPlain;
+      card._searchText = [
+        card.getAttribute('data-title') || '',
+        card.getAttribute('data-sub') || '',
+        card.getAttribute('data-tags') || '',
+        card.textContent || '',
+        bodyPlain
+      ].join(' ').toLowerCase();
+    });
+
     function applyFilter() {
       var q = searchInput ? searchInput.value.trim().toLowerCase() : '';
       if (clearBtn) clearBtn.classList.toggle('is-visible', q.length > 0);
@@ -221,8 +238,25 @@
       cards.forEach(function (card) {
         var tagsRaw = (card.getAttribute('data-tags') || '').split('|').filter(Boolean);
         var tagMatch = activeTag === 'all' || tagsRaw.indexOf(activeTag) !== -1;
-        var textMatch = !q || (card.textContent || '').toLowerCase().indexOf(q) !== -1;
+        var textMatch = !q || card._searchText.indexOf(q) !== -1;
         var match = tagMatch && textMatch;
+
+        // 若搜索命中正文中段，将卡片摘要临时定位到包含关键词的上下文片段
+        var exEl = $('.bt-post-excerpt', card);
+        if (exEl && card._origExcerpt !== undefined) {
+          if (q && match && card._bodyPlain) {
+            var pos = card._bodyPlain.toLowerCase().indexOf(q);
+            if (pos !== -1) {
+              var start = Math.max(0, pos - 24);
+              var end = Math.min(card._bodyPlain.length, pos + q.length + 72);
+              exEl.textContent = (start > 0 ? '…' : '') + card._bodyPlain.slice(start, end) + (end < card._bodyPlain.length ? '…' : '');
+            } else {
+              exEl.textContent = card._origExcerpt;
+            }
+          } else {
+            exEl.textContent = card._origExcerpt;
+          }
+        }
 
         card.classList.toggle('is-hidden', !match);
         if (match) {
@@ -610,19 +644,51 @@
     var cheerBtn = $('#bt-cheer-btn');
     var cheerCount = $('#bt-cheer-count');
     if (cheerBtn && cheerCount) {
-      var count = 99;
+      var BASE_CHEERS = 100;
+      var COUNTER_NS = '1pzq-blog';
+      var COUNTER_KEY = 'cheers';
+      var count = BASE_CHEERS;
+
       try {
-        var saved = parseInt(localStorage.getItem('bt-cheers') || '', 10);
-        if (!isNaN(saved) && saved >= 99) count = saved;
+        var saved = parseInt(localStorage.getItem('bt-cheers-global') || '', 10);
+        if (!isNaN(saved) && saved >= BASE_CHEERS) count = saved;
       } catch (e) {}
       cheerCount.textContent = String(count);
+
+      // 打开页面时从全网公共计数器同步最新点赞总数
+      if (typeof fetch === 'function') {
+        fetch('https://abacus.jasoncameron.dev/get/' + COUNTER_NS + '/' + COUNTER_KEY)
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (d) {
+            if (d && typeof d.value === 'number') {
+              count = BASE_CHEERS + d.value;
+              cheerCount.textContent = String(count);
+              try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
+            }
+          })
+          .catch(function () {});
+      }
 
       cheerBtn.addEventListener('click', function () {
         count += 1;
         cheerCount.textContent = String(count);
-        try { localStorage.setItem('bt-cheers', String(count)); } catch (e) {}
+        try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
         var r = cheerBtn.getBoundingClientRect();
         burstAt(r.left + 36, r.top + r.height / 2, 14);
+
+        // 同步递增全网共享计数
+        if (typeof fetch === 'function') {
+          fetch('https://abacus.jasoncameron.dev/hit/' + COUNTER_NS + '/' + COUNTER_KEY)
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (d) {
+              if (d && typeof d.value === 'number') {
+                count = BASE_CHEERS + d.value;
+                cheerCount.textContent = String(count);
+                try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
+              }
+            })
+            .catch(function () {});
+        }
       });
     }
   }
