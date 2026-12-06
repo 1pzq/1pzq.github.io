@@ -398,10 +398,13 @@
       if (out.length && out[out.length - 1].trim().indexOf('>') === 0 && s !== '' && s.indexOf('>') !== 0) {
         out.push('');
       }
-      // 修复误带空格的加粗语法
-      var fixed = l.replace(/\s+$/, '').replace(/\*\*\s+([^*`]+?)\*\*|\*\*([^*`]+?)\s+\*\*/g, function (_, a, b) {
-        return '**' + (a || b).trim() + '**';
-      });
+      // 修复误带空格的加粗语法 & 自动规范 ../img/ 图片路径
+      var fixed = l.replace(/\s+$/, '')
+        .replace(/(!\[[^\]]*\]\()(?:\.\.\/)+img\//g, '$1/img/')
+        .replace(/(!\[[^\]]*\]\()img\//g, '$1/img/')
+        .replace(/\*\*\s+([^*`]+?)\*\*|\*\*([^*`]+?)\s+\*\*/g, function (_, a, b) {
+          return '**' + (a || b).trim() + '**';
+        });
       out.push(fixed);
     }
     return out.join('\n').replace(/\n{3,}/g, '\n\n').trim() + '\n';

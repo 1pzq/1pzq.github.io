@@ -85,13 +85,12 @@ def format_code_block(lang: str, code_lines: list[str]) -> list[str]:
 
 
 def fix_inline_bold(line: str) -> str:
-    """修复 ** 文本** 或 **文本 ** 这类因多出空格导致无法加粗的语法。"""
+    """修复 ** 文本** 或 **文本 ** 这类因多出空格导致无法加粗的语法，并规范 ../img/ 图片路径。"""
+    # 自动将 ../img/... 或 (img/...) 转为根目录绝对路径 (/img/...)，避免上线后裂图
+    line = re.sub(r'(!\[[^\]]*\]\()(?:\.\./)+img/', r'\1/img/', line)
+    line = re.sub(r'(!\[[^\]]*\]\()img/', r'\1/img/', line)
     if "**" not in line:
         return line
-    # 仅处理偶数个 ** 且不在行内代码中的简单情况
-    def repl(m):
-        inner = m.group(1).strip()
-        return f"**{inner}**" if inner else m.group(0)
     return re.sub(r"\*\*\s+([^*`]+?)\*\*|\*\*([^*`]+?)\s+\*\*",
                   lambda m: f"**{(m.group(1) or m.group(2)).strip()}**", line)
 
