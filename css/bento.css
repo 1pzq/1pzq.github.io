@@ -510,7 +510,7 @@ button { font-family: inherit; }
   flex-direction: column;
   justify-content: space-between;
   min-height: 292px;
-  max-width: 66%;
+  max-width: 100%;
 }
 
 /* 右侧悬浮立体艺术轨道与棱镜雕塑 */
