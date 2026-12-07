@@ -123,7 +123,7 @@ button { font-family: inherit; }
   pointer-events: none;
 }
 
-/* 白天背景彩色几何胶囊（参考 Istanbul 16°：卡片外清脆鲜亮，透过纯白磨砂玻璃化为柔和粉彩光晕，零 GPU 模糊开销） */
+/* 背景流动彩色几何胶囊（参考 Istanbul 16°：纯 GPU translate3d 平滑横移，透过纯白透明玻璃化为流动光影） */
 .bt-color-pills {
   position: absolute;
   inset: 0;
@@ -133,45 +133,62 @@ button { font-family: inherit; }
 
 .bt-cp {
   position: absolute;
-  height: 92px;
+  left: 0;
+  height: 82px;
   border-radius: 999px;
-  opacity: 0.72;
+  opacity: 0.65;
+  will-change: transform;
 }
 .bt-cp-1 {
   width: 240px;
-  top: 130px;
-  left: -40px;
+  top: 13%;
   background: linear-gradient(90deg, rgba(34, 197, 94, 0.14) 0%, #22c55e 100%);
+  animation: bt-pill-ltr 26s linear infinite;
+  animation-delay: -4s;
 }
 .bt-cp-2 {
   width: 220px;
-  top: 290px;
-  left: -30px;
-  background: linear-gradient(90deg, rgba(251, 44, 88, 0.14) 0%, #fb2c58 100%);
+  top: 29%;
+  background: linear-gradient(270deg, rgba(251, 44, 88, 0.14) 0%, #fb2c58 100%);
+  animation: bt-pill-rtl 30s linear infinite;
+  animation-delay: -11s;
 }
 .bt-cp-3 {
-  width: 240px;
-  top: 120px;
-  right: -40px;
-  background: linear-gradient(90deg, #007aff 0%, rgba(0, 122, 255, 0.14) 100%);
+  width: 250px;
+  top: 46%;
+  background: linear-gradient(90deg, rgba(0, 122, 255, 0.14) 0%, #007aff 100%);
+  animation: bt-pill-ltr 34s linear infinite;
+  animation-delay: -19s;
 }
 .bt-cp-4 {
   width: 220px;
-  top: 44%;
-  right: -30px;
-  background: linear-gradient(90deg, #a855f7 0%, rgba(168, 85, 247, 0.14) 100%);
+  top: 62%;
+  background: linear-gradient(270deg, rgba(168, 85, 247, 0.14) 0%, #a855f7 100%);
+  animation: bt-pill-rtl 28s linear infinite;
+  animation-delay: -6s;
 }
 .bt-cp-5 {
   width: 230px;
-  bottom: 18%;
-  left: -40px;
+  top: 78%;
   background: linear-gradient(90deg, rgba(250, 204, 21, 0.16) 0%, #facc15 100%);
+  animation: bt-pill-ltr 32s linear infinite;
+  animation-delay: -23s;
 }
 .bt-cp-6 {
   width: 220px;
-  bottom: 10%;
-  right: -30px;
-  background: linear-gradient(90deg, #0ea5e9 0%, rgba(56, 189, 248, 0.14) 100%);
+  top: 90%;
+  background: linear-gradient(270deg, rgba(14, 165, 233, 0.14) 0%, #0ea5e9 100%);
+  animation: bt-pill-rtl 24s linear infinite;
+  animation-delay: -14s;
+}
+
+@keyframes bt-pill-ltr {
+  from { transform: translate3d(-280px, 0, 0); }
+  to   { transform: translate3d(calc(100vw + 60px), 0, 0); }
+}
+@keyframes bt-pill-rtl {
+  from { transform: translate3d(calc(100vw + 60px), 0, 0); }
+  to   { transform: translate3d(-280px, 0, 0); }
 }
 
 /* 白天主题：极简美术馆灰白+银灰柔和光晕 */
