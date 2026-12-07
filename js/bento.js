@@ -9,11 +9,7 @@
   var win = window;
   var reduceMotion = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = win.matchMedia && win.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var PASTELS_DARK = ['#38bdf8', '#2563eb', '#10b981', '#34d399', '#0ea5e9', '#6ee7b7'];
-  var PASTELS_LIGHT = ['#111317', '#3f444d', '#68707c', '#8b929e', '#272b33', '#b4bac4'];
-  function getPalette() {
-    return doc.documentElement.getAttribute('data-theme') === 'dark' ? PASTELS_DARK : PASTELS_LIGHT;
-  }
+  var PALETTE = ['#111317', '#3f444d', '#68707c', '#8b929e', '#272b33', '#b4bac4'];
 
   function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
@@ -28,8 +24,7 @@
       (function (idx) {
         var dot = doc.createElement('span');
         dot.className = 'bt-spark';
-        var pal = getPalette();
-        var color = pal[idx % pal.length];
+        var color = PALETTE[idx % PALETTE.length];
         dot.style.left = x + 'px';
         dot.style.top = y + 'px';
         dot.style.background = color;
@@ -47,66 +42,7 @@
   }
 
   /* ------------------------------------------------------------
-   * 2. 明暗画廊切换（4 种慢速柔雾过渡自动轮换，全站同步）
-   * ---------------------------------------------------------- */
-  function initTheme() {
-    var btn = $('#bt-theme-btn');
-    if (!btn) return;
-    var FX_MODES = ['veil-down', 'veil-diag', 'iris-bloom', 'horizon-open'];
-    var fxIdx = 0;
-    try { fxIdx = parseInt(localStorage.getItem('fx-theme-mode') || '0', 10) || 0; } catch (e) {}
-
-    function syncIcon() {
-      var dark = doc.documentElement.getAttribute('data-theme') === 'dark';
-      var icon = $('i', btn);
-      if (icon) icon.className = 'fa ' + (dark ? 'fa-sun-o' : 'fa-moon-o');
-    }
-
-    function syncGiscusTheme(isDark) {
-      var frame = doc.querySelector('iframe.giscus-frame');
-      if (!frame || !frame.contentWindow) return;
-      frame.contentWindow.postMessage(
-        { giscus: { setConfig: { theme: isDark ? 'dark_dimmed' : 'light' } } },
-        'https://giscus.app'
-      );
-    }
-
-    function commitTheme(nextDark) {
-      if (nextDark) doc.documentElement.setAttribute('data-theme', 'dark');
-      else doc.documentElement.removeAttribute('data-theme');
-      try { localStorage.setItem('fx-theme', nextDark ? 'dark' : 'light'); } catch (e) {}
-      syncIcon();
-      syncGiscusTheme(nextDark);
-    }
-
-    syncIcon();
-    btn.addEventListener('click', function () {
-      var nextDark = doc.documentElement.getAttribute('data-theme') !== 'dark';
-      var mode = FX_MODES[fxIdx % FX_MODES.length];
-      fxIdx = (fxIdx + 1) % FX_MODES.length;
-      try { localStorage.setItem('fx-theme-mode', String(fxIdx)); } catch (e) {}
-
-      if (!reduceMotion && typeof doc.startViewTransition === 'function') {
-        var r = btn.getBoundingClientRect();
-        doc.documentElement.style.setProperty('--tx', (r.left + r.width / 2) + 'px');
-        doc.documentElement.style.setProperty('--ty', (r.top + r.height / 2) + 'px');
-        doc.documentElement.setAttribute('data-theme-fx', mode);
-        doc.documentElement.classList.add('bt-theme-sweeping');
-        var vt = doc.startViewTransition(function () {
-          commitTheme(nextDark);
-        });
-        vt.finished.finally(function () {
-          doc.documentElement.classList.remove('bt-theme-sweeping');
-          doc.documentElement.removeAttribute('data-theme-fx');
-        });
-      } else {
-        commitTheme(nextDark);
-      }
-    });
-  }
-
-  /* ------------------------------------------------------------
-   * 3. 逐字弹性入场标题
+   * 2. 逐字弹性入场标题
    * ---------------------------------------------------------- */
   function initSplitTitle() {
     if (reduceMotion) return;
@@ -580,10 +516,9 @@
 
     function draw() {
       ctx.clearRect(0, 0, W, H);
-      var pal = getPalette();
       for (var i = 0; i < pts.length; i++) {
         var p = pts[i];
-        var pColor = pal[p.ci % pal.length];
+        var pColor = PALETTE[p.ci % PALETTE.length];
         var dx = mouse.x - p.x, dy = mouse.y - p.y;
         var dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < 140 && dist > 1) {
@@ -913,7 +848,6 @@
     var catId = mount.getAttribute('data-category-id');
     if (!repo || !repoId || !catId) return;
 
-    var isDark = doc.documentElement.getAttribute('data-theme') === 'dark';
     var s = doc.createElement('script');
     s.src = 'https://giscus.app/client.js';
     s.async = true;
@@ -927,7 +861,7 @@
     s.setAttribute('data-reactions-enabled', mount.getAttribute('data-reactions-enabled') || '1');
     s.setAttribute('data-emit-metadata', '0');
     s.setAttribute('data-input-position', 'top');
-    s.setAttribute('data-theme', isDark ? 'dark_dimmed' : 'light');
+    s.setAttribute('data-theme', 'light');
     s.setAttribute('data-lang', mount.getAttribute('data-lang') || 'zh-CN');
     s.setAttribute('data-loading', 'lazy');
     mount.appendChild(s);
@@ -1081,7 +1015,7 @@
 
   function boot() {
     cleanupLegacySW();
-    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initReveal]
+    [initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });
