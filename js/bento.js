@@ -555,7 +555,7 @@
       canvas.height = H * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       pts = [];
-      for (var i = 0; i < 24; i++) {
+      for (var i = 0; i < 16; i++) {
         pts.push({
           x: Math.random() * W,
           y: Math.random() * H,
@@ -626,7 +626,29 @@
 
     win.addEventListener('resize', resize);
     resize();
-    raf = requestAnimationFrame(draw);
+
+    function startLoop() {
+      if (active && !raf) raf = requestAnimationFrame(draw);
+    }
+    function stopLoop() {
+      if (raf) { cancelAnimationFrame(raf); raf = null; }
+    }
+
+    if ('IntersectionObserver' in win) {
+      var heroIO = new IntersectionObserver(function (entries) {
+        active = !!(entries[0] && entries[0].isIntersecting) && !doc.hidden;
+        if (active) startLoop();
+        else stopLoop();
+      }, { threshold: 0 });
+      heroIO.observe(card);
+    }
+    doc.addEventListener('visibilitychange', function () {
+      active = !doc.hidden;
+      if (active) startLoop();
+      else stopLoop();
+    });
+
+    startLoop();
   }
 
   function initVinylAndCheer() {
