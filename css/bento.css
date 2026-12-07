@@ -2454,9 +2454,7 @@ button { font-family: inherit; }
 .bt-log-hero,
 .bt-plan-hero {
   padding: 34px 38px;
-  background:
-    linear-gradient(115deg, rgba(255, 255, 255, 0.88) 0%, rgba(255, 255, 255, 0.72) 58%, rgba(255, 255, 255, 0.42) 100%),
-    url('/img/art-sky.jpg') center 30% / cover no-repeat;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.56) 100%);
 }
 [data-theme="dark"] .bt-log-hero,
 [data-theme="dark"] .bt-plan-hero {
@@ -3061,6 +3059,9 @@ button { font-family: inherit; }
 .bt-paper-ref-card {
   margin-bottom: 22px;
   padding: 26px 32px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.56) 100%);
+}
+[data-theme="dark"] .bt-paper-ref-card {
   background:
     radial-gradient(circle at 92% 16%, rgba(37, 99, 235, 0.14), transparent 50%),
     radial-gradient(circle at 10% 88%, rgba(6, 182, 212, 0.12), transparent 50%),
@@ -3244,12 +3245,15 @@ button { font-family: inherit; }
     0 6px 20px -8px rgba(14, 165, 233, 0.5);
 }
 
-/* 2. 液态玻璃 Bento 卡片：更通透 + 强立体厚玻璃倒角，纯 GPU 轻量模糊满帧滚动 */
+/* 2. 液态玻璃 Bento 卡片：全站所有页面卡片统一高透明 + 强立体厚玻璃倒角，纯 GPU 轻量模糊满帧滚动 */
 .bt-tile {
   -webkit-backdrop-filter: blur(8px) saturate(135%) brightness(1.06);
   backdrop-filter: blur(8px) saturate(135%) brightness(1.06);
   border-color: var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-card);
+}
+:root:not([data-theme="dark"]) .bt-tile {
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.56) 100%);
 }
 [data-theme="dark"] .bt-tile {
   -webkit-backdrop-filter: blur(10px) saturate(180%);
@@ -3511,6 +3515,51 @@ button { font-family: inherit; }
 }
 :root:not([data-theme="dark"]) .bt-timeline {
   border-left-color: rgba(17, 19, 23, 0.16);
+}
+/* 同步其他页面内嵌子卡片（Log / Plan / Analytics / Studio / 评论 / 论文）到同款立体玻璃与黑白灰配色 */
+:root:not([data-theme="dark"]) .bt-log-card,
+:root:not([data-theme="dark"]) .bt-kpi-box,
+:root:not([data-theme="dark"]) .bt-chart-wrap,
+:root:not([data-theme="dark"]) .bt-metric-switch,
+:root:not([data-theme="dark"]) .st-post-item,
+:root:not([data-theme="dark"]) .bt-editor-bar {
+  background: var(--bt-lg-bg-chip);
+  border-color: var(--bt-lg-border);
+  box-shadow: var(--bt-lg-rim-chip);
+}
+:root:not([data-theme="dark"]) .bt-log-card:hover,
+:root:not([data-theme="dark"]) .st-post-item:hover {
+  border-color: rgba(17, 19, 23, 0.24);
+  box-shadow: var(--bt-lg-rim-chip), 0 12px 26px -10px rgba(17, 19, 23, 0.2);
+}
+:root:not([data-theme="dark"]) .bt-log-list {
+  border-left-color: rgba(17, 19, 23, 0.14);
+}
+:root:not([data-theme="dark"]) .bt-log-dot {
+  box-shadow: 0 0 0 3px rgba(17, 19, 23, 0.08);
+}
+:root:not([data-theme="dark"]) .bt-log-dot-new    { background: #111317; }
+:root:not([data-theme="dark"]) .bt-log-dot-update { background: #525864; }
+:root:not([data-theme="dark"]) .bt-log-dot-site   { background: #8b929e; }
+:root:not([data-theme="dark"]) .bt-log-badge-new,
+:root:not([data-theme="dark"]) .bt-log-badge-update,
+:root:not([data-theme="dark"]) .bt-log-badge-site,
+:root:not([data-theme="dark"]) .bt-plan-status-doing,
+:root:not([data-theme="dark"]) .bt-plan-status-done {
+  color: #111317;
+  background: rgba(17, 19, 23, 0.08);
+}
+:root:not([data-theme="dark"]) .bt-bar-fill.has-data {
+  background: linear-gradient(180deg, #111317 0%, #40454e 100%);
+  box-shadow: 0 6px 16px -6px rgba(17, 19, 23, 0.35);
+}
+:root:not([data-theme="dark"]) .bt-log-hero code,
+:root:not([data-theme="dark"]) .bt-plan-hero code,
+:root:not([data-theme="dark"]) .bt-analytics-sub code,
+:root:not([data-theme="dark"]) .bt-comments-setup code,
+:root:not([data-theme="dark"]) .bt-token-steps code {
+  background: rgba(17, 19, 23, 0.06);
+  color: #111317;
 }
 
 /* ==========================================================================
