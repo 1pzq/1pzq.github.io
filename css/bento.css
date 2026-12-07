@@ -4,50 +4,54 @@
  * ========================================================================== */
 
 :root {
-  --bt-bg: #ebedf0;
-  --bt-surface: rgba(255, 255, 255, 0.46);
-  --bt-surface-strong: rgba(255, 255, 255, 0.72);
-  --bt-surface-hover: rgba(255, 255, 255, 0.66);
-  --bt-border: rgba(255, 255, 255, 0.94);
-  --bt-border-outer: rgba(17, 19, 23, 0.11);
+  --bt-bg: #f1f2f4;
+  --bt-surface: rgba(255, 255, 255, 0.26);
+  --bt-surface-strong: rgba(255, 255, 255, 0.36);
+  --bt-surface-hover: rgba(255, 255, 255, 0.38);
+  --bt-border: rgba(255, 255, 255, 0.92);
+  --bt-border-outer: rgba(17, 19, 23, 0.1);
   --bt-ink: #111317;
-  --bt-ink-soft: #3f444d;
-  --bt-ink-muted: #737a86;
+  --bt-ink-soft: #3a3f47;
+  --bt-ink-muted: #6c727d;
 
-  /* Liquid Glass Crystal Optical Tokens (Light · 灰白 + 黑 + 白) */
-  --bt-lg-bg-pill: linear-gradient(155deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.18) 46%, rgba(244, 245, 247, 0.38) 100%);
-  --bt-lg-bg-chip: linear-gradient(155deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.3) 48%, rgba(244, 245, 247, 0.48) 100%);
-  --bt-lg-bg-sheet: linear-gradient(155deg, rgba(255, 255, 255, 0.82) 0%, rgba(246, 247, 249, 0.62) 50%, rgba(255, 255, 255, 0.74) 100%);
-  --bt-lg-border: rgba(255, 255, 255, 0.94);
+  /* Liquid Glass Clear Sculpted Optical Tokens (Light · glass-button-clear 风格) */
+  --bt-lg-bg-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0.24) 100%);
+  --bt-lg-bg-chip: linear-gradient(180deg, rgba(255, 255, 255, 0.2) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(255, 255, 255, 0.22) 100%);
+  --bt-lg-bg-sheet: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(246, 247, 249, 0.56) 50%, rgba(255, 255, 255, 0.7) 100%);
+  --bt-lg-border: rgba(255, 255, 255, 0.92);
   --bt-lg-rim-pill:
-    inset 0 2px 1.5px rgba(255, 255, 255, 1),
-    inset 2px 0 1.5px rgba(255, 255, 255, 0.72),
-    inset -1.5px -2px 2px rgba(255, 255, 255, 0.62),
-    inset 0 -5px 16px -4px rgba(17, 19, 23, 0.08),
-    0 16px 40px -12px rgba(17, 19, 23, 0.16),
-    0 2px 8px rgba(17, 19, 23, 0.06);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 3px 5px rgba(0, 0, 0, 0.11),
+    inset 0 -3px 5px rgba(255, 255, 255, 0.92),
+    inset 3px 0 5px rgba(0, 0, 0, 0.07),
+    inset -3px 0 5px rgba(0, 0, 0, 0.07),
+    0 14px 32px -10px rgba(0, 0, 0, 0.16),
+    0 2px 6px rgba(0, 0, 0, 0.06);
   --bt-lg-rim-card:
-    inset 0 2px 1.5px rgba(255, 255, 255, 1),
-    inset 1.5px 0 1.5px rgba(255, 255, 255, 0.68),
-    inset -1.5px -2px 2.5px rgba(255, 255, 255, 0.56),
-    inset 0 -8px 22px -10px rgba(17, 19, 23, 0.07),
-    0 16px 44px -14px rgba(17, 19, 23, 0.12),
-    0 2px 6px rgba(17, 19, 23, 0.04);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 2.5px 4px rgba(0, 0, 0, 0.07),
+    inset 0 -2.5px 4px rgba(255, 255, 255, 0.88),
+    inset 2.5px 0 4px rgba(0, 0, 0, 0.045),
+    inset -2.5px 0 4px rgba(0, 0, 0, 0.045),
+    0 14px 36px -14px rgba(0, 0, 0, 0.12),
+    0 2px 6px rgba(0, 0, 0, 0.04);
   --bt-lg-rim-card-hover:
-    inset 0 2px 2px rgba(255, 255, 255, 1),
-    inset 2px 0 1.5px rgba(255, 255, 255, 0.78),
-    inset -1.5px -2px 3px rgba(255, 255, 255, 0.68),
-    inset 0 -10px 26px -10px rgba(17, 19, 23, 0.11),
-    0 28px 60px -16px rgba(17, 19, 23, 0.18),
-    0 4px 14px rgba(17, 19, 23, 0.06);
+    inset 0 1.5px 0 rgba(255, 255, 255, 1),
+    inset 0 3px 5px rgba(0, 0, 0, 0.09),
+    inset 0 -3px 5px rgba(255, 255, 255, 0.95),
+    inset 3px 0 5px rgba(0, 0, 0, 0.06),
+    inset -3px 0 5px rgba(0, 0, 0, 0.06),
+    0 22px 48px -16px rgba(0, 0, 0, 0.18),
+    0 4px 12px rgba(0, 0, 0, 0.06);
   --bt-lg-rim-chip:
-    inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    inset 1px 0 1px rgba(255, 255, 255, 0.65),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.55),
-    inset 0 -3px 10px -4px rgba(17, 19, 23, 0.08),
-    0 8px 20px -8px rgba(17, 19, 23, 0.14),
-    0 1px 3px rgba(17, 19, 23, 0.05);
-  --bt-lg-sheen: rgba(255, 255, 255, 0.92);
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 2.5px 4px rgba(0, 0, 0, 0.12),
+    inset 0 -2.5px 4px rgba(255, 255, 255, 0.92),
+    inset 2.5px 0 4px rgba(0, 0, 0, 0.07),
+    inset -2.5px 0 4px rgba(0, 0, 0, 0.07),
+    0 10px 22px -8px rgba(0, 0, 0, 0.16),
+    0 2px 5px rgba(0, 0, 0, 0.06);
+  --bt-lg-sheen: rgba(255, 255, 255, 0.88);
 
   --bt-c1: #111317; /* gallery carbon black */
   --bt-c2: #40454e; /* architectural graphite */
@@ -237,8 +241,8 @@ button { font-family: inherit; }
 .bt-wash {
   position: absolute;
   border-radius: 50%;
-  opacity: 0.82;
-  /* 纯径向渐变模拟柔和弥散光晕，去掉高开销 filter:blur 与持续重绘动画，确保液态玻璃丝滑 60fps */
+  opacity: 0.28;
+  /* 白天极低干扰光晕，突出 40px 建筑方格线与全透明液态玻璃折射 */
 }
 [data-theme="dark"] .bt-wash { opacity: 0.36; }
 
@@ -283,13 +287,16 @@ button { font-family: inherit; }
 .bt-dot-grid {
   position: absolute;
   inset: 0;
-  opacity: 0.26;
-  background-image: radial-gradient(rgba(17, 19, 23, 0.15) 1px, transparent 1px);
-  background-size: 24px 24px;
+  opacity: 1;
+  background-image:
+    linear-gradient(to right, rgba(0, 0, 0, 0.062) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.062) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 [data-theme="dark"] .bt-dot-grid {
   opacity: 0.14;
   background-image: radial-gradient(rgba(186, 230, 253, 0.16) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 /* ==========================================================================
@@ -482,11 +489,8 @@ button { font-family: inherit; }
   position: relative;
   min-height: 360px;
   padding: 34px 38px;
-  background:
-    radial-gradient(circle at 82% 24%, rgba(255, 255, 255, 0.92), transparent 54%),
-    radial-gradient(circle at 18% 82%, rgba(196, 201, 210, 0.42), transparent 58%),
-    linear-gradient(125deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 244, 247, 0.72) 52%, rgba(226, 230, 236, 0.62) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(255, 255, 255, 0.26) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
 }
 [data-theme="dark"] .bt-hero-card {
   background:
@@ -787,9 +791,7 @@ button { font-family: inherit; }
 .bt-banner-mesh {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 80% 10%, rgba(255, 255, 255, 0.9), transparent 55%),
-    linear-gradient(180deg, rgba(208, 212, 219, 0.52) 0%, rgba(255, 255, 255, 0.08) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.02) 100%);
 }
 [data-theme="dark"] .bt-banner-mesh {
   background:
@@ -1211,9 +1213,7 @@ button { font-family: inherit; }
 .bt-post-featured {
   min-height: 310px;
   padding: 32px 36px;
-  background:
-    radial-gradient(circle at 92% 18%, rgba(255, 255, 255, 0.9), transparent 52%),
-    linear-gradient(125deg, rgba(255, 255, 255, 0.86) 0%, rgba(240, 242, 245, 0.68) 60%, rgba(224, 228, 234, 0.56) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.32) 100%);
 }
 [data-theme="dark"] .bt-post-featured {
   background:
@@ -1251,14 +1251,10 @@ button { font-family: inherit; }
 [data-theme="dark"] .bt-accent-3 .bt-post-aura { background: radial-gradient(circle, #5eead4, transparent 70%); }
 
 /* 文章卡片淡雅灰白玻璃轮换（黑夜保留油画底影） */
-.bt-post-card.bt-accent-1:not(.bt-post-featured) {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(242, 244, 247, 0.54) 65%, rgba(228, 231, 236, 0.46) 100%);
-}
-.bt-post-card.bt-accent-2:not(.bt-post-featured) {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(246, 247, 249, 0.6) 65%, rgba(232, 235, 240, 0.5) 100%);
-}
+.bt-post-card.bt-accent-1:not(.bt-post-featured),
+.bt-post-card.bt-accent-2:not(.bt-post-featured),
 .bt-post-card.bt-accent-3:not(.bt-post-featured) {
-  background: linear-gradient(135deg, rgba(250, 251, 252, 0.78) 0%, rgba(238, 240, 244, 0.56) 65%, rgba(224, 228, 234, 0.48) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.3) 100%);
 }
 [data-theme="dark"] .bt-post-card.bt-accent-1:not(.bt-post-featured) {
   background:
@@ -1679,9 +1675,7 @@ button { font-family: inherit; }
   justify-content: space-between;
   gap: 24px;
   padding: 36px 40px;
-  background:
-    radial-gradient(circle at 86% 18%, rgba(255, 255, 255, 0.92), transparent 52%),
-    linear-gradient(125deg, rgba(255, 255, 255, 0.86) 0%, rgba(240, 242, 245, 0.7) 60%, rgba(226, 229, 235, 0.58) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.3) 100%);
 }
 [data-theme="dark"] .bt-about-hero {
   background:
@@ -1831,9 +1825,7 @@ button { font-family: inherit; }
  * ========================================================================== */
 .bt-tags-hero {
   padding: 34px 38px;
-  background:
-    radial-gradient(circle at 84% 20%, rgba(255, 255, 255, 0.92), transparent 54%),
-    linear-gradient(125deg, rgba(255, 255, 255, 0.86) 0%, rgba(240, 242, 245, 0.68) 58%, rgba(226, 229, 235, 0.56) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 255, 255, 0.3) 100%);
 }
 [data-theme="dark"] .bt-tags-hero {
   background:
@@ -1999,9 +1991,7 @@ button { font-family: inherit; }
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background:
-    radial-gradient(circle at 88% 18%, rgba(255, 255, 255, 0.92), transparent 54%),
-    linear-gradient(125deg, rgba(255, 255, 255, 0.88) 0%, rgba(242, 244, 247, 0.72) 58%, rgba(228, 231, 237, 0.58) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.36) 0%, rgba(255, 255, 255, 0.14) 50%, rgba(255, 255, 255, 0.32) 100%);
 }
 [data-theme="dark"] .bt-article-hero {
   background:
@@ -3134,17 +3124,21 @@ button { font-family: inherit; }
   overflow: hidden;
 }
 
-/* 1. 悬浮液态玻璃胶囊导航栏（高通透 + 低模糊 + 曲面透镜折射） */
+/* 1. 悬浮液态玻璃胶囊导航栏（极清透无色玻璃 + 立体倒角 + 边缘折射） */
 .bt-nav {
   --gx: 50%;
   --gy: 0%;
   position: relative;
   overflow: hidden;
   background: var(--bt-lg-bg-pill);
-  -webkit-backdrop-filter: blur(10px) saturate(235%) brightness(1.06);
-  backdrop-filter: blur(10px) saturate(235%) brightness(1.06);
+  -webkit-backdrop-filter: blur(2px) saturate(140%) contrast(1.03);
+  backdrop-filter: blur(2px) saturate(140%) contrast(1.03);
   border: 1px solid var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-pill);
+}
+[data-theme="dark"] .bt-nav {
+  -webkit-backdrop-filter: blur(10px) saturate(235%) brightness(1.06);
+  backdrop-filter: blur(10px) saturate(235%) brightness(1.06);
 }
 .bt-nav::before {
   content: "";
@@ -3195,12 +3189,16 @@ button { font-family: inherit; }
     0 6px 20px -8px rgba(14, 165, 233, 0.5);
 }
 
-/* 2. 液态玻璃 Bento 卡片：晶莹通透 + 强烈斜向玻璃反光弧 */
+/* 2. 液态玻璃 Bento 卡片：极低模糊清透玻璃（网格线条隐约透出） */
 .bt-tile {
-  -webkit-backdrop-filter: blur(14px) saturate(220%) brightness(1.04);
-  backdrop-filter: blur(14px) saturate(220%) brightness(1.04);
+  -webkit-backdrop-filter: blur(3px) saturate(130%);
+  backdrop-filter: blur(3px) saturate(130%);
   border-color: var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-card);
+}
+[data-theme="dark"] .bt-tile {
+  -webkit-backdrop-filter: blur(14px) saturate(220%) brightness(1.04);
+  backdrop-filter: blur(14px) saturate(220%) brightness(1.04);
 }
 .bt-tile::after {
   content: "";
@@ -3310,22 +3308,31 @@ button { font-family: inherit; }
   transform: scale(0.95);
 }
 
-/* 4. 液态玻璃主按钮与激活标签（白天：墨黑高光液态玻璃；黑夜：蓝绿釉色液态玻璃） */
+/* 4. 液态玻璃主按钮与激活标签（白天：与参考图一致的透明立体 GlassButton；黑夜：蓝绿釉色液态玻璃） */
 .bt-btn-primary,
-.bt-tag-pill.is-active,
 .bt-peek-trigger:hover {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, rgba(17, 19, 23, 0.9) 0%, rgba(44, 48, 56, 0.86) 52%, rgba(17, 19, 23, 0.94) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.36);
+  color: var(--bt-ink);
+  background: var(--bt-lg-bg-chip);
+  border: 1px solid var(--bt-lg-border);
+  box-shadow: var(--bt-lg-rim-chip);
+}
+.bt-tag-pill.is-active {
+  position: relative;
+  overflow: hidden;
+  color: #ffffff;
+  background: linear-gradient(145deg, rgba(17, 19, 23, 0.88) 0%, rgba(44, 48, 56, 0.84) 52%, rgba(17, 19, 23, 0.92) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.4);
   box-shadow:
     inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
     inset 0 -2px 5px rgba(0, 0, 0, 0.35),
-    0 12px 28px -10px rgba(17, 19, 23, 0.45);
+    0 10px 24px -8px rgba(17, 19, 23, 0.42);
 }
 [data-theme="dark"] .bt-btn-primary,
 [data-theme="dark"] .bt-tag-pill.is-active,
 [data-theme="dark"] .bt-peek-trigger:hover {
+  color: #ffffff;
   background: linear-gradient(145deg, rgba(54, 116, 181, 0.78) 0%, rgba(78, 148, 168, 0.74) 50%, rgba(59, 122, 87, 0.82) 100%);
   border-color: rgba(255, 255, 255, 0.62);
   box-shadow:
@@ -3338,14 +3345,14 @@ button { font-family: inherit; }
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 46%, transparent 52%, rgba(255, 255, 255, 0.12) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.02) 45%, transparent 55%, rgba(255, 255, 255, 0.22) 100%);
   pointer-events: none;
 }
 .bt-btn-primary:hover {
+  transform: translateY(-2px) scale(1.02);
   box-shadow:
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.56),
-    inset 0 -2px 6px rgba(0, 0, 0, 0.4),
-    0 18px 36px -10px rgba(17, 19, 23, 0.52);
+    var(--bt-lg-rim-chip),
+    0 16px 32px -10px rgba(0, 0, 0, 0.22);
 }
 [data-theme="dark"] .bt-btn-primary:hover {
   box-shadow:
@@ -3417,10 +3424,17 @@ button { font-family: inherit; }
     0 24px 48px -12px rgba(14, 165, 233, 0.38);
 }
 
-/* 6. Chromium 仅对顶部悬浮主导航栏启用轻量 SVG 曲面透镜折射，保证滚动与首屏丝滑流畅 */
+/* 6. Chromium 透明玻璃边缘曲面折射（导航栏 + 主按钮，极低模糊让 40px 网格线在边缘清晰弯曲） */
 @supports (backdrop-filter: url(#bt-liquid-pill)) {
   .bt-nav {
-    backdrop-filter: url(#bt-liquid-pill) blur(6px) saturate(210%) brightness(1.04);
+    backdrop-filter: url(#bt-liquid-pill) blur(1.5px) contrast(1.03);
+  }
+  [data-theme="dark"] .bt-nav {
+    backdrop-filter: url(#bt-liquid-pill) blur(6px) saturate(235%) brightness(1.05);
+  }
+  :root:not([data-theme="dark"]) .bt-btn-primary,
+  :root:not([data-theme="dark"]) .bt-btn-ghost {
+    backdrop-filter: url(#bt-liquid-pill) blur(1.2px) contrast(1.04);
   }
 }
 
