@@ -3169,21 +3169,21 @@ button { font-family: inherit; }
   overflow: hidden;
 }
 
-/* 1. 悬浮液态玻璃胶囊导航栏（极清透无色玻璃 + 立体倒角 + 边缘折射） */
+/* 1. 悬浮液态玻璃胶囊导航栏（纯硬件加速 GPU 模糊，丝滑 120fps） */
 .bt-nav {
   --gx: 50%;
   --gy: 0%;
   position: relative;
   overflow: hidden;
   background: var(--bt-lg-bg-pill);
-  -webkit-backdrop-filter: blur(2px) saturate(140%) contrast(1.03);
-  backdrop-filter: blur(2px) saturate(140%) contrast(1.03);
+  -webkit-backdrop-filter: blur(12px) saturate(160%);
+  backdrop-filter: blur(12px) saturate(160%);
   border: 1px solid var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-pill);
 }
 [data-theme="dark"] .bt-nav {
-  -webkit-backdrop-filter: blur(10px) saturate(235%) brightness(1.06);
-  backdrop-filter: blur(10px) saturate(235%) brightness(1.06);
+  -webkit-backdrop-filter: blur(12px) saturate(190%);
+  backdrop-filter: blur(12px) saturate(190%);
 }
 .bt-nav::before {
   content: "";
@@ -3234,16 +3234,16 @@ button { font-family: inherit; }
     0 6px 20px -8px rgba(14, 165, 233, 0.5);
 }
 
-/* 2. 液态玻璃 Bento 卡片：极净高亮纯白透明玻璃（不再被背后彩色染色，只在边缘轻柔透光） */
+/* 2. 液态玻璃 Bento 卡片：轻量 GPU blur(10px) 兼顾极净纯白透亮感与满帧滚动 */
 .bt-tile {
-  -webkit-backdrop-filter: blur(24px) saturate(118%) brightness(1.08);
-  backdrop-filter: blur(24px) saturate(118%) brightness(1.08);
+  -webkit-backdrop-filter: blur(10px) saturate(118%) brightness(1.06);
+  backdrop-filter: blur(10px) saturate(118%) brightness(1.06);
   border-color: #ffffff;
   box-shadow: var(--bt-lg-rim-card);
 }
 [data-theme="dark"] .bt-tile {
-  -webkit-backdrop-filter: blur(14px) saturate(220%) brightness(1.04);
-  backdrop-filter: blur(14px) saturate(220%) brightness(1.04);
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  backdrop-filter: blur(10px) saturate(180%);
 }
 .bt-tile::after {
   content: "";
@@ -3469,19 +3469,7 @@ button { font-family: inherit; }
     0 24px 48px -12px rgba(14, 165, 233, 0.38);
 }
 
-/* 6. Chromium 透明玻璃边缘曲面折射（导航栏 + 主按钮，极低模糊让 40px 网格线在边缘清晰弯曲） */
-@supports (backdrop-filter: url(#bt-liquid-pill)) {
-  .bt-nav {
-    backdrop-filter: url(#bt-liquid-pill) blur(1.5px) contrast(1.03);
-  }
-  [data-theme="dark"] .bt-nav {
-    backdrop-filter: url(#bt-liquid-pill) blur(6px) saturate(235%) brightness(1.05);
-  }
-  :root:not([data-theme="dark"]) .bt-btn-primary,
-  :root:not([data-theme="dark"]) .bt-btn-ghost {
-    backdrop-filter: url(#bt-liquid-pill) blur(1.2px) contrast(1.04);
-  }
-}
+/* 6. 纯硬件加速玻璃层：移除会导致 Chromium 滚动掉帧的 SVG backdrop-filter: url(...) */
 
 /* 7. 白天灰白+黑+白模式细节去蓝绿残影（黑夜模式完全保留原蓝绿配色） */
 :root:not([data-theme="dark"]) .bt-pill-icon:hover,
