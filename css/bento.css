@@ -4,48 +4,53 @@
  * ========================================================================== */
 
 :root {
-  --bt-bg: #f8f9f6;
-  --bt-surface: rgba(255, 255, 255, 0.56);
-  --bt-surface-strong: rgba(255, 255, 255, 0.72);
-  --bt-surface-hover: rgba(255, 255, 255, 0.74);
-  --bt-border: rgba(255, 255, 255, 0.86);
-  --bt-border-outer: rgba(54, 116, 181, 0.15);
-  --bt-ink: #1a2b3c;
-  --bt-ink-soft: #465b6e;
-  --bt-ink-muted: #788d9c;
+  --bt-bg: #eef4f7;
+  --bt-surface: rgba(255, 255, 255, 0.32);
+  --bt-surface-strong: rgba(255, 255, 255, 0.46);
+  --bt-surface-hover: rgba(255, 255, 255, 0.48);
+  --bt-border: rgba(255, 255, 255, 0.9);
+  --bt-border-outer: rgba(54, 116, 181, 0.18);
+  --bt-ink: #132436;
+  --bt-ink-soft: #334a5e;
+  --bt-ink-muted: #5d7487;
 
-  /* Liquid Glass Optical Material Tokens (Light) */
-  --bt-lg-bg-pill: linear-gradient(155deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.24) 48%, rgba(255, 255, 255, 0.4) 100%);
-  --bt-lg-bg-chip: linear-gradient(155deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0.34) 52%, rgba(255, 255, 255, 0.5) 100%);
-  --bt-lg-bg-sheet: linear-gradient(155deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.56) 52%, rgba(255, 255, 255, 0.7) 100%);
-  --bt-lg-border: rgba(255, 255, 255, 0.82);
+  /* Liquid Glass Crystal Optical Tokens (Light) */
+  --bt-lg-bg-pill: linear-gradient(155deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.08) 46%, rgba(255, 255, 255, 0.24) 100%);
+  --bt-lg-bg-chip: linear-gradient(155deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.12) 48%, rgba(255, 255, 255, 0.3) 100%);
+  --bt-lg-bg-sheet: linear-gradient(155deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.36) 50%, rgba(255, 255, 255, 0.52) 100%);
+  --bt-lg-border: rgba(255, 255, 255, 0.88);
   --bt-lg-rim-pill:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.96),
-    inset 1.5px 0 1px rgba(255, 255, 255, 0.52),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.48),
-    inset 0 -3px 12px -4px rgba(54, 116, 181, 0.16),
-    0 12px 34px -12px rgba(26, 43, 60, 0.18),
-    0 2px 6px rgba(26, 43, 60, 0.05);
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
+    inset 2px 0 1.5px rgba(255, 255, 255, 0.65),
+    inset -1.5px -2px 2px rgba(255, 255, 255, 0.58),
+    inset 0 -5px 16px -4px rgba(56, 189, 248, 0.28),
+    inset 6px 0 14px -6px rgba(52, 211, 153, 0.22),
+    0 16px 40px -12px rgba(20, 44, 70, 0.22),
+    0 2px 8px rgba(20, 44, 70, 0.08);
   --bt-lg-rim-card:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.94),
-    inset 1px 0 1px rgba(255, 255, 255, 0.46),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.42),
-    inset 0 -6px 18px -10px rgba(54, 116, 181, 0.14),
-    0 12px 36px -14px rgba(26, 43, 60, 0.12),
-    0 2px 4px rgba(26, 43, 60, 0.04);
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
+    inset 1.5px 0 1.5px rgba(255, 255, 255, 0.6),
+    inset -1.5px -2px 2.5px rgba(255, 255, 255, 0.52),
+    inset 0 -8px 22px -8px rgba(56, 189, 248, 0.22),
+    inset 6px 0 20px -10px rgba(52, 211, 153, 0.16),
+    0 16px 44px -14px rgba(20, 44, 70, 0.16),
+    0 2px 6px rgba(20, 44, 70, 0.06);
   --bt-lg-rim-card-hover:
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.98),
-    inset 1.5px 0 1px rgba(255, 255, 255, 0.58),
-    inset 0 -1.5px 2.5px rgba(255, 255, 255, 0.54),
-    inset 0 -8px 22px -10px rgba(54, 116, 181, 0.2),
-    0 26px 56px -18px rgba(54, 116, 181, 0.22),
-    0 4px 12px rgba(26, 43, 60, 0.05);
+    inset 0 2px 2px rgba(255, 255, 255, 1),
+    inset 2px 0 1.5px rgba(255, 255, 255, 0.72),
+    inset -1.5px -2px 3px rgba(255, 255, 255, 0.66),
+    inset 0 -10px 26px -8px rgba(56, 189, 248, 0.3),
+    inset 8px 0 22px -10px rgba(52, 211, 153, 0.24),
+    0 28px 60px -16px rgba(54, 116, 181, 0.26),
+    0 4px 14px rgba(20, 44, 70, 0.08);
   --bt-lg-rim-chip:
-    inset 0 1px 0.6px rgba(255, 255, 255, 0.94),
-    inset 0 -1px 1.5px rgba(255, 255, 255, 0.42),
-    0 6px 16px -8px rgba(26, 43, 60, 0.15),
-    0 1px 2px rgba(26, 43, 60, 0.05);
-  --bt-lg-sheen: rgba(255, 255, 255, 0.68);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.98),
+    inset 1px 0 1px rgba(255, 255, 255, 0.58),
+    inset 0 -1.5px 2px rgba(255, 255, 255, 0.52),
+    inset 0 -3px 10px -4px rgba(56, 189, 248, 0.22),
+    0 8px 20px -8px rgba(20, 44, 70, 0.18),
+    0 1px 3px rgba(20, 44, 70, 0.07);
+  --bt-lg-sheen: rgba(255, 255, 255, 0.85);
 
   --bt-c1: #3674b5; /* oil-pastel cerulean blue */
   --bt-c2: #3b7a57; /* forest pine green */
@@ -67,45 +72,48 @@
 }
 
 [data-theme="dark"] {
-  --bt-bg: #07111e;
-  --bt-surface: rgba(13, 27, 44, 0.52);
-  --bt-surface-strong: rgba(16, 33, 52, 0.7);
-  --bt-surface-hover: rgba(19, 39, 62, 0.68);
-  --bt-border: rgba(255, 255, 255, 0.16);
-  --bt-border-outer: rgba(148, 163, 184, 0.16);
-  --bt-ink: #f1f5f9;
-  --bt-ink-soft: #cbd5e1;
-  --bt-ink-muted: #94a3b8;
-  --bt-shadow: 0 14px 38px -14px rgba(0, 0, 0, 0.55);
-  --bt-shadow-hover: 0 28px 60px -16px rgba(14, 165, 233, 0.32);
+  --bt-bg: #050e1a;
+  --bt-surface: rgba(12, 26, 44, 0.28);
+  --bt-surface-strong: rgba(16, 34, 56, 0.42);
+  --bt-surface-hover: rgba(20, 42, 68, 0.42);
+  --bt-border: rgba(255, 255, 255, 0.24);
+  --bt-border-outer: rgba(148, 163, 184, 0.2);
+  --bt-ink: #f4f8fc;
+  --bt-ink-soft: #d5e2ef;
+  --bt-ink-muted: #98aec2;
+  --bt-shadow: 0 16px 42px -14px rgba(0, 0, 0, 0.6);
+  --bt-shadow-hover: 0 28px 64px -16px rgba(14, 165, 233, 0.36);
 
-  /* Liquid Glass Optical Material Tokens (Dark / Obsidian) */
-  --bt-lg-bg-pill: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(13, 27, 44, 0.42) 50%, rgba(56, 189, 248, 0.1) 100%);
-  --bt-lg-bg-chip: linear-gradient(155deg, rgba(255, 255, 255, 0.12) 0%, rgba(15, 31, 50, 0.52) 55%, rgba(56, 189, 248, 0.08) 100%);
-  --bt-lg-bg-sheet: linear-gradient(155deg, rgba(22, 42, 66, 0.84) 0%, rgba(11, 24, 40, 0.74) 55%, rgba(18, 38, 60, 0.8) 100%);
-  --bt-lg-border: rgba(255, 255, 255, 0.22);
+  /* Liquid Glass Crystal Optical Tokens (Dark / Obsidian) */
+  --bt-lg-bg-pill: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.03) 48%, rgba(56, 189, 248, 0.12) 100%);
+  --bt-lg-bg-chip: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.04) 50%, rgba(56, 189, 248, 0.1) 100%);
+  --bt-lg-bg-sheet: linear-gradient(155deg, rgba(22, 46, 74, 0.62) 0%, rgba(10, 24, 42, 0.5) 52%, rgba(18, 42, 68, 0.58) 100%);
+  --bt-lg-border: rgba(255, 255, 255, 0.3);
   --bt-lg-rim-pill:
-    inset 0 1px 0.8px rgba(255, 255, 255, 0.42),
-    inset 1px 0 0.8px rgba(255, 255, 255, 0.18),
-    inset 0 -1px 2px rgba(125, 211, 252, 0.26),
-    inset 0 -4px 14px -4px rgba(52, 211, 153, 0.14),
-    0 16px 40px -12px rgba(0, 0, 0, 0.62),
-    0 2px 6px rgba(0, 0, 0, 0.3);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.62),
+    inset 1.5px 0 1px rgba(255, 255, 255, 0.26),
+    inset -1px -1.5px 2px rgba(125, 211, 252, 0.42),
+    inset 0 -5px 18px -4px rgba(52, 211, 153, 0.22),
+    0 18px 44px -12px rgba(0, 0, 0, 0.68),
+    0 2px 8px rgba(0, 0, 0, 0.36);
   --bt-lg-rim-card:
-    inset 0 1px 0.8px rgba(255, 255, 255, 0.24),
-    inset 1px 0 0.8px rgba(255, 255, 255, 0.1),
-    inset 0 -1px 2px rgba(125, 211, 252, 0.16),
-    0 16px 42px -14px rgba(0, 0, 0, 0.58);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.42),
+    inset 1.5px 0 1px rgba(255, 255, 255, 0.18),
+    inset -1px -1.5px 2.5px rgba(125, 211, 252, 0.32),
+    inset 0 -8px 22px -8px rgba(56, 189, 248, 0.18),
+    0 18px 46px -14px rgba(0, 0, 0, 0.64);
   --bt-lg-rim-card-hover:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
-    inset 1px 0 1px rgba(255, 255, 255, 0.16),
-    inset 0 -1.5px 2.5px rgba(125, 211, 252, 0.26),
-    0 28px 62px -16px rgba(14, 165, 233, 0.32);
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.56),
+    inset 1.5px 0 1.2px rgba(255, 255, 255, 0.28),
+    inset -1.5px -2px 3px rgba(125, 211, 252, 0.44),
+    inset 0 -10px 26px -8px rgba(52, 211, 153, 0.22),
+    0 30px 66px -16px rgba(14, 165, 233, 0.38);
   --bt-lg-rim-chip:
-    inset 0 1px 0.6px rgba(255, 255, 255, 0.32),
-    inset 0 -1px 1.5px rgba(125, 211, 252, 0.18),
-    0 8px 20px -10px rgba(0, 0, 0, 0.55);
-  --bt-lg-sheen: rgba(186, 230, 253, 0.24);
+    inset 0 1.2px 0.8px rgba(255, 255, 255, 0.48),
+    inset 1px 0 0.8px rgba(255, 255, 255, 0.2),
+    inset 0 -1.2px 2px rgba(125, 211, 252, 0.34),
+    0 10px 24px -10px rgba(0, 0, 0, 0.62);
+  --bt-lg-sheen: rgba(224, 242, 254, 0.34);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -222,41 +230,41 @@ button { font-family: inherit; }
 .bt-wash {
   position: absolute;
   border-radius: 50%;
-  filter: blur(95px);
-  opacity: 0.62;
+  filter: blur(82px);
+  opacity: 0.78;
   will-change: transform;
   animation: bt-drift 26s ease-in-out infinite alternate;
 }
-[data-theme="dark"] .bt-wash { opacity: 0.24; }
+[data-theme="dark"] .bt-wash { opacity: 0.38; }
 
 .bt-wash-1 {
-  width: 620px; height: 620px;
-  top: -180px; left: -120px;
-  background: radial-gradient(circle, #a5f3fc, transparent 70%);
+  width: 680px; height: 680px;
+  top: -160px; left: -100px;
+  background: radial-gradient(circle, #7dd3fc, #93c5fd 42%, transparent 72%);
 }
 .bt-wash-2 {
-  width: 560px; height: 560px;
-  top: -80px; right: -120px;
-  background: radial-gradient(circle, #bbf7d0, transparent 70%);
+  width: 620px; height: 620px;
+  top: -60px; right: -100px;
+  background: radial-gradient(circle, #6ee7b7, #a7f3d0 42%, transparent 72%);
   animation-duration: 30s;
   animation-delay: -7s;
 }
 .bt-wash-3 {
-  width: 540px; height: 540px;
-  bottom: -180px; left: 22%;
-  background: radial-gradient(circle, #a5f3fc, transparent 70%);
+  width: 600px; height: 600px;
+  bottom: -160px; left: 18%;
+  background: radial-gradient(circle, #67e8f9, #93c5fd 45%, transparent 72%);
   animation-duration: 34s;
   animation-delay: -14s;
 }
 .bt-wash-4 {
-  width: 440px; height: 440px;
-  top: 42%; right: 12%;
-  background: radial-gradient(circle, #99f6e4, transparent 70%);
-  opacity: 0.42;
+  width: 520px; height: 520px;
+  top: 38%; right: 10%;
+  background: radial-gradient(circle, #5eead4, #86efac 44%, transparent 72%);
+  opacity: 0.58;
   animation-duration: 28s;
   animation-delay: -10s;
 }
-[data-theme="dark"] .bt-wash-4 { opacity: 0.14; }
+[data-theme="dark"] .bt-wash-4 { opacity: 0.26; }
 
 @keyframes bt-drift {
   0%   { transform: translate3d(0, 0, 0) scale(1); }
@@ -1179,12 +1187,12 @@ button { font-family: inherit; }
   min-height: 310px;
   padding: 32px 36px;
   background:
-    linear-gradient(125deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.72) 60%, rgba(255, 255, 255, 0.45) 100%),
+    linear-gradient(125deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.52) 60%, rgba(255, 255, 255, 0.28) 100%),
     url('/img/art-forest.jpg') right center / cover no-repeat;
 }
 [data-theme="dark"] .bt-post-featured {
   background:
-    linear-gradient(125deg, rgba(13, 27, 44, 0.9) 0%, rgba(13, 27, 44, 0.76) 65%, rgba(13, 27, 44, 0.58) 100%),
+    linear-gradient(125deg, rgba(10, 24, 42, 0.78) 0%, rgba(10, 24, 42, 0.6) 65%, rgba(10, 24, 42, 0.42) 100%),
     url('/img/art-forest.jpg') right center / cover no-repeat;
 }
 .bt-post-card.is-hidden {
@@ -1216,32 +1224,32 @@ button { font-family: inherit; }
 /* 文章卡片淡雅油画底影轮换 */
 .bt-post-card.bt-accent-1:not(.bt-post-featured) {
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.8) 65%, rgba(255, 255, 255, 0.65) 100%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.62) 65%, rgba(255, 255, 255, 0.46) 100%),
     url('/img/art-lake.jpg') right bottom / cover no-repeat;
 }
 .bt-post-card.bt-accent-2:not(.bt-post-featured) {
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.8) 65%, rgba(255, 255, 255, 0.66) 100%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.62) 65%, rgba(255, 255, 255, 0.46) 100%),
     url('/img/art-sky.jpg') right center / cover no-repeat;
 }
 .bt-post-card.bt-accent-3:not(.bt-post-featured) {
   background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0.8) 65%, rgba(255, 255, 255, 0.66) 100%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.76) 0%, rgba(255, 255, 255, 0.62) 65%, rgba(255, 255, 255, 0.46) 100%),
     url('/img/art-forest.jpg') right center / cover no-repeat;
 }
 [data-theme="dark"] .bt-post-card.bt-accent-1:not(.bt-post-featured) {
   background:
-    linear-gradient(135deg, rgba(13, 27, 44, 0.92) 0%, rgba(13, 27, 44, 0.84) 68%, rgba(13, 27, 44, 0.72) 100%),
+    linear-gradient(135deg, rgba(10, 24, 42, 0.8) 0%, rgba(10, 24, 42, 0.68) 68%, rgba(10, 24, 42, 0.52) 100%),
     url('/img/art-lake.jpg') right bottom / cover no-repeat;
 }
 [data-theme="dark"] .bt-post-card.bt-accent-2:not(.bt-post-featured) {
   background:
-    linear-gradient(135deg, rgba(13, 27, 44, 0.92) 0%, rgba(13, 27, 44, 0.84) 68%, rgba(13, 27, 44, 0.72) 100%),
+    linear-gradient(135deg, rgba(10, 24, 42, 0.8) 0%, rgba(10, 24, 42, 0.68) 68%, rgba(10, 24, 42, 0.52) 100%),
     url('/img/art-sky.jpg') right center / cover no-repeat;
 }
 [data-theme="dark"] .bt-post-card.bt-accent-3:not(.bt-post-featured) {
   background:
-    linear-gradient(135deg, rgba(13, 27, 44, 0.92) 0%, rgba(13, 27, 44, 0.84) 68%, rgba(13, 27, 44, 0.72) 100%),
+    linear-gradient(135deg, rgba(10, 24, 42, 0.8) 0%, rgba(10, 24, 42, 0.68) 68%, rgba(10, 24, 42, 0.52) 100%),
     url('/img/art-forest.jpg') right center / cover no-repeat;
 }
 
@@ -3103,15 +3111,15 @@ button { font-family: inherit; }
   overflow: hidden;
 }
 
-/* 1. 悬浮液态玻璃胶囊导航栏 */
+/* 1. 悬浮液态玻璃胶囊导航栏（高通透 + 低模糊 + 曲面透镜折射） */
 .bt-nav {
   --gx: 50%;
   --gy: 0%;
   position: relative;
   overflow: hidden;
   background: var(--bt-lg-bg-pill);
-  -webkit-backdrop-filter: blur(22px) saturate(195%) brightness(1.04);
-  backdrop-filter: blur(22px) saturate(195%) brightness(1.04);
+  -webkit-backdrop-filter: blur(10px) saturate(235%) brightness(1.06);
+  backdrop-filter: blur(10px) saturate(235%) brightness(1.06);
   border: 1px solid var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-pill);
 }
@@ -3121,53 +3129,53 @@ button { font-family: inherit; }
   inset: 0;
   border-radius: inherit;
   background:
-    radial-gradient(280px circle at var(--gx) var(--gy), var(--bt-lg-sheen), transparent 65%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.04) 48%, transparent 56%, rgba(255, 255, 255, 0.16) 100%);
+    radial-gradient(280px circle at var(--gx) var(--gy), var(--bt-lg-sheen), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.58) 0%, rgba(255, 255, 255, 0.12) 34%, transparent 50%, rgba(255, 255, 255, 0.24) 100%);
   pointer-events: none;
   z-index: 0;
 }
 [data-theme="dark"] .bt-nav::before {
   background:
-    radial-gradient(280px circle at var(--gx) var(--gy), var(--bt-lg-sheen), transparent 65%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.02) 48%, transparent 56%, rgba(125, 211, 252, 0.08) 100%);
+    radial-gradient(280px circle at var(--gx) var(--gy), var(--bt-lg-sheen), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0.04) 36%, transparent 52%, rgba(125, 211, 252, 0.14) 100%);
 }
 .bt-nav > * {
   position: relative;
   z-index: 1;
 }
 
-/* 导航激活胶囊：内嵌液态玻璃水滴 */
+/* 导航激活胶囊：晶莹液态水滴 */
 .bt-nav-link {
   position: relative;
   transition: color 0.25s, background 0.3s, box-shadow 0.3s, transform 0.35s var(--bt-spring);
 }
 .bt-nav-link:hover {
-  background: rgba(255, 255, 255, 0.42);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 4px 12px -6px rgba(26, 43, 60, 0.16);
+  background: rgba(255, 255, 255, 0.34);
+  box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 0.92), 0 4px 14px -6px rgba(20, 44, 70, 0.18);
 }
 [data-theme="dark"] .bt-nav-link:hover {
-  background: rgba(255, 255, 255, 0.1);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0.8px rgba(255, 255, 255, 0.38);
 }
 .bt-nav-link.is-active {
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.78) 0%, rgba(54, 116, 181, 0.14) 100%);
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.28) 55%, rgba(56, 189, 248, 0.2) 100%);
   box-shadow:
-    inset 0 1px 0.8px rgba(255, 255, 255, 0.96),
-    inset 0 -1px 1px rgba(54, 116, 181, 0.16),
-    0 6px 16px -8px rgba(54, 116, 181, 0.32);
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -1.5px 2px rgba(54, 116, 181, 0.22),
+    0 6px 18px -8px rgba(54, 116, 181, 0.36);
 }
 [data-theme="dark"] .bt-nav-link.is-active {
-  background: linear-gradient(160deg, rgba(125, 211, 252, 0.22) 0%, rgba(56, 189, 248, 0.08) 100%);
+  background: linear-gradient(160deg, rgba(186, 230, 253, 0.28) 0%, rgba(56, 189, 248, 0.1) 55%, rgba(52, 211, 153, 0.14) 100%);
   box-shadow:
-    inset 0 1px 0.8px rgba(255, 255, 255, 0.36),
-    inset 0 -1px 1.5px rgba(125, 211, 252, 0.25),
-    0 6px 18px -8px rgba(14, 165, 233, 0.45);
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.54),
+    inset 0 -1.5px 2px rgba(125, 211, 252, 0.36),
+    0 6px 20px -8px rgba(14, 165, 233, 0.5);
 }
 
-/* 2. 液态玻璃 Bento 卡片光学倒角高光 */
+/* 2. 液态玻璃 Bento 卡片：晶莹通透 + 强烈斜向玻璃反光弧 */
 .bt-tile {
-  -webkit-backdrop-filter: blur(26px) saturate(185%) brightness(1.02);
-  backdrop-filter: blur(26px) saturate(185%) brightness(1.02);
+  -webkit-backdrop-filter: blur(14px) saturate(220%) brightness(1.04);
+  backdrop-filter: blur(14px) saturate(220%) brightness(1.04);
   border-color: var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-card);
 }
@@ -3176,24 +3184,27 @@ button { font-family: inherit; }
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.28) 0%,
-    rgba(255, 255, 255, 0.04) 28%,
-    transparent 52%,
-    rgba(255, 255, 255, 0.1) 100%
-  );
+  background:
+    linear-gradient(
+      142deg,
+      rgba(255, 255, 255, 0.46) 0%,
+      rgba(255, 255, 255, 0.14) 18%,
+      rgba(255, 255, 255, 0.02) 38%,
+      transparent 52%,
+      rgba(255, 255, 255, 0.18) 100%
+    );
   pointer-events: none;
   z-index: 0;
 }
 [data-theme="dark"] .bt-tile::after {
-  background: linear-gradient(
-    165deg,
-    rgba(255, 255, 255, 0.09) 0%,
-    rgba(255, 255, 255, 0.01) 30%,
-    transparent 55%,
-    rgba(125, 211, 252, 0.05) 100%
-  );
+  background:
+    linear-gradient(
+      142deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.05) 20%,
+      transparent 44%,
+      rgba(125, 211, 252, 0.1) 100%
+    );
 }
 .bt-tile.bt-tilt:hover {
   box-shadow: var(--bt-lg-rim-card-hover);
@@ -3228,8 +3239,8 @@ button { font-family: inherit; }
   --gy: 0%;
   overflow: hidden;
   background: var(--bt-lg-bg-chip);
-  -webkit-backdrop-filter: blur(16px) saturate(190%) brightness(1.04);
-  backdrop-filter: blur(16px) saturate(190%) brightness(1.04);
+  -webkit-backdrop-filter: blur(8px) saturate(230%) brightness(1.06);
+  backdrop-filter: blur(8px) saturate(230%) brightness(1.06);
   border: 1px solid var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-chip);
 }
@@ -3245,7 +3256,7 @@ button { font-family: inherit; }
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: radial-gradient(120px circle at var(--gx) var(--gy), var(--bt-lg-sheen), transparent 70%);
+  background: radial-gradient(120px circle at var(--gx) var(--gy), var(--bt-lg-sheen), transparent 68%);
   opacity: 0;
   transition: opacity 0.3s var(--bt-ease);
   pointer-events: none;
@@ -3276,28 +3287,28 @@ button { font-family: inherit; }
 .bt-peek-trigger:hover {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(135deg, rgba(54, 116, 181, 0.88) 0%, rgba(78, 148, 168, 0.86) 52%, rgba(59, 122, 87, 0.9) 100%);
-  -webkit-backdrop-filter: blur(14px) saturate(190%);
-  backdrop-filter: blur(14px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: linear-gradient(145deg, rgba(54, 116, 181, 0.72) 0%, rgba(78, 148, 168, 0.68) 50%, rgba(59, 122, 87, 0.76) 100%);
+  -webkit-backdrop-filter: blur(10px) saturate(230%);
+  backdrop-filter: blur(10px) saturate(230%);
+  border: 1px solid rgba(255, 255, 255, 0.62);
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
-    inset 0 -2px 4px rgba(10, 35, 55, 0.2),
-    0 12px 26px -10px rgba(54, 116, 181, 0.55);
+    inset 0 2px 1.2px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 5px rgba(10, 35, 55, 0.24),
+    0 12px 28px -10px rgba(54, 116, 181, 0.55);
 }
 .bt-btn-primary::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 50%, transparent 55%, rgba(255, 255, 255, 0.14) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.06) 46%, transparent 52%, rgba(255, 255, 255, 0.18) 100%);
   pointer-events: none;
 }
 .bt-btn-primary:hover {
   box-shadow:
-    inset 0 1.5px 1.5px rgba(255, 255, 255, 0.78),
-    inset 0 -2px 5px rgba(10, 35, 55, 0.24),
-    0 18px 34px -10px rgba(59, 122, 87, 0.56);
+    inset 0 2px 1.8px rgba(255, 255, 255, 0.92),
+    inset 0 -2px 6px rgba(10, 35, 55, 0.26),
+    0 18px 36px -10px rgba(59, 122, 87, 0.58);
 }
 
 /* 5. 搜索框、灵感签、共振点赞与速览玻璃弹窗 */
@@ -3310,60 +3321,63 @@ button { font-family: inherit; }
   position: relative;
   overflow: hidden;
   background: var(--bt-lg-bg-chip);
-  -webkit-backdrop-filter: blur(16px) saturate(185%);
-  backdrop-filter: blur(16px) saturate(185%);
+  -webkit-backdrop-filter: blur(10px) saturate(225%);
+  backdrop-filter: blur(10px) saturate(225%);
   border: 1px solid var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-chip);
 }
 .bt-search-box:focus-within {
-  border-color: rgba(54, 116, 181, 0.55);
+  border-color: rgba(54, 116, 181, 0.62);
   box-shadow:
     var(--bt-lg-rim-chip),
-    0 0 0 4px rgba(54, 116, 181, 0.14);
+    0 0 0 4px rgba(54, 116, 181, 0.16);
 }
 
 .bt-peek-sheet {
   background: var(--bt-lg-bg-sheet);
-  -webkit-backdrop-filter: blur(30px) saturate(200%) brightness(1.03);
-  backdrop-filter: blur(30px) saturate(200%) brightness(1.03);
+  -webkit-backdrop-filter: blur(18px) saturate(240%) brightness(1.05);
+  backdrop-filter: blur(18px) saturate(240%) brightness(1.05);
   border: 1px solid var(--bt-lg-border);
   box-shadow:
-    inset 0 1.5px 1.2px rgba(255, 255, 255, 0.92),
-    inset 0 -1.5px 2px rgba(255, 255, 255, 0.42),
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.52),
+    inset 0 -8px 24px -8px rgba(56, 189, 248, 0.22),
     0 36px 90px -24px rgba(15, 23, 42, 0.36);
 }
 [data-theme="dark"] .bt-peek-sheet {
   box-shadow:
-    inset 0 1px 1px rgba(255, 255, 255, 0.32),
-    inset 0 -1.5px 2px rgba(125, 211, 252, 0.2),
-    0 36px 90px -20px rgba(0, 0, 0, 0.72);
+    inset 0 1.5px 1.2px rgba(255, 255, 255, 0.46),
+    inset 0 -2px 3px rgba(125, 211, 252, 0.32),
+    0 36px 90px -20px rgba(0, 0, 0, 0.74);
 }
 
 .bt-glass-prism {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(186, 230, 253, 0.32) 48%, rgba(167, 243, 208, 0.46) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.52) 0%, rgba(186, 230, 253, 0.18) 46%, rgba(167, 243, 208, 0.32) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
   box-shadow:
-    inset 0 2px 2px rgba(255, 255, 255, 0.96),
-    inset 0 -2px 4px rgba(54, 116, 181, 0.2),
-    0 22px 46px -12px rgba(54, 116, 181, 0.34);
-  -webkit-backdrop-filter: blur(16px) saturate(210%);
-  backdrop-filter: blur(16px) saturate(210%);
+    inset 0 2.5px 2px rgba(255, 255, 255, 1),
+    inset 0 -2.5px 5px rgba(54, 116, 181, 0.28),
+    0 24px 48px -12px rgba(54, 116, 181, 0.38);
+  -webkit-backdrop-filter: blur(6px) saturate(240%);
+  backdrop-filter: blur(6px) saturate(240%);
 }
 
-/* 6. Chromium 原生 SVG 光学折射增强（Safari / Firefox 自动优雅回退到高饱和磨砂玻璃） */
+/* 6. Chromium 原生曲面透镜折射增强（Safari / Firefox 自动优雅回退） */
 @supports (backdrop-filter: url(#bt-liquid-pill)) {
   .bt-nav {
-    backdrop-filter: url(#bt-liquid-pill) blur(14px) saturate(200%) brightness(1.04);
+    backdrop-filter: url(#bt-liquid-pill) blur(6px) saturate(245%) brightness(1.06);
   }
   .bt-glass-prism,
   .bt-float-badge,
   .bt-status-pill,
   .bt-greeting-pill,
-  .bt-clock-mini {
-    backdrop-filter: url(#bt-liquid-soft) blur(12px) saturate(205%) brightness(1.04);
+  .bt-clock-mini,
+  .bt-btn-ghost,
+  .bt-pill-icon {
+    backdrop-filter: url(#bt-liquid-soft) blur(5px) saturate(240%) brightness(1.06);
   }
   .bt-peek-sheet {
-    backdrop-filter: url(#bt-liquid-soft) blur(26px) saturate(205%) brightness(1.03);
+    backdrop-filter: url(#bt-liquid-soft) blur(14px) saturate(245%) brightness(1.05);
   }
 }
 
