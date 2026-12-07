@@ -9,7 +9,11 @@
   var win = window;
   var reduceMotion = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = win.matchMedia && win.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var PASTELS = ['#38bdf8', '#2563eb', '#10b981', '#34d399', '#0ea5e9', '#6ee7b7'];
+  var PASTELS_DARK = ['#38bdf8', '#2563eb', '#10b981', '#34d399', '#0ea5e9', '#6ee7b7'];
+  var PASTELS_LIGHT = ['#111317', '#3f444d', '#68707c', '#8b929e', '#272b33', '#b4bac4'];
+  function getPalette() {
+    return doc.documentElement.getAttribute('data-theme') === 'dark' ? PASTELS_DARK : PASTELS_LIGHT;
+  }
 
   function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
@@ -24,7 +28,8 @@
       (function (idx) {
         var dot = doc.createElement('span');
         dot.className = 'bt-spark';
-        var color = PASTELS[idx % PASTELS.length];
+        var pal = getPalette();
+        var color = pal[idx % pal.length];
         dot.style.left = x + 'px';
         dot.style.top = y + 'px';
         dot.style.background = color;
@@ -562,7 +567,7 @@
           vx: (Math.random() - 0.5) * 0.45,
           vy: (Math.random() - 0.5) * 0.45,
           r: 1.5 + Math.random() * 2.2,
-          c: PASTELS[i % PASTELS.length]
+          ci: i
         });
       }
     }
@@ -575,8 +580,10 @@
 
     function draw() {
       ctx.clearRect(0, 0, W, H);
+      var pal = getPalette();
       for (var i = 0; i < pts.length; i++) {
         var p = pts[i];
+        var pColor = pal[p.ci % pal.length];
         var dx = mouse.x - p.x, dy = mouse.y - p.y;
         var dist = Math.sqrt(dx * dx + dy * dy);
         if (dist < 140 && dist > 1) {
@@ -592,7 +599,7 @@
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = p.c;
+        ctx.fillStyle = pColor;
         ctx.globalAlpha = 0.55;
         ctx.fill();
 
@@ -603,7 +610,7 @@
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = p.c;
+            ctx.strokeStyle = pColor;
             ctx.globalAlpha = 0.16 * (1 - d2 / 12000);
             ctx.lineWidth = 1;
             ctx.stroke();
