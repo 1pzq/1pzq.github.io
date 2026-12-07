@@ -1032,9 +1032,27 @@
     renderMetric(currentMetric);
   }
 
+  /* ------------------------------------------------------------
+   * 16. 液态玻璃动态镜面高光追踪（Liquid Glass Specular Sheen）
+   * ---------------------------------------------------------- */
+  function initLiquidGlass() {
+    if (!finePointer || reduceMotion) return;
+    var targets = $$('.bt-nav, .bt-pill-icon, .bt-btn-ghost, .bt-back-link, .bt-peek-trigger, .bt-tag-pill, .bt-friend-pill, .bt-mood-btn, .bt-cheer-btn');
+    targets.forEach(function (el) {
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var x = ((e.clientX - r.left) / r.width) * 100;
+        var y = ((e.clientY - r.top) / r.height) * 100;
+        el.style.setProperty('--gx', x.toFixed(1) + '%');
+        el.style.setProperty('--gy', y.toFixed(1) + '%');
+      }, { passive: true });
+    });
+  }
+
   function boot() {
     cleanupLegacySW();
-    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initReveal]
+    [initTheme, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });
