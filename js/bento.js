@@ -640,6 +640,12 @@
         try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
         var r = cheerBtn.getBoundingClientRect();
         burstAt(r.left + 36, r.top + r.height / 2, 14);
+        var ring = $('.bt-cheer-ring', cheerBtn);
+        if (ring) {
+          ring.classList.remove('is-pop');
+          void ring.offsetWidth;
+          ring.classList.add('is-pop');
+        }
 
         // 同步递增全网共享计数
         if (typeof fetch === 'function') {
@@ -1060,9 +1066,88 @@
     doc.addEventListener('touchstart', handle, { passive: true, capture: true });
   }
 
+  /* ------------------------------------------------------------
+   * 18. 导航栏弹性滑移玻璃水滴 + 按钮磁吸微弹 + 点击玻璃涟漪
+   * ---------------------------------------------------------- */
+  function initNavSlider() {
+    var navBox = $('.bt-nav-links');
+    if (!navBox) return;
+    var links = $$('.bt-nav-link', navBox);
+    if (!links.length) return;
+
+    var slider = doc.createElement('span');
+    slider.className = 'bt-nav-slider';
+    slider.setAttribute('aria-hidden', 'true');
+    navBox.insertBefore(slider, navBox.firstChild);
+    navBox.classList.add('has-slider');
+
+    var active = $('.bt-nav-link.is-active', navBox) || links[0];
+
+    function moveTo(el, instant) {
+      if (!el) return;
+      if (instant) slider.style.transition = 'none';
+      slider.style.width = el.offsetWidth + 'px';
+      slider.style.transform = 'translate3d(' + el.offsetLeft + 'px, 0, 0)';
+      slider.style.opacity = '1';
+      if (instant) {
+        void slider.offsetWidth;
+        slider.style.transition = '';
+      }
+    }
+
+    moveTo(active, true);
+    links.forEach(function (link) {
+      link.addEventListener('pointerenter', function () { moveTo(link, false); });
+      link.addEventListener('focus', function () { moveTo(link, false); });
+    });
+    navBox.addEventListener('pointerleave', function () { moveTo(active, false); });
+    win.addEventListener('resize', function () { moveTo(active, true); });
+  }
+
+  function initMagneticAndRipple() {
+    if (reduceMotion) return;
+
+    // 1. 磁吸微弹（桌面端精细指针）
+    if (finePointer) {
+      $$('.bt-btn-primary, .bt-btn-ghost, .bt-search-reveal, .bt-back-link').forEach(function (el) {
+        el.classList.add('bt-mag');
+        el.addEventListener('pointermove', function (e) {
+          var r = el.getBoundingClientRect();
+          if (!r.width || !r.height) return;
+          var dx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 4;
+          var dy = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 3;
+          el.style.setProperty('--mag-x', dx.toFixed(1) + 'px');
+          el.style.setProperty('--mag-y', dy.toFixed(1) + 'px');
+        }, { passive: true });
+        el.addEventListener('pointerleave', function () {
+          el.style.setProperty('--mag-x', '0px');
+          el.style.setProperty('--mag-y', '0px');
+        });
+      });
+    }
+
+    // 2. 点击玻璃涟漪光圈
+    doc.addEventListener('pointerdown', function (e) {
+      var target = e.target && e.target.closest
+        ? e.target.closest('.bt-btn-primary, .bt-btn-ghost, .bt-tag-pill, .bt-mood-btn, .bt-cheer-btn, .bt-peek-trigger, .bt-post-arrow, .bt-search-reveal')
+        : null;
+      if (!target) return;
+      var r = target.getBoundingClientRect();
+      var size = Math.max(r.width, r.height) * 0.72;
+      var wave = doc.createElement('span');
+      wave.className = 'bt-ripple';
+      wave.style.width = size + 'px';
+      wave.style.height = size + 'px';
+      wave.style.left = (e.clientX - r.left) + 'px';
+      wave.style.top = (e.clientY - r.top) + 'px';
+      target.appendChild(wave);
+      setTimeout(function () { wave.remove(); }, 620);
+    }, { passive: true });
+  }
+
   function boot() {
     cleanupLegacySW();
-    [initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initLinkPrefetch, initReveal]
+    [initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initNavSlider, initMagneticAndRipple, initLinkPrefetch, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });
