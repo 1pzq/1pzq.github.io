@@ -268,24 +268,22 @@
   function parseCardSummary(card) {
     var tpl = $('.bt-peek-src', card);
     var result = { headings: [], paras: [], codeCount: 0 };
-    if (!tpl) {
+    if (!tpl || !tpl.content) {
       var fallback = card.getAttribute('data-excerpt') || '';
       if (fallback) result.paras.push(fallback);
       return result;
     }
-    var box = doc.createElement('div');
-    box.appendChild(tpl.content.cloneNode(true));
-
-    // 统计并移除代码块，避免代码糊成一团
-    var codeBlocks = $$('div.highlighter-rouge, figure.highlight, pre', box);
-    result.codeCount = codeBlocks.length;
-    codeBlocks.forEach(function (el) { el.remove(); });
-    $$('script, style, img', box).forEach(function (el) { el.remove(); });
+    // 直接读取惰性 DocumentFragment (tpl.content)，避免 cloneNode 触发隐藏 <img> 的网络下载
+    var frag = tpl.content;
+    result.codeCount = $$('div.highlighter-rouge, figure.highlight, pre', frag).filter(function (el) {
+      return !(el.tagName === 'PRE' && el.closest('div.highlighter-rouge, figure.highlight'));
+    }).length;
 
     // 提取最多 6 个核心章节标题
     var skipWords = /^(源代码|解决方案|解决代码|代码部分|心得|前言)$/;
-    $$('h1, h2, h3', box).forEach(function (h) {
+    $$('h1, h2, h3', frag).forEach(function (h) {
       if (result.headings.length >= 6) return;
+      if (h.closest('pre, figure.highlight, div.highlighter-rouge')) return;
       var t = (h.textContent || '').replace(/\s+/g, ' ').trim();
       if (t && t.length <= 42 && !skipWords.test(t) && result.headings.indexOf(t) === -1) {
         result.headings.push(t);
@@ -293,8 +291,9 @@
     });
 
     // 提取最多 3 段干净的正文或引用文字
-    $$('p, blockquote', box).forEach(function (p) {
+    $$('p, blockquote', frag).forEach(function (p) {
       if (result.paras.length >= 3) return;
+      if (p.closest('pre, figure.highlight, div.highlighter-rouge')) return;
       if (p.tagName === 'P' && p.closest('blockquote')) return;
       var t = (p.textContent || '').replace(/\s+/g, ' ').trim();
       if (t.length >= 12 && !skipWords.test(t) && !/^pragma\s+solidity/i.test(t)) {
@@ -619,18 +618,20 @@
       } catch (e) {}
       cheerCount.textContent = String(count);
 
-      // 打开页面时从全网公共计数器同步最新点赞总数
+      // 打开页面后稍延迟同步全网公共计数器，避免抢占首屏网络带宽
       if (typeof fetch === 'function') {
-        fetch('https://abacus.jasoncameron.dev/get/' + COUNTER_NS + '/' + COUNTER_KEY)
-          .then(function (r) { return r.ok ? r.json() : null; })
-          .then(function (d) {
-            if (d && typeof d.value === 'number') {
-              count = BASE_CHEERS + d.value;
-              cheerCount.textContent = String(count);
-              try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
-            }
-          })
-          .catch(function () {});
+        setTimeout(function () {
+          fetch('https://abacus.jasoncameron.dev/get/' + COUNTER_NS + '/' + COUNTER_KEY)
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+              if (d && typeof d.value === 'number') {
+                count = BASE_CHEERS + d.value;
+                cheerCount.textContent = String(count);
+                try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
+              }
+            })
+            .catch(function () {});
+        }, 600);
       }
 
       cheerBtn.addEventListener('click', function () {
@@ -805,8 +806,10 @@
       });
     }
 
-    // 正文图片点击灯箱放大
+    // 正文图片懒加载 + 点击灯箱放大
     $$('img', prose).forEach(function (img) {
+      if (!img.getAttribute('loading')) img.setAttribute('loading', 'lazy');
+      if (!img.getAttribute('decoding')) img.setAttribute('decoding', 'async');
       if (img.closest('a')) return;
       img.addEventListener('click', function () {
         var box = doc.createElement('div');
@@ -838,7 +841,7 @@
   }
 
   /* ------------------------------------------------------------
-   * 13. Giscus 评论动态挂载（按当前昼夜主题初始化，懒加载不阻塞首屏）
+   * 13. Giscus 评论真正按需懒加载（滚动到评论区附近才请求脚本，不拖慢文章打开速度）
    * ---------------------------------------------------------- */
   function initGiscus() {
     var mount = $('#bt-giscus-mount');
@@ -848,23 +851,40 @@
     var catId = mount.getAttribute('data-category-id');
     if (!repo || !repoId || !catId) return;
 
-    var s = doc.createElement('script');
-    s.src = 'https://giscus.app/client.js';
-    s.async = true;
-    s.crossOrigin = 'anonymous';
-    s.setAttribute('data-repo', repo);
-    s.setAttribute('data-repo-id', repoId);
-    s.setAttribute('data-category', mount.getAttribute('data-category') || 'Announcements');
-    s.setAttribute('data-category-id', catId);
-    s.setAttribute('data-mapping', mount.getAttribute('data-mapping') || 'pathname');
-    s.setAttribute('data-strict', '0');
-    s.setAttribute('data-reactions-enabled', mount.getAttribute('data-reactions-enabled') || '1');
-    s.setAttribute('data-emit-metadata', '0');
-    s.setAttribute('data-input-position', 'top');
-    s.setAttribute('data-theme', 'light');
-    s.setAttribute('data-lang', mount.getAttribute('data-lang') || 'zh-CN');
-    s.setAttribute('data-loading', 'lazy');
-    mount.appendChild(s);
+    var loaded = false;
+    function loadGiscus() {
+      if (loaded) return;
+      loaded = true;
+      var s = doc.createElement('script');
+      s.src = 'https://giscus.app/client.js';
+      s.async = true;
+      s.crossOrigin = 'anonymous';
+      s.setAttribute('data-repo', repo);
+      s.setAttribute('data-repo-id', repoId);
+      s.setAttribute('data-category', mount.getAttribute('data-category') || 'Announcements');
+      s.setAttribute('data-category-id', catId);
+      s.setAttribute('data-mapping', mount.getAttribute('data-mapping') || 'pathname');
+      s.setAttribute('data-strict', '0');
+      s.setAttribute('data-reactions-enabled', mount.getAttribute('data-reactions-enabled') || '1');
+      s.setAttribute('data-emit-metadata', '0');
+      s.setAttribute('data-input-position', 'top');
+      s.setAttribute('data-theme', 'light');
+      s.setAttribute('data-lang', mount.getAttribute('data-lang') || 'zh-CN');
+      s.setAttribute('data-loading', 'lazy');
+      mount.appendChild(s);
+    }
+
+    if ('IntersectionObserver' in win) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries[0] && entries[0].isIntersecting) {
+          io.disconnect();
+          loadGiscus();
+        }
+      }, { rootMargin: '320px 0px' });
+      io.observe(mount);
+    } else {
+      loadGiscus();
+    }
   }
 
   /* ------------------------------------------------------------
@@ -1013,9 +1033,36 @@
     });
   }
 
+  /* ------------------------------------------------------------
+   * 17. 站内链接悬停预加载（鼠标移上文章/导航即提前拉取页面，点击秒开）
+   * ---------------------------------------------------------- */
+  function initLinkPrefetch() {
+    var seen = {};
+    function prefetch(href) {
+      if (!href || seen[href]) return;
+      seen[href] = true;
+      var link = doc.createElement('link');
+      link.rel = 'prefetch';
+      link.href = href;
+      link.as = 'document';
+      doc.head.appendChild(link);
+    }
+    function handle(e) {
+      var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+      if (!a) return;
+      var href = a.getAttribute('href') || '';
+      if (!href || href.charAt(0) === '#' || a.target === '_blank' || a.hasAttribute('download')) return;
+      if (/^https?:/i.test(href) && href.indexOf(win.location.origin) !== 0) return;
+      if (/\.(pdf|png|jpg|jpeg|gif|webp|zip)$/i.test(href)) return;
+      prefetch(a.href);
+    }
+    doc.addEventListener('pointerenter', handle, true);
+    doc.addEventListener('touchstart', handle, { passive: true, capture: true });
+  }
+
   function boot() {
     cleanupLegacySW();
-    [initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initReveal]
+    [initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initLinkPrefetch, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });

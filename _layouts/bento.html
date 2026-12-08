@@ -17,11 +17,15 @@
     <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
 
     <!-- Local Critical CSS First (Auto cache-busted per build) -->
+    {% if page.layout == 'post' %}
     <link rel="stylesheet" href="{{ "/css/syntax.css" | prepend: site.baseurl }}?v={{ site.time | date: '%s' }}">
+    {% endif %}
     <link rel="stylesheet" href="{{ "/css/bento.css" | prepend: site.baseurl }}?v={{ site.time | date: '%s' }}">
 
-    <!-- Async Non-Blocking Fonts (China-friendly mirror + graceful fallback) -->
-    <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" media="print" onload="this.media='all'">
+    <!-- Preconnect + Lightweight Async Fonts (Chinese uses instant native PingFang SC / Songti SC) -->
+    <link rel="preconnect" href="https://fonts.loli.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.loli.net/css2?family=Cormorant+Garamond:wght@600;700&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" media="print" onload="this.media='all'">
 
     <!-- Async Non-Blocking Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.6.3/css/font-awesome.min.css" media="print" onload="this.media='all'">
@@ -113,6 +117,6 @@
         </div>
     </div>
 
-    <script src="{{ "/js/bento.js" | prepend: site.baseurl }}?v={{ site.time | date: '%s' }}"></script>
+    <script defer src="{{ "/js/bento.js" | prepend: site.baseurl }}?v={{ site.time | date: '%s' }}"></script>
 </body>
 </html>
