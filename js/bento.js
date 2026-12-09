@@ -618,13 +618,17 @@
       } catch (e) {}
       cheerCount.textContent = String(count);
 
+      var hasClicked = false;
+      var pendingHits = 0;
+
       // 打开页面后稍延迟同步全网公共计数器，避免抢占首屏网络带宽
       if (typeof fetch === 'function') {
         setTimeout(function () {
+          if (hasClicked) return;
           fetch('https://abacus.jasoncameron.dev/get/' + COUNTER_NS + '/' + COUNTER_KEY)
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (d) {
-              if (d && typeof d.value === 'number') {
+              if (!hasClicked && d && typeof d.value === 'number') {
                 count = BASE_CHEERS + d.value;
                 cheerCount.textContent = String(count);
                 try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
@@ -635,11 +639,13 @@
       }
 
       cheerBtn.addEventListener('click', function () {
+        hasClicked = true;
+        pendingHits += 1;
         count += 1;
         cheerCount.textContent = String(count);
         try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
         var r = cheerBtn.getBoundingClientRect();
-        burstAt(r.left + 36, r.top + r.height / 2, 14);
+        burstAt(r.left + 36, r.top + r.height / 2, 10);
         var ring = $('.bt-cheer-ring', cheerBtn);
         if (ring) {
           ring.classList.remove('is-pop');
@@ -647,18 +653,26 @@
           ring.classList.add('is-pop');
         }
 
-        // 同步递增全网共享计数
+        // 同步递增全网共享计数（防止连续点击时旧请求返回导致数字倒退跳变）
         if (typeof fetch === 'function') {
           fetch('https://abacus.jasoncameron.dev/hit/' + COUNTER_NS + '/' + COUNTER_KEY)
             .then(function (res) { return res.ok ? res.json() : null; })
             .then(function (d) {
+              pendingHits = Math.max(0, pendingHits - 1);
               if (d && typeof d.value === 'number') {
-                count = BASE_CHEERS + d.value;
-                cheerCount.textContent = String(count);
-                try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
+                var serverCount = BASE_CHEERS + d.value;
+                if (serverCount > count) {
+                  count = serverCount;
+                  cheerCount.textContent = String(count);
+                  try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
+                }
               }
             })
-            .catch(function () {});
+            .catch(function () {
+              pendingHits = Math.max(0, pendingHits - 1);
+            });
+        } else {
+          pendingHits = Math.max(0, pendingHits - 1);
         }
       });
     }

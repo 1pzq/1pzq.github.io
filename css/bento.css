@@ -968,6 +968,8 @@ button { font-family: inherit; }
   background: var(--bt-surface-strong);
   cursor: pointer;
   text-align: left;
+  -webkit-user-select: none;
+  user-select: none;
   transition: transform 0.4s var(--bt-spring), box-shadow 0.35s;
 }
 .bt-cheer-btn:hover {
