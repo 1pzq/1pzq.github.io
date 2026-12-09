@@ -1239,6 +1239,7 @@ button { font-family: inherit; }
 .bt-post-arrow {
   position: relative;
   overflow: hidden;
+  flex-shrink: 0;
   height: 36px;
   min-width: 36px;
   padding: 0 10px;
@@ -1286,7 +1287,7 @@ button { font-family: inherit; }
 }
 .bt-post-card:hover .bt-post-arrow,
 .bt-post-arrow:focus-visible {
-  padding: 0 14px 0 12px;
+  padding: 0 15px 0 13px;
   gap: 6px;
   transform: scale(1.05);
   box-shadow:
@@ -1298,7 +1299,7 @@ button { font-family: inherit; }
 }
 .bt-post-card:hover .bt-post-arrow-label,
 .bt-post-arrow:focus-visible .bt-post-arrow-label {
-  max-width: 36px;
+  max-width: 64px;
   opacity: 1;
 }
 .bt-post-card:hover .bt-post-arrow svg {
@@ -3367,12 +3368,12 @@ button { font-family: inherit; }
 }
 .bt-search-reveal:hover,
 .bt-search-reveal:focus-visible {
-  padding: 0 14px 0 12px;
+  padding: 0 15px 0 13px;
   gap: 6px;
 }
 .bt-search-reveal:hover .bt-reveal-label,
 .bt-search-reveal:focus-visible .bt-reveal-label {
-  max-width: 38px;
+  max-width: 64px;
   opacity: 1;
 }
 
