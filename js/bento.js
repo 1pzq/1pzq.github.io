@@ -1159,9 +1159,44 @@
     }, { passive: true });
   }
 
+  /* ------------------------------------------------------------
+   * 19. 静默访问记录（页面完全不可见，仅记录到私密 Cloudflare D1 数据库）
+   * ---------------------------------------------------------- */
+  function initVisitBeacon() {
+    if (win.location.hostname !== '1pzq.github.io') return;
+    try {
+      if (win.sessionStorage && win.sessionStorage.getItem('bt-v-logged')) return;
+      if (win.sessionStorage) win.sessionStorage.setItem('bt-v-logged', '1');
+    } catch (e) {}
+
+    var endpoint = 'https://pzqy-visit-log.pzqy-blog.workers.dev/v';
+    var payload = JSON.stringify({
+      path: win.location.pathname || '/',
+      ref: doc.referrer || ''
+    });
+
+    setTimeout(function () {
+      try {
+        if (navigator.sendBeacon) {
+          var blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' });
+          if (navigator.sendBeacon(endpoint, blob)) return;
+        }
+        if (typeof fetch === 'function') {
+          fetch(endpoint, {
+            method: 'POST',
+            body: payload,
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            keepalive: true,
+            mode: 'cors'
+          }).catch(function () {});
+        }
+      } catch (e) {}
+    }, 700);
+  }
+
   function boot() {
     cleanupLegacySW();
-    [initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initNavSlider, initMagneticAndRipple, initLinkPrefetch, initReveal]
+    [initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initNavSlider, initMagneticAndRipple, initLinkPrefetch, initVisitBeacon, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });
