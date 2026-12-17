@@ -1,47 +1,5 @@
 [
   {
-    "date": "2026-11-11",
-    "commits": 0,
-    "added": 0,
-    "deleted": 0
-  },
-  {
-    "date": "2026-11-12",
-    "commits": 0,
-    "added": 0,
-    "deleted": 0
-  },
-  {
-    "date": "2026-11-13",
-    "commits": 0,
-    "added": 0,
-    "deleted": 0
-  },
-  {
-    "date": "2026-11-14",
-    "commits": 0,
-    "added": 0,
-    "deleted": 0
-  },
-  {
-    "date": "2026-11-15",
-    "commits": 0,
-    "added": 0,
-    "deleted": 0
-  },
-  {
-    "date": "2026-11-16",
-    "commits": 0,
-    "added": 0,
-    "deleted": 0
-  },
-  {
-    "date": "2026-11-17",
-    "commits": 0,
-    "added": 0,
-    "deleted": 0
-  },
-  {
     "date": "2026-11-18",
     "commits": 0,
     "added": 0,
@@ -177,6 +135,48 @@
     "date": "2026-12-10",
     "commits": 1,
     "added": 54,
+    "deleted": 0
+  },
+  {
+    "date": "2026-12-11",
+    "commits": 0,
+    "added": 0,
+    "deleted": 0
+  },
+  {
+    "date": "2026-12-12",
+    "commits": 0,
+    "added": 0,
+    "deleted": 0
+  },
+  {
+    "date": "2026-12-13",
+    "commits": 0,
+    "added": 0,
+    "deleted": 0
+  },
+  {
+    "date": "2026-12-14",
+    "commits": 0,
+    "added": 0,
+    "deleted": 0
+  },
+  {
+    "date": "2026-12-15",
+    "commits": 0,
+    "added": 0,
+    "deleted": 0
+  },
+  {
+    "date": "2026-12-16",
+    "commits": 0,
+    "added": 0,
+    "deleted": 0
+  },
+  {
+    "date": "2026-12-17",
+    "commits": 1,
+    "added": 24,
     "deleted": 0
   }
 ]
