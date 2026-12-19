@@ -9,40 +9,12 @@
   var win = window;
   var reduceMotion = win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = win.matchMedia && win.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var PALETTE = ['#111317', '#3f444d', '#68707c', '#8b929e', '#272b33', '#b4bac4'];
 
   function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
   function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
 
   /* ------------------------------------------------------------
-   * 1. 柔和微光粒子爆发（用于互动小组件反馈）
-   * ---------------------------------------------------------- */
-  function burstAt(x, y, count) {
-    if (reduceMotion) return;
-    var n = count || 12;
-    for (var i = 0; i < n; i++) {
-      (function (idx) {
-        var dot = doc.createElement('span');
-        dot.className = 'bt-spark';
-        var color = PALETTE[idx % PALETTE.length];
-        dot.style.left = x + 'px';
-        dot.style.top = y + 'px';
-        dot.style.background = color;
-        dot.style.boxShadow = '0 0 8px ' + color;
-        doc.body.appendChild(dot);
-        var angle = (Math.PI * 2 * idx) / n + (Math.random() - 0.5) * 0.35;
-        var dist = 34 + Math.random() * 44;
-        var anim = dot.animate([
-          { transform: 'translate(-50%,-50%) scale(1)', opacity: 0.95 },
-          { transform: 'translate(' + (Math.cos(angle) * dist) + 'px,' + (Math.sin(angle) * dist) + 'px) scale(0)', opacity: 0 }
-        ], { duration: 620 + Math.random() * 240, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' });
-        anim.onfinish = function () { dot.remove(); };
-      })(i);
-    }
-  }
-
-  /* ------------------------------------------------------------
-   * 2. 逐字弹性入场标题
+   * 1. 逐字入场标题
    * ---------------------------------------------------------- */
   function initSplitTitle() {
     if (reduceMotion) return;
@@ -90,52 +62,29 @@
   }
 
   /* ------------------------------------------------------------
-   * 5. 可点击切换的灵感格言 & 今日灵感签
+   * 3. 可点击切换的灵感格言
    * ---------------------------------------------------------- */
-  function initMottoAndMood() {
+  function initMotto() {
     var mottoBox = $('#bt-motto');
-    if (mottoBox) {
-      var mottoText = $('.bt-motto-text', mottoBox);
-      var mottos = [
-        mottoText ? mottoText.textContent.trim() : 'Thinking will not overcome fear, but action will.',
-        'Every failure is leading towards success.',
-        'Stay curious, build with taste, ship with joy.',
-        '把复杂写简单，把思考变成可触摸的作品。',
-        '慢一点没关系，方向对了每一步都算数。'
-      ];
-      var mIdx = 0;
-      mottoBox.addEventListener('click', function () {
-        if (!mottoText) return;
-        mIdx = (mIdx + 1) % mottos.length;
-        mottoText.classList.add('is-switching');
-        setTimeout(function () {
-          mottoText.textContent = mottos[mIdx];
-          mottoText.classList.remove('is-switching');
-        }, 200);
-      });
-    }
-
-    var moodBtn = $('#bt-mood-btn');
-    if (moodBtn) {
-      var emojiEl = $('#bt-mood-emoji');
-      var textEl = $('#bt-mood-text');
-      var moods = [
-        ['✨', '宜：写几行优雅的代码'],
-        ['☕', '宜：泡杯咖啡慢慢读一篇文章'],
-        ['🚀', '宜：把脑海里的点子立刻落地'],
-        ['🎨', '宜：给生活加一点设计感'],
-        ['💡', '宜：复盘今天遇到的一个小问题'],
-        ['🌊', '宜：保持松弛，灵感自然会来']
-      ];
-      var idx = -1;
-      moodBtn.addEventListener('click', function () {
-        idx = (idx + 1) % moods.length;
-        if (emojiEl) emojiEl.textContent = moods[idx][0];
-        if (textEl) textEl.textContent = moods[idx][1];
-        var r = moodBtn.getBoundingClientRect();
-        burstAt(r.left + r.width / 2, r.top + r.height / 2, 12);
-      });
-    }
+    if (!mottoBox) return;
+    var mottoText = $('.bt-motto-text', mottoBox);
+    var mottos = [
+      mottoText ? mottoText.textContent.trim() : 'Thinking will not overcome fear, but action will.',
+      'Every failure is leading towards success.',
+      'Stay curious, build with taste, ship with joy.',
+      '把复杂写简单，把思考变成可触摸的作品。',
+      '慢一点没关系，方向对了每一步都算数。'
+    ];
+    var mIdx = 0;
+    mottoBox.addEventListener('click', function () {
+      if (!mottoText) return;
+      mIdx = (mIdx + 1) % mottos.length;
+      mottoText.classList.add('is-switching');
+      setTimeout(function () {
+        mottoText.textContent = mottos[mIdx];
+        mottoText.classList.remove('is-switching');
+      }, 200);
+    });
   }
 
   /* ------------------------------------------------------------
@@ -425,24 +374,17 @@
   }
 
   /* ------------------------------------------------------------
-   * 8. 轻盈 3D 倾斜 + 鼠标跟随高光
+   * 8. CNC 倒角金属扫光追踪（稳重硬件质感，无夸张歪斜）
    * ---------------------------------------------------------- */
-  function initTilt() {
+  function initRimSheen() {
     if (!finePointer || reduceMotion) return;
     $$('.bt-tilt').forEach(function (card) {
-      card.addEventListener('mousemove', function (e) {
+      card.addEventListener('pointermove', function (e) {
         var r = card.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width;
-        var y = (e.clientY - r.top) / r.height;
-        card.style.setProperty('--mx', (x * 100) + '%');
-        card.style.setProperty('--my', (y * 100) + '%');
-        card.style.setProperty('--rx', ((0.5 - y) * 4) + 'deg');
-        card.style.setProperty('--ry', ((x - 0.5) * 4.5) + 'deg');
-      });
-      card.addEventListener('mouseleave', function () {
-        card.style.setProperty('--rx', '0deg');
-        card.style.setProperty('--ry', '0deg');
-      });
+        if (!r.width || !r.height) return;
+        card.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+        card.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+      }, { passive: true });
     });
   }
 
@@ -469,134 +411,9 @@
   }
 
   /* ------------------------------------------------------------
-   * 10. Hero 互动流体星云画布 + 展签坐标 + 唱片切换 + 灵感共振点赞
+   * 10. 全局共鸣计数（单调防抖递增）
    * ---------------------------------------------------------- */
-  function initHeroCanvas() {
-    var card = $('#bt-hero-card');
-    var canvas = $('#bt-hero-canvas');
-    var coord = $('#bt-coord');
-    if (!card || !canvas || reduceMotion) return;
-
-    var ctx = canvas.getContext('2d');
-    var dpr = Math.min(win.devicePixelRatio || 1, 2);
-    var W = 0, H = 0, pts = [], mouse = { x: -999, y: -999 }, active = true, raf = null;
-
-    function resize() {
-      W = card.offsetWidth;
-      H = card.offsetHeight;
-      canvas.width = W * dpr;
-      canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      pts = [];
-      for (var i = 0; i < 16; i++) {
-        pts.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          vx: (Math.random() - 0.5) * 0.45,
-          vy: (Math.random() - 0.5) * 0.45,
-          r: 1.5 + Math.random() * 2.2,
-          ci: i
-        });
-      }
-    }
-
-    function pad3(n) {
-      var s = String(Math.max(0, Math.round(n)));
-      while (s.length < 3) s = '0' + s;
-      return s;
-    }
-
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      for (var i = 0; i < pts.length; i++) {
-        var p = pts[i];
-        var pColor = PALETTE[p.ci % PALETTE.length];
-        var dx = mouse.x - p.x, dy = mouse.y - p.y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 140 && dist > 1) {
-          p.vx += (dx / dist) * 0.025;
-          p.vy += (dy / dist) * 0.025;
-        }
-        p.vx *= 0.985;
-        p.vy *= 0.985;
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > W) p.vx *= -1;
-        if (p.y < 0 || p.y > H) p.vy *= -1;
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = pColor;
-        ctx.globalAlpha = 0.55;
-        ctx.fill();
-
-        for (var j = i + 1; j < pts.length; j++) {
-          var q = pts[j];
-          var d2 = (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y);
-          if (d2 < 12000) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = pColor;
-            ctx.globalAlpha = 0.16 * (1 - d2 / 12000);
-            ctx.lineWidth = 1;
-            ctx.stroke();
-          }
-        }
-      }
-      ctx.globalAlpha = 1;
-      raf = active ? requestAnimationFrame(draw) : null;
-    }
-
-    card.addEventListener('mousemove', function (e) {
-      var r = card.getBoundingClientRect();
-      mouse.x = e.clientX - r.left;
-      mouse.y = e.clientY - r.top;
-      if (coord) coord.textContent = 'POS ' + pad3(mouse.x) + ' · ' + pad3(mouse.y);
-    });
-    card.addEventListener('mouseleave', function () {
-      mouse.x = mouse.y = -999;
-    });
-
-    win.addEventListener('resize', resize);
-    resize();
-
-    function startLoop() {
-      if (active && !raf) raf = requestAnimationFrame(draw);
-    }
-    function stopLoop() {
-      if (raf) { cancelAnimationFrame(raf); raf = null; }
-    }
-
-    if ('IntersectionObserver' in win) {
-      var heroIO = new IntersectionObserver(function (entries) {
-        active = !!(entries[0] && entries[0].isIntersecting) && !doc.hidden;
-        if (active) startLoop();
-        else stopLoop();
-      }, { threshold: 0 });
-      heroIO.observe(card);
-    }
-    doc.addEventListener('visibilitychange', function () {
-      active = !doc.hidden;
-      if (active) startLoop();
-      else stopLoop();
-    });
-
-    startLoop();
-  }
-
-  function initVinylAndCheer() {
-    var vinyl = $('#bt-vinyl-btn');
-    var eq = $('#bt-eq');
-    if (vinyl) {
-      vinyl.addEventListener('click', function () {
-        var playing = vinyl.classList.toggle('is-spinning');
-        if (eq) eq.classList.toggle('is-paused', !playing);
-        var r = vinyl.getBoundingClientRect();
-        burstAt(r.left + r.width / 2, r.top + r.height / 2, 10);
-      });
-    }
-
+  function initCheer() {
     var cheerBtn = $('#bt-cheer-btn');
     var cheerCount = $('#bt-cheer-count');
     if (cheerBtn && cheerCount) {
@@ -637,8 +454,6 @@
         count += 1;
         cheerCount.textContent = String(count);
         try { localStorage.setItem('bt-cheers-global', String(count)); } catch (e) {}
-        var r = cheerBtn.getBoundingClientRect();
-        burstAt(r.left + 36, r.top + r.height / 2, 10);
         var ring = $('.bt-cheer-ring', cheerBtn);
         if (ring) {
           ring.classList.remove('is-pop');
@@ -819,10 +634,33 @@
       });
     }
 
-    // 正文图片懒加载 + 点击灯箱放大
+    // 正文图片懒加载 + 画廊图注封装 + 点击灯箱放大
     $$('img', prose).forEach(function (img) {
       if (!img.getAttribute('loading')) img.setAttribute('loading', 'lazy');
       if (!img.getAttribute('decoding')) img.setAttribute('decoding', 'async');
+      var altText = (img.getAttribute('alt') || '').trim();
+      if (altText && !/^(图片描述|image|img|screenshot)$/i.test(altText) && !img.closest('figure')) {
+        var parentEl = img.parentElement;
+        var inParagraph = parentEl && parentEl.tagName === 'P' && parentEl.childNodes.length === 1;
+        var inProseRoot = parentEl === prose;
+        if ((inParagraph || inProseRoot) && !img.closest('a')) {
+          var fig = doc.createElement('figure');
+          fig.className = 'bt-figure';
+          var cap = doc.createElement('figcaption');
+          cap.className = 'bt-figcaption';
+          cap.textContent = altText;
+          if (inParagraph) {
+            parentEl.parentNode.insertBefore(fig, parentEl);
+            fig.appendChild(img);
+            fig.appendChild(cap);
+            parentEl.remove();
+          } else {
+            prose.insertBefore(fig, img);
+            fig.appendChild(img);
+            fig.appendChild(cap);
+          }
+        }
+      }
       if (img.closest('a')) return;
       img.addEventListener('click', function () {
         var box = doc.createElement('div');
@@ -1111,45 +949,23 @@
     win.addEventListener('resize', function () { moveTo(active, true); });
   }
 
-  function initMagneticAndRipple() {
-    if (reduceMotion) return;
-
-    // 1. 磁吸微弹（桌面端精细指针）
-    if (finePointer) {
-      $$('.bt-btn-primary, .bt-btn-ghost, .bt-back-link').forEach(function (el) {
-        el.classList.add('bt-mag');
-        el.addEventListener('pointermove', function (e) {
-          var r = el.getBoundingClientRect();
-          if (!r.width || !r.height) return;
-          var dx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 4;
-          var dy = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 3;
-          el.style.setProperty('--mag-x', dx.toFixed(1) + 'px');
-          el.style.setProperty('--mag-y', dy.toFixed(1) + 'px');
-        }, { passive: true });
-        el.addEventListener('pointerleave', function () {
-          el.style.setProperty('--mag-x', '0px');
-          el.style.setProperty('--mag-y', '0px');
-        });
+  function initHardwareDamping() {
+    if (reduceMotion || !finePointer) return;
+    $$('.bt-btn-primary, .bt-btn-ghost, .bt-back-link').forEach(function (el) {
+      el.classList.add('bt-mag');
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        var dx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 2.5;
+        var dy = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 2;
+        el.style.setProperty('--mag-x', dx.toFixed(1) + 'px');
+        el.style.setProperty('--mag-y', dy.toFixed(1) + 'px');
+      }, { passive: true });
+      el.addEventListener('pointerleave', function () {
+        el.style.setProperty('--mag-x', '0px');
+        el.style.setProperty('--mag-y', '0px');
       });
-    }
-
-    // 2. 点击玻璃涟漪光圈
-    doc.addEventListener('pointerdown', function (e) {
-      var target = e.target && e.target.closest
-        ? e.target.closest('.bt-btn-primary, .bt-btn-ghost, .bt-tag-pill, .bt-mood-btn, .bt-cheer-btn, .bt-peek-trigger, .bt-post-arrow')
-        : null;
-      if (!target) return;
-      var r = target.getBoundingClientRect();
-      var size = Math.max(r.width, r.height) * 0.72;
-      var wave = doc.createElement('span');
-      wave.className = 'bt-ripple';
-      wave.style.width = size + 'px';
-      wave.style.height = size + 'px';
-      wave.style.left = (e.clientX - r.left) + 'px';
-      wave.style.top = (e.clientY - r.top) + 'px';
-      target.appendChild(wave);
-      setTimeout(function () { wave.remove(); }, 620);
-    }, { passive: true });
+    });
   }
 
   /* ------------------------------------------------------------
@@ -1189,7 +1005,7 @@
 
   function boot() {
     cleanupLegacySW();
-    [initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initNavSlider, initMagneticAndRipple, initLinkPrefetch, initVisitBeacon, initReveal]
+    [initSplitTitle, initClock, initMotto, initCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initRimSheen, initLiquidGlass, initNavSlider, initHardwareDamping, initLinkPrefetch, initVisitBeacon, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });

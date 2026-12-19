@@ -12,21 +12,19 @@ description: "Thinking will not overcome fear, but action will."
      =================================================================== -->
 <section class="bt-grid bt-hero-grid">
 
-  <!-- Tile 1: 艺术海报级互动主视觉卡 (8 cols) -->
+  <!-- Tile 1: Apple Keynote 扉页主视觉卡 (8 cols · Frosted Titanium Glass) -->
   <div class="bt-tile bt-span-8 bt-hero-card bt-tilt bt-reveal" id="bt-hero-card">
-    <canvas class="bt-hero-canvas" id="bt-hero-canvas" aria-hidden="true"></canvas>
-
     <div class="bt-hero-content">
       <div class="bt-hero-top">
         <span class="bt-status-pill">
           <span class="bt-pulse-dot"></span>
-          <span>EXHIBITION · {{ site.time | date: "%Y" }}</span>
+          <span>DIGITAL GARDEN · {{ site.time | date: "%Y" }}</span>
         </span>
-        <span class="bt-coord-tag" id="bt-coord">POS 000 · 000</span>
+        <span class="bt-spec-tag">SHANGHAI · UTC+8</span>
       </div>
 
       <div class="bt-hero-center">
-        <p class="bt-kicker">CURATED DIGITAL GARDEN &amp; NOTES</p>
+        <p class="bt-kicker">WEB3 SECURITY &amp; ENGINEERING NOTES</p>
         <h1 class="bt-hero-title" data-split-chars>{{ site.title }}</h1>
         <p class="bt-hero-motto" id="bt-motto" title="点击切换一句灵感">
           <span class="bt-motto-text">{{ page.description | default: site.description }}</span>
@@ -34,27 +32,40 @@ description: "Thinking will not overcome fear, but action will."
         </p>
       </div>
 
-      <div class="bt-hero-footer">
-        <a href="#bt-gallery" class="bt-btn-primary">
-          <span>漫游文章画廊</span>
-          <i class="fa fa-arrow-down"></i>
-        </a>
-        <a href="{{ site.baseurl }}/about/" class="bt-btn-ghost">关于我</a>
-        {% if site.github_username %}
-        <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener" class="bt-btn-ghost">
-          <i class="fa fa-github"></i> GitHub
-        </a>
-        {% endif %}
+      <div class="bt-hero-bottom">
+        <div class="bt-hero-footer">
+          <a href="#bt-gallery" class="bt-btn-primary">
+            <span>浏览全部笔记</span>
+            <i class="fa fa-arrow-down"></i>
+          </a>
+          <a href="{{ site.baseurl }}/about/" class="bt-btn-ghost">关于我</a>
+          {% if site.github_username %}
+          <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener" class="bt-btn-ghost">
+            <i class="fa fa-github"></i> GitHub
+          </a>
+          {% endif %}
+        </div>
+
+        <div class="bt-keynote-specs" aria-label="博客概览">
+          <div class="bt-spec-item">
+            <strong>{% if total_posts < 10 %}0{% endif %}{{ total_posts }}</strong>
+            <span>NOTES</span>
+          </div>
+          <div class="bt-spec-item">
+            <strong>{% if total_tags < 10 %}0{% endif %}{{ total_tags }}</strong>
+            <span>TOPICS</span>
+          </div>
+          <div class="bt-spec-item">
+            <strong>{{ site.time | date: "%Y" }}</strong>
+            <span>EDITION</span>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Tile 2: 静雅个人名片卡（头像不旋转）(4 cols) -->
-  <div class="bt-tile bt-span-4 bt-profile-card bt-tilt bt-reveal" style="--d:0.08s">
-    <div class="bt-profile-banner" aria-hidden="true">
-      <div class="bt-banner-mesh"></div>
-    </div>
-
+  <!-- Tile 2: 深空黑钛金属个人名片卡 (4 cols · Space Black Anodized) -->
+  <div class="bt-tile bt-tile-dark bt-span-4 bt-profile-card bt-tilt bt-reveal" style="--d:0.08s">
     <div class="bt-profile-top-row">
       <span class="bt-greeting-pill" id="bt-greeting">你好，旅人</span>
       <time class="bt-clock-mini" id="bt-clock">--:--</time>
@@ -64,20 +75,19 @@ description: "Thinking will not overcome fear, but action will."
       {% if site.sidebar-avatar %}
       <a href="{{ site.baseurl }}/about/" class="bt-portrait-frame" aria-label="关于我">
         <img src="{{ site.sidebar-avatar | prepend: site.baseurl }}" alt="{{ site.title }}">
-        <span class="bt-portrait-wave" aria-hidden="true">👋</span>
       </a>
       {% endif %}
       <div class="bt-portrait-info">
+        <span class="bt-profile-role">AUTHOR · BUILDER</span>
         <strong class="bt-profile-name">{{ site.title }}</strong>
         <p class="bt-profile-bio">{{ site.sidebar-about-description | default: site.description }}</p>
       </div>
     </div>
 
-    <button type="button" class="bt-mood-btn" id="bt-mood-btn">
-      <span class="bt-mood-emoji" id="bt-mood-emoji">✨</span>
-      <span class="bt-mood-text" id="bt-mood-text">抽一张今日灵感签</span>
-      <i class="fa fa-magic"></i>
-    </button>
+    <a href="{{ site.baseurl }}/about/" class="bt-profile-spec-link">
+      <span>查看完整履历与专注方向</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M8.5 4l4 4-4 4"/></svg>
+    </a>
   </div>
 
 </section>
@@ -90,8 +100,8 @@ description: "Thinking will not overcome fear, but action will."
   <!-- 左侧主区：错落文章 Bento 画廊 -->
   <div class="bt-main-col">
     <div class="bt-section-bar bt-reveal">
-      <h2 class="bt-section-title">精选文章 · Gallery</h2>
-      <span class="bt-section-sub">悬停感受光影 · 点「速览」展开预览</span>
+      <h2 class="bt-section-title">精选文章 · Archive</h2>
+      <span class="bt-section-sub">点击「速览」快速预览 · 悬停展开阅读</span>
     </div>
 
     <div class="bt-empty-state" id="bt-empty-state">
@@ -123,10 +133,8 @@ description: "Thinking will not overcome fear, but action will."
                  data-url="{{ post.url | prepend: site.baseurl }}"
                  data-excerpt="{{ post.content | strip_html | strip_newlines | truncate: 460 | escape }}">
 
-          <div class="bt-post-aura" aria-hidden="true"></div>
-
           <div class="bt-post-head">
-            <span class="bt-post-num">{% if ch_num < 10 %}0{% endif %}{{ ch_num }}</span>
+            <span class="bt-post-num">NO.{% if ch_num < 10 %}0{% endif %}{{ ch_num }}</span>
             <div class="bt-post-head-right">
               <span class="bt-post-date">{{ post.date | date: "%Y.%m.%d" }}</span>
               <button type="button" class="bt-peek-trigger" title="展开速览">
@@ -163,39 +171,27 @@ description: "Thinking will not overcome fear, but action will."
     </div>
   </div>
 
-  <!-- 右侧悬浮侧边栏：搜索、跑马灯、主题滤镜、灵感共振、友链 -->
+  <!-- 右侧悬浮精密控制侧栏：搜索与主题合二为一、日志、深空黑灵感计数 -->
   <aside class="bt-side-col">
     <div class="bt-side-sticky">
 
-      <!-- 侧栏 1：探索轨迹跑马灯 + 实时搜索 -->
-      <div class="bt-tile bt-side-card bt-marquee-card bt-reveal" style="--d:0.12s">
+      <!-- 侧栏 1：Apple 控制中心式检索与主题滤镜 -->
+      <div class="bt-tile bt-side-card bt-control-card bt-reveal" style="--d:0.12s">
         <div class="bt-tile-head">
-          <span class="bt-tile-label"><i class="fa fa-bolt"></i> 探索轨迹 · Stack</span>
-          <span class="bt-tile-hint"><strong id="bt-visible-count">{{ total_posts }}</strong> 篇可见</span>
-        </div>
-
-        <div class="bt-marquee" aria-hidden="true">
-          <div class="bt-marquee-track">
-            <span>Solidity</span><span>Uniswap V2</span><span>Ethernaut</span><span>Smart Contract</span><span>iOS Runtime</span><span>Git Craft</span><span>Web3 Security</span>
-            <span>Solidity</span><span>Uniswap V2</span><span>Ethernaut</span><span>Smart Contract</span><span>iOS Runtime</span><span>Git Craft</span><span>Web3 Security</span>
-          </div>
+          <span class="bt-tile-label"><i class="fa fa-sliders"></i> 检索与主题 · Filter</span>
+          <span class="bt-tile-hint"><strong id="bt-visible-count">{{ total_posts }}</strong> 篇 · <span id="bt-active-filter-hint">全部</span></span>
         </div>
 
         <div class="bt-search-box">
           <i class="fa fa-search"></i>
-          <input type="text" id="bt-search-input" placeholder="搜索关键词... (按 /)" aria-label="搜索文章">
+          <input type="text" id="bt-search-input" placeholder="搜索文章标题或正文… (按 /)" aria-label="搜索文章">
           <button type="button" class="bt-search-clear" id="bt-search-clear" aria-label="清空搜索">
             <i class="fa fa-times-circle"></i>
           </button>
         </div>
-      </div>
 
-      <!-- 侧栏 2：主题滤镜 -->
-      <div class="bt-tile bt-side-card bt-tags-card bt-reveal" style="--d:0.18s">
-        <div class="bt-tile-head">
-          <span class="bt-tile-label"><i class="fa fa-compass"></i> 主题滤镜</span>
-          <span class="bt-tile-hint" id="bt-active-filter-hint">全部 {{ total_posts }} 篇</span>
-        </div>
+        <div class="bt-control-divider" aria-hidden="true"></div>
+
         <div class="bt-tag-pills" id="bt-tag-pills">
           <button type="button" class="bt-tag-pill is-active" data-tag="all">
             <span>全部</span>
@@ -210,20 +206,20 @@ description: "Thinking will not overcome fear, but action will."
         </div>
       </div>
 
-      <!-- 侧栏 3：最近推文更新速览（仅显示推文） -->
+      <!-- 侧栏 2：最近推文更新速览 -->
       {% assign post_logs = site.data.changelog | where_exp: "item", "item.type != 'site'" | sort: "date" | reverse %}
       {% if post_logs.size > 0 %}
-      <div class="bt-tile bt-side-card bt-reveal" style="--d:0.22s">
+      <div class="bt-tile bt-side-card bt-reveal" style="--d:0.18s">
         <div class="bt-tile-head">
-          <span class="bt-tile-label"><i class="fa fa-history"></i> 更新日志 · Log</span>
-          <a href="{{ site.baseurl }}/log/" class="bt-log-jump">分析与全部 →</a>
+          <span class="bt-tile-label"><i class="fa fa-history"></i> 更新轨迹 · Log</span>
+          <a href="{{ site.baseurl }}/log/" class="bt-log-jump">全部 →</a>
         </div>
         <ul class="bt-recent-log-list">
           {% for item in post_logs limit:3 %}
           <li class="bt-recent-log-item">
             <div class="bt-recent-log-top">
               <span class="bt-log-badge bt-log-badge-{{ item.type | default: 'update' }}">
-                {% if item.type == "new" %}新文{% else %}修订{% endif %}
+                {% if item.type == "new" %}NEW{% else %}EDIT{% endif %}
               </span>
               <span class="bt-recent-log-time">{{ item.date }}</span>
             </div>
@@ -234,19 +230,19 @@ description: "Thinking will not overcome fear, but action will."
       </div>
       {% endif %}
 
-      <!-- 侧栏 4：灵感共振点赞 -->
-      <div class="bt-tile bt-side-card bt-cheer-card bt-tilt bt-reveal" style="--d:0.24s">
+      <!-- 侧栏 3：深空黑硬件计数卡 · 灵感共振 -->
+      <div class="bt-tile bt-tile-dark bt-side-card bt-cheer-card bt-tilt bt-reveal" style="--d:0.24s">
         <div class="bt-cheer-top">
-          <span class="bt-tile-label"><i class="fa fa-star-o"></i> 灵感共振</span>
-          <span class="bt-cheer-total">{{ total_posts }} 篇 · {{ total_tags }} 标签</span>
+          <span class="bt-tile-label"><i class="fa fa-star-o"></i> 共鸣计数 · Cheers</span>
+          <span class="bt-cheer-total">{{ total_posts }} 篇 · {{ total_tags }} 主题</span>
         </div>
         <button type="button" class="bt-cheer-btn" id="bt-cheer-btn">
           <span class="bt-cheer-ring">
             <i class="fa fa-heart"></i>
           </span>
           <span class="bt-cheer-meta">
-            <strong id="bt-cheer-count">99</strong>
-            <span>点一下送出灵感</span>
+            <strong id="bt-cheer-count">100</strong>
+            <span>轻触记录一次喜欢</span>
           </span>
         </button>
       </div>
@@ -254,8 +250,8 @@ description: "Thinking will not overcome fear, but action will."
       <!-- 侧栏 4：友情链接 -->
       {% if site.friends %}
       <div class="bt-tile bt-side-card bt-friends-side bt-reveal" style="--d:0.3s">
-        <div class="bt-tile-head">
-          <span class="bt-tile-label"><i class="fa fa-paper-plane-o"></i> 友情链接</span>
+        <div class="bt-tile-head" style="margin-bottom:10px;">
+          <span class="bt-tile-label"><i class="fa fa-link"></i> 链接 · Links</span>
         </div>
         <div class="bt-friends-pills">
           {% for friend in site.friends %}
