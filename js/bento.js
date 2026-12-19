@@ -150,7 +150,6 @@
     var hintEl = $('#bt-active-filter-hint');
     var emptyEl = $('#bt-empty-state');
     var resetBtn = $('#bt-reset-filters');
-    var searchJump = $('#bt-search-jump');
 
     var activeTag = 'all';
 
@@ -239,12 +238,6 @@
         tagPills.forEach(function (p) { p.classList.toggle('is-active', p.getAttribute('data-tag') === 'all'); });
         if (searchInput) searchInput.value = '';
         applyFilter();
-      });
-    }
-    if (searchJump && searchInput) {
-      searchJump.addEventListener('click', function () {
-        searchInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        setTimeout(function () { searchInput.focus(); }, 250);
       });
     }
 
@@ -1123,7 +1116,7 @@
 
     // 1. 磁吸微弹（桌面端精细指针）
     if (finePointer) {
-      $$('.bt-btn-primary, .bt-btn-ghost, .bt-search-reveal, .bt-back-link').forEach(function (el) {
+      $$('.bt-btn-primary, .bt-btn-ghost, .bt-back-link').forEach(function (el) {
         el.classList.add('bt-mag');
         el.addEventListener('pointermove', function (e) {
           var r = el.getBoundingClientRect();
@@ -1143,7 +1136,7 @@
     // 2. 点击玻璃涟漪光圈
     doc.addEventListener('pointerdown', function (e) {
       var target = e.target && e.target.closest
-        ? e.target.closest('.bt-btn-primary, .bt-btn-ghost, .bt-tag-pill, .bt-mood-btn, .bt-cheer-btn, .bt-peek-trigger, .bt-post-arrow, .bt-search-reveal')
+        ? e.target.closest('.bt-btn-primary, .bt-btn-ghost, .bt-tag-pill, .bt-mood-btn, .bt-cheer-btn, .bt-peek-trigger, .bt-post-arrow')
         : null;
       if (!target) return;
       var r = target.getBoundingClientRect();
