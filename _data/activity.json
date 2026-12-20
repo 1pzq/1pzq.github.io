@@ -1,23 +1,5 @@
 [
   {
-    "date": "2026-11-18",
-    "commits": 0,
-    "added": 0,
-    "deleted": 0
-  },
-  {
-    "date": "2026-11-19",
-    "commits": 0,
-    "added": 0,
-    "deleted": 0
-  },
-  {
-    "date": "2026-11-20",
-    "commits": 0,
-    "added": 0,
-    "deleted": 0
-  },
-  {
     "date": "2026-11-21",
     "commits": 0,
     "added": 0,
@@ -178,5 +160,23 @@
     "commits": 1,
     "added": 24,
     "deleted": 0
+  },
+  {
+    "date": "2026-12-18",
+    "commits": 0,
+    "added": 0,
+    "deleted": 0
+  },
+  {
+    "date": "2026-12-19",
+    "commits": 1,
+    "added": 190,
+    "deleted": 0
+  },
+  {
+    "date": "2026-12-20",
+    "commits": 1,
+    "added": 92,
+    "deleted": 7
   }
 ]

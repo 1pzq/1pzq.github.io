@@ -3,6 +3,18 @@
 # type: new（新发布） | update（文章修订/补充）
 # ==========================================================================
 
+- date: "2026-12-20 15:45"
+  type: update
+  title: "论文精读：基于量子–小波与整流流的短时降水场临近预报框架（QWRF-Net）"
+  path: "_posts/2026-12-19-qwrf-net-precipitation-nowcasting.md"
+  note: "总结和展望"
+
+- date: "2026-12-20 15:45"
+  type: new
+  title: "上周总结与下周的规划"
+  path: "_posts/2026-12-20-上周总结与下周规划.md"
+  note: "总结和展望"
+
 - date: "2026-12-17 23:15"
   type: new
   title: "交代近况"
