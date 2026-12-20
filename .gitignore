@@ -34,5 +34,6 @@ Temporary Items
 # debug file
 _site
 
-# private exported visitor logs (never commit)
+# private exported visitor logs & export secret key (never commit)
 pzqy-visits.*
+.pzqy-visit-key

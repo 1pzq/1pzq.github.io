@@ -43,6 +43,8 @@ exclude:
   - README.md
   - new_post.sh
   - publish.command
+  - export_visits.command
+  - .pzqy-visit-key
   - format_posts.py
   - gen_activity.py
   - NEW_POST_TEMPLATE.md
