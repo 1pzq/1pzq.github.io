@@ -425,24 +425,40 @@
   }
 
   /* ------------------------------------------------------------
-   * 8. 轻盈 3D 倾斜 + 鼠标跟随高光
+   * 8. 轻盈 3D 倾斜（缓存矩形 + rAF 合并帧，零布局抖动）
    * ---------------------------------------------------------- */
   function initTilt() {
     if (!finePointer || reduceMotion) return;
     $$('.bt-tilt').forEach(function (card) {
-      card.addEventListener('mousemove', function (e) {
-        var r = card.getBoundingClientRect();
-        var x = (e.clientX - r.left) / r.width;
-        var y = (e.clientY - r.top) / r.height;
-        card.style.setProperty('--mx', (x * 100) + '%');
-        card.style.setProperty('--my', (y * 100) + '%');
-        card.style.setProperty('--rx', ((0.5 - y) * 4) + 'deg');
-        card.style.setProperty('--ry', ((x - 0.5) * 4.5) + 'deg');
-      });
-      card.addEventListener('mouseleave', function () {
+      var rect = null;
+      var rafId = 0;
+      var lastX = 0;
+      var lastY = 0;
+
+      card.addEventListener('pointerenter', function () {
+        rect = card.getBoundingClientRect();
+      }, { passive: true });
+
+      card.addEventListener('pointermove', function (e) {
+        lastX = e.clientX;
+        lastY = e.clientY;
+        if (rafId) return;
+        rafId = requestAnimationFrame(function () {
+          rafId = 0;
+          if (!rect || !rect.width || !rect.height) rect = card.getBoundingClientRect();
+          var x = (lastX - rect.left) / rect.width;
+          var y = (lastY - rect.top) / rect.height;
+          card.style.setProperty('--rx', ((0.5 - y) * 3.2).toFixed(2) + 'deg');
+          card.style.setProperty('--ry', ((x - 0.5) * 3.6).toFixed(2) + 'deg');
+        });
+      }, { passive: true });
+
+      card.addEventListener('pointerleave', function () {
+        rect = null;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
         card.style.setProperty('--rx', '0deg');
         card.style.setProperty('--ry', '0deg');
-      });
+      }, { passive: true });
     });
   }
 
@@ -478,8 +494,10 @@
     if (!card || !canvas || reduceMotion) return;
 
     var ctx = canvas.getContext('2d');
-    var dpr = Math.min(win.devicePixelRatio || 1, 2);
-    var W = 0, H = 0, pts = [], mouse = { x: -999, y: -999 }, active = true, raf = null;
+    var dpr = Math.min(win.devicePixelRatio || 1, 1.5);
+    var W = 0, H = 0, pts = [], mouse = { x: -999, y: -999 }, active = true, scrolling = false, raf = null, lastDraw = 0;
+    var cardRect = null;
+    var scrollTimer = null;
 
     function resize() {
       W = card.offsetWidth;
@@ -506,59 +524,75 @@
       return s;
     }
 
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
-      for (var i = 0; i < pts.length; i++) {
-        var p = pts[i];
-        var pColor = PALETTE[p.ci % PALETTE.length];
-        var dx = mouse.x - p.x, dy = mouse.y - p.y;
-        var dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 140 && dist > 1) {
-          p.vx += (dx / dist) * 0.025;
-          p.vy += (dy / dist) * 0.025;
-        }
-        p.vx *= 0.985;
-        p.vy *= 0.985;
-        p.x += p.vx;
-        p.y += p.vy;
-        if (p.x < 0 || p.x > W) p.vx *= -1;
-        if (p.y < 0 || p.y > H) p.vy *= -1;
+    function draw(now) {
+      if (!active) { raf = null; return; }
+      if (!scrolling && (!lastDraw || now - lastDraw >= 33)) {
+        lastDraw = now;
+        ctx.clearRect(0, 0, W, H);
+        for (var i = 0; i < pts.length; i++) {
+          var p = pts[i];
+          var pColor = PALETTE[p.ci % PALETTE.length];
+          var dx = mouse.x - p.x, dy = mouse.y - p.y;
+          var d2m = dx * dx + dy * dy;
+          if (d2m < 19600 && d2m > 1) {
+            var dist = Math.sqrt(d2m);
+            p.vx += (dx / dist) * 0.025;
+            p.vy += (dy / dist) * 0.025;
+          }
+          p.vx *= 0.985;
+          p.vy *= 0.985;
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.x < 0 || p.x > W) p.vx *= -1;
+          if (p.y < 0 || p.y > H) p.vy *= -1;
 
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fillStyle = pColor;
-        ctx.globalAlpha = 0.55;
-        ctx.fill();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = pColor;
+          ctx.globalAlpha = 0.55;
+          ctx.fill();
 
-        for (var j = i + 1; j < pts.length; j++) {
-          var q = pts[j];
-          var d2 = (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y);
-          if (d2 < 12000) {
-            ctx.beginPath();
-            ctx.moveTo(p.x, p.y);
-            ctx.lineTo(q.x, q.y);
-            ctx.strokeStyle = pColor;
-            ctx.globalAlpha = 0.16 * (1 - d2 / 12000);
-            ctx.lineWidth = 1;
-            ctx.stroke();
+          for (var j = i + 1; j < pts.length; j++) {
+            var q = pts[j];
+            var d2 = (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y);
+            if (d2 < 12000) {
+              ctx.beginPath();
+              ctx.moveTo(p.x, p.y);
+              ctx.lineTo(q.x, q.y);
+              ctx.strokeStyle = pColor;
+              ctx.globalAlpha = 0.16 * (1 - d2 / 12000);
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
           }
         }
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
       raf = active ? requestAnimationFrame(draw) : null;
     }
 
-    card.addEventListener('mousemove', function (e) {
-      var r = card.getBoundingClientRect();
-      mouse.x = e.clientX - r.left;
-      mouse.y = e.clientY - r.top;
+    card.addEventListener('pointerenter', function () {
+      cardRect = card.getBoundingClientRect();
+    }, { passive: true });
+    card.addEventListener('pointermove', function (e) {
+      if (!cardRect) cardRect = card.getBoundingClientRect();
+      mouse.x = e.clientX - cardRect.left;
+      mouse.y = e.clientY - cardRect.top;
       if (coord) coord.textContent = 'POS ' + pad3(mouse.x) + ' · ' + pad3(mouse.y);
-    });
-    card.addEventListener('mouseleave', function () {
+    }, { passive: true });
+    card.addEventListener('pointerleave', function () {
+      cardRect = null;
       mouse.x = mouse.y = -999;
-    });
+    }, { passive: true });
 
-    win.addEventListener('resize', resize);
+    win.addEventListener('scroll', function () {
+      scrolling = true;
+      cardRect = null;
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(function () { scrolling = false; }, 160);
+    }, { passive: true });
+
+    win.addEventListener('resize', function () { cardRect = null; resize(); }, { passive: true });
     resize();
 
     function startLoop() {
@@ -1029,19 +1063,34 @@
   }
 
   /* ------------------------------------------------------------
-   * 16. 液态玻璃动态镜面高光追踪（Liquid Glass Specular Sheen）
+   * 16. 液态玻璃动态镜面高光追踪（缓存矩形 + rAF 合并帧）
    * ---------------------------------------------------------- */
   function initLiquidGlass() {
     if (!finePointer || reduceMotion) return;
     var targets = $$('.bt-nav, .bt-pill-icon, .bt-btn-ghost, .bt-back-link, .bt-peek-trigger, .bt-tag-pill, .bt-friend-pill, .bt-mood-btn, .bt-cheer-btn');
     targets.forEach(function (el) {
+      var r = null;
+      var rafId = 0;
+      var lx = 0, ly = 0;
+      el.addEventListener('pointerenter', function () {
+        r = el.getBoundingClientRect();
+      }, { passive: true });
       el.addEventListener('pointermove', function (e) {
-        var r = el.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        var x = ((e.clientX - r.left) / r.width) * 100;
-        var y = ((e.clientY - r.top) / r.height) * 100;
-        el.style.setProperty('--gx', x.toFixed(1) + '%');
-        el.style.setProperty('--gy', y.toFixed(1) + '%');
+        lx = e.clientX;
+        ly = e.clientY;
+        if (rafId) return;
+        rafId = requestAnimationFrame(function () {
+          rafId = 0;
+          if (!r || !r.width || !r.height) r = el.getBoundingClientRect();
+          var x = ((lx - r.left) / r.width) * 100;
+          var y = ((ly - r.top) / r.height) * 100;
+          el.style.setProperty('--gx', x.toFixed(1) + '%');
+          el.style.setProperty('--gy', y.toFixed(1) + '%');
+        });
+      }, { passive: true });
+      el.addEventListener('pointerleave', function () {
+        r = null;
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
       }, { passive: true });
     });
   }
@@ -1114,22 +1163,35 @@
   function initMagneticAndRipple() {
     if (reduceMotion) return;
 
-    // 1. 磁吸微弹（桌面端精细指针）
+    // 1. 磁吸微弹（桌面端精细指针，缓存矩形 + rAF 节流）
     if (finePointer) {
       $$('.bt-btn-primary, .bt-btn-ghost, .bt-back-link').forEach(function (el) {
         el.classList.add('bt-mag');
+        var r = null;
+        var rafId = 0;
+        var lx = 0, ly = 0;
+        el.addEventListener('pointerenter', function () {
+          r = el.getBoundingClientRect();
+        }, { passive: true });
         el.addEventListener('pointermove', function (e) {
-          var r = el.getBoundingClientRect();
-          if (!r.width || !r.height) return;
-          var dx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 4;
-          var dy = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 3;
-          el.style.setProperty('--mag-x', dx.toFixed(1) + 'px');
-          el.style.setProperty('--mag-y', dy.toFixed(1) + 'px');
+          lx = e.clientX;
+          ly = e.clientY;
+          if (rafId) return;
+          rafId = requestAnimationFrame(function () {
+            rafId = 0;
+            if (!r || !r.width || !r.height) r = el.getBoundingClientRect();
+            var dx = ((lx - (r.left + r.width / 2)) / (r.width / 2)) * 4;
+            var dy = ((ly - (r.top + r.height / 2)) / (r.height / 2)) * 3;
+            el.style.setProperty('--mag-x', dx.toFixed(1) + 'px');
+            el.style.setProperty('--mag-y', dy.toFixed(1) + 'px');
+          });
         }, { passive: true });
         el.addEventListener('pointerleave', function () {
+          r = null;
+          if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
           el.style.setProperty('--mag-x', '0px');
           el.style.setProperty('--mag-y', '0px');
-        });
+        }, { passive: true });
       });
     }
 
@@ -1199,6 +1261,12 @@
     var W = 240;
     var H = 150;
     var horizonY = 56;
+    var moonX = 216;
+    var moonY = 14;
+    var moonR = 7;
+    var lightX = 14;
+    var staticCanvas = doc.createElement('canvas');
+    var sctx = staticCanvas.getContext('2d');
     var stars = [];
     var clouds = [];
     var ripples = [];
@@ -1206,6 +1274,8 @@
     var boats = [];
     var fishList = [];
     var sharkX = 0;
+    var isScrolling = false;
+    var scrollResumeTimer = null;
 
     function seeded(seed) {
       var s = seed % 2147483647;
@@ -1301,6 +1371,85 @@
         { minX: 0.918, maxX: 0.972, minY: 0.34, maxY: 0.70, period: 7.2, dur: 1.50, offset: 2.8, seed: 202 },
         { minX: 0.20,  maxX: 0.80,  minY: 0.68, maxY: 0.88, period: 8.0, dur: 1.50, offset: 5.0, seed: 303 }
       ];
+
+      // 预渲染静态底图（夜空色带 + 海面色带 + 地平线颗粒 + 满月本体 + 礁石灯塔本体）到离屏画布，每帧仅一次 drawImage
+      moonX = Math.round(W * 0.905);
+      moonY = Math.max(12, Math.round(horizonY * 0.25));
+      moonR = Math.max(6, Math.min(8, Math.round(H * 0.048)));
+      lightX = Math.max(12, Math.round(W * 0.055));
+
+      staticCanvas.width = W;
+      staticCanvas.height = H;
+      if (sctx) {
+        sctx.imageSmoothingEnabled = false;
+        var skyBands = [
+          [0, 0.24, '#071324'],
+          [0.24, 0.50, '#0a1b32'],
+          [0.50, 0.74, '#0f2542'],
+          [0.74, 0.90, '#143052'],
+          [0.90, 1.00, '#193b60']
+        ];
+        for (var b = 0; b < skyBands.length; b++) {
+          var y0 = Math.floor(horizonY * skyBands[b][0]);
+          var y1 = Math.ceil(horizonY * skyBands[b][1]);
+          sctx.fillStyle = skyBands[b][2];
+          sctx.fillRect(0, y0, W, Math.max(1, y1 - y0));
+        }
+        sctx.fillStyle = '#204a6e';
+        sctx.fillRect(0, horizonY - 2, W, 2);
+        sctx.fillStyle = '#153452';
+        for (var dx = 0; dx < W; dx += 2) {
+          sctx.fillRect(dx, horizonY - 3, 1, 1);
+          sctx.fillRect(dx + 1, horizonY - 1, 1, 1);
+        }
+        var seaBands = [
+          [0.00, 0.14, '#163852'],
+          [0.14, 0.34, '#112c42'],
+          [0.34, 0.58, '#0d2336'],
+          [0.58, 0.82, '#0a1b2b'],
+          [0.82, 1.00, '#071422']
+        ];
+        for (var sb = 0; sb < seaBands.length; sb++) {
+          var sy0 = horizonY + Math.floor(seaH * seaBands[sb][0]);
+          var sy1 = horizonY + Math.ceil(seaH * seaBands[sb][1]);
+          sctx.fillStyle = seaBands[sb][2];
+          sctx.fillRect(0, sy0, W, Math.max(1, sy1 - sy0));
+        }
+        sctx.fillStyle = '#2a5a78';
+        sctx.fillRect(0, horizonY, W, 1);
+
+        // 静态满月圆盘 + 暗斑
+        for (var dy = -moonR; dy <= moonR; dy++) {
+          for (var mx2 = -moonR; mx2 <= moonR; mx2++) {
+            if (mx2 * mx2 + dy * dy <= moonR * moonR - 1) {
+              sctx.fillStyle = '#f2f8ff';
+              sctx.fillRect(moonX + mx2, moonY + dy, 1, 1);
+            }
+          }
+        }
+        sctx.fillStyle = '#d3e5f8';
+        sctx.fillRect(moonX - 2, moonY - 3, 2, 2);
+        sctx.fillRect(moonX + 1, moonY, 3, 2);
+        sctx.fillRect(moonX - 3, moonY + 2, 2, 1);
+        sctx.fillRect(moonX + 2, moonY - 4, 2, 1);
+
+        // 静态礁石与灯塔塔身
+        sctx.fillStyle = '#07101b';
+        sctx.fillRect(lightX - 10, horizonY - 1, 21, 2);
+        sctx.fillRect(lightX - 8, horizonY - 2, 17, 1);
+        sctx.fillStyle = '#122234';
+        sctx.fillRect(lightX - 5, horizonY - 3, 11, 1);
+        sctx.fillStyle = '#e5edf5';
+        sctx.fillRect(lightX - 2, horizonY - 5, 5, 2);
+        sctx.fillStyle = '#d45863';
+        sctx.fillRect(lightX - 1, horizonY - 7, 3, 2);
+        sctx.fillStyle = '#e5edf5';
+        sctx.fillRect(lightX - 1, horizonY - 9, 3, 2);
+        sctx.fillStyle = '#fef08a';
+        sctx.fillRect(lightX - 1, horizonY - 10, 3, 1);
+        sctx.fillStyle = '#f97316';
+        sctx.fillRect(lightX, horizonY - 11, 1, 1);
+      }
     }
 
     function drawPixelCloud(cx, cy, w, h) {
@@ -1319,82 +1468,35 @@
       ctx.fillRect(x + Math.round(w * 0.14), y + 1, Math.round(w * 0.62), 1);
     }
 
-    function drawMoon(t) {
-      var mx = Math.round(W * 0.905);
-      var my = Math.max(12, Math.round(horizonY * 0.25));
-      var r = Math.max(6, Math.min(8, Math.round(H * 0.048)));
-
-      // 方块像素月晕（呼应原壁纸的方形柔光像素晕）
+    function drawMoonOverlay(t) {
+      // 仅绘制动态月晕呼吸与拂月浮云（满月本体已在离屏底图预渲染）
       var pulse = 0.015 * Math.sin(t * 1.1);
       ctx.fillStyle = 'rgba(147, 197, 253, ' + (0.065 + pulse).toFixed(3) + ')';
-      ctx.fillRect(mx - r - 6, my - r - 5, (r + 6) * 2, (r + 5) * 2);
+      ctx.fillRect(moonX - moonR - 6, moonY - moonR - 5, (moonR + 6) * 2, (moonR + 5) * 2);
       ctx.fillStyle = 'rgba(176, 214, 255, ' + (0.11 + pulse).toFixed(3) + ')';
-      ctx.fillRect(mx - r - 3, my - r - 2, (r + 3) * 2, (r + 2) * 2);
-
-      // 满月像素圆盘
-      for (var dy = -r; dy <= r; dy++) {
-        for (var dx = -r; dx <= r; dx++) {
-          if (dx * dx + dy * dy <= r * r - 1) {
-            ctx.fillStyle = '#f2f8ff';
-            ctx.fillRect(mx + dx, my + dy, 1, 1);
-          }
-        }
-      }
-      // 柔和月球暗斑
-      ctx.fillStyle = '#d3e5f8';
-      ctx.fillRect(mx - 2, my - 3, 2, 2);
-      ctx.fillRect(mx + 1, my, 3, 2);
-      ctx.fillRect(mx - 3, my + 2, 2, 1);
-      ctx.fillRect(mx + 2, my - 4, 2, 1);
-
-      // 轻拂月亮左下角的一小片浮云
-      var moonCloudX = mx - r - 5 + Math.sin(t * 0.18) * 1.5;
-      drawPixelCloud(moonCloudX, my + r - 3, 15, 3);
-
-      return mx;
+      ctx.fillRect(moonX - moonR - 3, moonY - moonR - 2, (moonR + 3) * 2, (moonR + 2) * 2);
+      var moonCloudX = moonX - moonR - 5 + Math.sin(t * 0.18) * 1.5;
+      drawPixelCloud(moonCloudX, moonY + moonR - 3, 15, 3);
     }
 
-    function drawLighthouse(t) {
-      var lx = Math.max(12, Math.round(W * 0.055));
+    function drawLighthouseOverlay(t) {
+      // 仅绘制动态灯塔光束与水面摇曳倒影（礁石塔身已在离屏底图预渲染）
       var ly = horizonY;
-
-      // 柔和左右扫射灯塔光束
       var beamAlpha = 0.075 + 0.035 * Math.sin(t * 1.4);
       var beamLen = Math.round(W * 0.14);
       ctx.fillStyle = 'rgba(218, 236, 255, ' + beamAlpha.toFixed(3) + ')';
-      ctx.fillRect(lx + 2, ly - 10, beamLen, 3);
-      ctx.fillRect(lx - beamLen - 1, ly - 10, beamLen, 3);
+      ctx.fillRect(lightX + 2, ly - 10, beamLen, 3);
+      ctx.fillRect(lightX - beamLen - 1, ly - 10, beamLen, 3);
       ctx.fillStyle = 'rgba(218, 236, 255, ' + (beamAlpha * 0.55).toFixed(3) + ')';
-      ctx.fillRect(lx + 2 + beamLen, ly - 11, Math.round(beamLen * 0.5), 5);
+      ctx.fillRect(lightX + 2 + beamLen, ly - 11, Math.round(beamLen * 0.5), 5);
 
-      // 暗黑礁石小岛
-      ctx.fillStyle = '#07101b';
-      ctx.fillRect(lx - 10, ly - 1, 21, 2);
-      ctx.fillRect(lx - 8, ly - 2, 17, 1);
-      ctx.fillStyle = '#122234';
-      ctx.fillRect(lx - 5, ly - 3, 11, 1);
-
-      // 红白相间灯塔塔身
-      ctx.fillStyle = '#e5edf5';
-      ctx.fillRect(lx - 2, ly - 5, 5, 2);
-      ctx.fillStyle = '#d45863';
-      ctx.fillRect(lx - 1, ly - 7, 3, 2);
-      ctx.fillStyle = '#e5edf5';
-      ctx.fillRect(lx - 1, ly - 9, 3, 2);
-      // 顶部暖光灯室
-      ctx.fillStyle = '#fef08a';
-      ctx.fillRect(lx - 1, ly - 10, 3, 1);
-      ctx.fillStyle = '#f97316';
-      ctx.fillRect(lx, ly - 11, 1, 1);
-
-      // 水面微弱暖色灯塔倒影
       var shimmer = Math.round(Math.sin(t * 2.2));
       ctx.fillStyle = 'rgba(253, 224, 138, 0.20)';
-      ctx.fillRect(lx - 1 + shimmer, ly + 4, 3, 1);
+      ctx.fillRect(lightX - 1 + shimmer, ly + 4, 3, 1);
       ctx.fillStyle = 'rgba(212, 88, 99, 0.16)';
-      ctx.fillRect(lx - 2, ly + 8, 5, 1);
+      ctx.fillRect(lightX - 2, ly + 8, 5, 1);
       ctx.fillStyle = 'rgba(186, 212, 238, 0.14)';
-      ctx.fillRect(lx - 1 - shimmer, ly + 12, 3, 1);
+      ctx.fillRect(lightX - 1 - shimmer, ly + 12, 3, 1);
     }
 
     function drawBoats(t) {
@@ -1582,32 +1684,12 @@
 
     function drawFrame(now) {
       var t = now * 0.001;
+      var seaH = H - horizonY;
 
-      // 1. 分层像素夜空色带
-      var skyBands = [
-        [0, 0.24, '#071324'],
-        [0.24, 0.50, '#0a1b32'],
-        [0.50, 0.74, '#0f2542'],
-        [0.74, 0.90, '#143052'],
-        [0.90, 1.00, '#193b60']
-      ];
-      for (var b = 0; b < skyBands.length; b++) {
-        var y0 = Math.floor(horizonY * skyBands[b][0]);
-        var y1 = Math.ceil(horizonY * skyBands[b][1]);
-        ctx.fillStyle = skyBands[b][2];
-        ctx.fillRect(0, y0, W, Math.max(1, y1 - y0));
-      }
+      // 1. 一次拷贝预渲染静态星夜+深海+月亮+灯塔底图
+      ctx.drawImage(staticCanvas, 0, 0);
 
-      // 2. 地平线像素抖动过渡纹（还原原图天海交界颗粒质感）
-      ctx.fillStyle = '#204a6e';
-      ctx.fillRect(0, horizonY - 2, W, 2);
-      ctx.fillStyle = '#153452';
-      for (var dx = 0; dx < W; dx += 2) {
-        ctx.fillRect(dx, horizonY - 3, 1, 1);
-        ctx.fillRect(dx + 1, horizonY - 1, 1, 1);
-      }
-
-      // 3. 闪烁星辰
+      // 2. 闪烁星辰
       for (var i = 0; i < stars.length; i++) {
         var s = stars[i];
         var alpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
@@ -1624,7 +1706,7 @@
       }
       ctx.globalAlpha = 1;
 
-      // 4. 漂浮云朵 + 微小海鸥
+      // 3. 漂浮云朵 + 微小海鸥 + 动态月晕
       for (var c = 0; c < clouds.length; c++) {
         var cl = clouds[c];
         var cx = (cl.x + t * cl.speed) % (W + cl.w + 16) - cl.w;
@@ -1639,30 +1721,9 @@
         ctx.fillRect(bx + 1, bd.y + 1, 1, 1);
         ctx.fillRect(bx + 2, bd.y + flap, 1, 1);
       }
+      drawMoonOverlay(t);
 
-      // 5. 满月
-      var moonX = drawMoon(t);
-
-      // 6. 深海梯度水体
-      var seaH = H - horizonY;
-      var seaBands = [
-        [0.00, 0.14, '#163852'],
-        [0.14, 0.34, '#112c42'],
-        [0.34, 0.58, '#0d2336'],
-        [0.58, 0.82, '#0a1b2b'],
-        [0.82, 1.00, '#071422']
-      ];
-      for (var sb = 0; sb < seaBands.length; sb++) {
-        var sy0 = horizonY + Math.floor(seaH * seaBands[sb][0]);
-        var sy1 = horizonY + Math.ceil(seaH * seaBands[sb][1]);
-        ctx.fillStyle = seaBands[sb][2];
-        ctx.fillRect(0, sy0, W, Math.max(1, sy1 - sy0));
-      }
-      // 天海接缝高光线
-      ctx.fillStyle = '#2a5a78';
-      ctx.fillRect(0, horizonY, W, 1);
-
-      // 7. 远景小鲨鱼背鳍（贴着海平线缓慢滑过）
+      // 4. 远景小鲨鱼背鳍
       var sx = Math.round((sharkX - t * 0.55 % W + W) % W);
       ctx.fillStyle = '#8aa8c2';
       ctx.fillRect(sx, horizonY - 3, 1, 1);
@@ -1670,7 +1731,7 @@
       ctx.fillStyle = '#4e718f';
       ctx.fillRect(sx - 2, horizonY - 1, 3, 1);
 
-      // 8. 环境水平像素海浪
+      // 5. 环境水平像素海浪
       for (var ri = 0; ri < ripples.length; ri++) {
         var rp = ripples[ri];
         var rx = ((rp.x + t * rp.speed) % (W + rp.w + 8) + (W + rp.w + 8)) % (W + rp.w + 8) - rp.w;
@@ -1678,7 +1739,7 @@
         ctx.fillRect(Math.round(rx), rp.y, rp.w, 1);
       }
 
-      // 9. 月亮海面波光倒影柱
+      // 6. 月亮海面波光倒影柱
       var reflRows = Math.min(26, Math.round(seaH * 0.52));
       for (var k = 0; k < reflRows; k++) {
         var ry2 = horizonY + 2 + k * 2;
@@ -1692,13 +1753,9 @@
         ctx.fillRect(rx2, ry2, rw, 1);
       }
 
-      // 10. 左侧礁石灯塔与倒影
-      drawLighthouse(t);
-
-      // 11. 缓慢飘过的像素小船
+      // 7. 灯塔光束与倒影 + 像素帆船 + 跳跃小鱼
+      drawLighthouseOverlay(t);
       drawBoats(t);
-
-      // 12. 时不时跃出海面的像素小鱼与水花
       drawJumpingFish(t);
     }
 
@@ -1711,6 +1768,15 @@
       resizeTimer = setTimeout(function () {
         buildScene();
         drawFrame(performance.now());
+      }, 180);
+    }, { passive: true });
+
+    // 滚动期间短暂暂停底层画布重绘，让浏览器缓存全部毛玻璃 backdrop-filter 纹理，实现满帧丝滑滚动
+    win.addEventListener('scroll', function () {
+      isScrolling = true;
+      clearTimeout(scrollResumeTimer);
+      scrollResumeTimer = setTimeout(function () {
+        isScrolling = false;
       }, 160);
     }, { passive: true });
 
@@ -1718,7 +1784,7 @@
 
     var lastFrame = 0;
     function tick(now) {
-      if (!doc.hidden && now - lastFrame >= 100) {
+      if (!doc.hidden && !isScrolling && now - lastFrame >= 140) {
         lastFrame = now;
         drawFrame(now);
       }

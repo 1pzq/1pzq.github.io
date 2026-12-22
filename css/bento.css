@@ -275,19 +275,16 @@ button { font-family: inherit; }
 .bt-span-3  { grid-column: span 3; }
 
 .bt-tile {
-  --mx: 50%;
-  --my: 50%;
   --rx: 0deg;
   --ry: 0deg;
   position: relative;
   border-radius: var(--bt-radius);
   background-color: var(--bt-surface);
-  -webkit-backdrop-filter: blur(24px) saturate(160%);
-  backdrop-filter: blur(24px) saturate(160%);
   border: 1px solid var(--bt-border);
   box-shadow: var(--bt-shadow);
   padding: 30px;
   overflow: hidden;
+  contain: layout style;
   transition: box-shadow 0.45s var(--bt-ease), background-color 0.35s, border-color 0.35s, transform 0.25s ease-out;
 }
 
@@ -2888,15 +2885,15 @@ button { font-family: inherit; }
   overflow: hidden;
 }
 
-/* 1. 悬浮液态玻璃胶囊导航栏（纯硬件加速 GPU 模糊，丝滑 120fps） */
+/* 1. 悬浮液态玻璃胶囊导航栏（单通道轻量 GPU 模糊，丝滑不掉帧） */
 .bt-nav {
   --gx: 50%;
   --gy: 0%;
   position: relative;
   overflow: hidden;
   background: var(--bt-lg-bg-pill);
-  -webkit-backdrop-filter: blur(12px) saturate(160%);
-  backdrop-filter: blur(12px) saturate(160%);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
   border: 1px solid var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-pill);
 }
@@ -2936,16 +2933,16 @@ button { font-family: inherit; }
     0 6px 16px -8px rgba(17, 19, 23, 0.22);
 }
 
-/* 2. 液态玻璃 Bento 卡片：外圈保留高亮立体白边框，卡片中央超清透可清晰透出星夜海景与小船 */
+/* 2. 液态玻璃 Bento 卡片：单通道 blur(5px) 代替三滤镜串联，大幅降低 GPU 合成开销 */
 .bt-tile {
-  -webkit-backdrop-filter: blur(6px) saturate(145%) brightness(1.12);
-  backdrop-filter: blur(6px) saturate(145%) brightness(1.12);
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
   border-color: var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-card);
 }
 .bt-tile {
   background-color: transparent;
-  background-image: radial-gradient(ellipse 90% 86% at 50% 50%, rgba(244, 250, 255, 0.24) 0%, rgba(248, 252, 255, 0.32) 64%, rgba(255, 255, 255, 0.66) 100%);
+  background-image: radial-gradient(ellipse 90% 86% at 50% 50%, rgba(248, 252, 255, 0.28) 0%, rgba(250, 253, 255, 0.36) 64%, rgba(255, 255, 255, 0.68) 100%);
 }
 .bt-tile.bt-tilt:hover {
   background-color: rgba(255, 255, 255, 0.03);
@@ -3005,13 +3002,10 @@ button { font-family: inherit; }
   border: 1px solid var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-chip);
 }
-/* 仅在直接悬浮于油画之上的独立微件上启用 backdrop-filter，避免嵌套 backdrop-filter 导致 GPU 卡顿 */
-.bt-float-badge,
-.bt-status-pill,
-.bt-greeting-pill,
-.bt-clock-mini {
-  -webkit-backdrop-filter: blur(8px) saturate(210%);
-  backdrop-filter: blur(8px) saturate(210%);
+/* 禁止在已有 backdrop-filter 的卡片内部再嵌套 backdrop-filter，避免双重 GPU 帧缓冲重采样 */
+.bt-float-badge {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
 }
 .bt-pill-icon::before,
 .bt-btn-ghost::before,
