@@ -3,6 +3,12 @@
 # type: new（新发布） | update（文章修订/补充）
 # ==========================================================================
 
+- date: "2026-12-22 22:52"
+  type: new
+  title: "论文精读：量子增强 RainNet——小时级强降水事件像素级分割的混合量子–经典框架（QERainNet）"
+  path: "_posts/2026-12-22-qerainnet-heavy-rainfall-segmentation.md"
+  note: "关于量子降水预测的论文阅读"
+
 - date: "2026-12-20 15:45"
   type: update
   title: "论文精读：基于量子–小波与整流流的短时降水场临近预报框架（QWRF-Net）"
