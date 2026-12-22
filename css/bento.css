@@ -4,47 +4,47 @@
  * ========================================================================== */
 
 :root {
-  --bt-bg: #e2e4e8;
-  --bt-surface: rgba(255, 255, 255, 0.46);
-  --bt-surface-strong: rgba(255, 255, 255, 0.64);
-  --bt-surface-hover: rgba(255, 255, 255, 0.58);
-  --bt-border: rgba(255, 255, 255, 0.95);
-  --bt-border-outer: rgba(17, 19, 23, 0.09);
+  --bt-bg: #081426;
+  --bt-surface: rgba(255, 255, 255, 0.78);
+  --bt-surface-strong: rgba(255, 255, 255, 0.88);
+  --bt-surface-hover: rgba(255, 255, 255, 0.86);
+  --bt-border: rgba(255, 255, 255, 0.92);
+  --bt-border-outer: rgba(17, 19, 23, 0.12);
   --bt-ink: #111317;
-  --bt-ink-soft: #3a3f47;
-  --bt-ink-muted: #6c727d;
+  --bt-ink-soft: #2e343d;
+  --bt-ink-muted: #565e6b;
 
-  /* Liquid Glass Luminous White Card + Clear Pill Tokens (Light · 高透明 + 强立体厚玻璃感) */
-  --bt-lg-bg-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(255, 255, 255, 0.26) 48%, rgba(255, 255, 255, 0.56) 100%);
-  --bt-lg-bg-chip: linear-gradient(180deg, rgba(255, 255, 255, 0.56) 0%, rgba(255, 255, 255, 0.18) 48%, rgba(255, 255, 255, 0.48) 100%);
-  --bt-lg-bg-sheet: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.68) 50%, rgba(255, 255, 255, 0.8) 100%);
-  --bt-lg-border: rgba(255, 255, 255, 0.96);
+  /* Liquid Glass Luminous White Card + Clear Pill Tokens (浮于深海像素夜景之上的透白厚玻璃) */
+  --bt-lg-bg-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(244, 248, 255, 0.72) 50%, rgba(255, 255, 255, 0.82) 100%);
+  --bt-lg-bg-chip: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(242, 247, 255, 0.68) 50%, rgba(255, 255, 255, 0.78) 100%);
+  --bt-lg-bg-sheet: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 251, 255, 0.84) 50%, rgba(255, 255, 255, 0.90) 100%);
+  --bt-lg-border: rgba(255, 255, 255, 0.86);
   --bt-lg-rim-pill:
     inset 0 1.5px 0 rgba(255, 255, 255, 1),
-    inset 0 3px 5px rgba(0, 0, 0, 0.09),
-    inset 0 -3px 5px rgba(255, 255, 255, 0.96),
-    inset 3px 0 5px rgba(0, 0, 0, 0.06),
-    inset -3px 0 5px rgba(0, 0, 0, 0.06),
-    0 18px 40px -10px rgba(0, 0, 0, 0.16),
-    0 4px 10px -2px rgba(0, 0, 0, 0.07);
+    inset 0 3px 5px rgba(8, 20, 38, 0.08),
+    inset 0 -3px 5px rgba(255, 255, 255, 0.92),
+    inset 3px 0 5px rgba(8, 20, 38, 0.05),
+    inset -3px 0 5px rgba(8, 20, 38, 0.05),
+    0 18px 42px -8px rgba(2, 9, 20, 0.45),
+    0 4px 12px -2px rgba(2, 9, 20, 0.24);
   --bt-lg-rim-card:
     inset 0 2px 1px rgba(255, 255, 255, 1),
-    inset 2px 0 1px rgba(255, 255, 255, 0.82),
-    inset 0 5px 10px -3px rgba(0, 0, 0, 0.09),
-    inset 0 -3px 6px rgba(255, 255, 255, 0.94),
-    inset -2px -2px 5px rgba(0, 0, 0, 0.06),
-    0 24px 52px -12px rgba(0, 0, 0, 0.17),
-    0 8px 18px -6px rgba(0, 0, 0, 0.08),
-    0 1px 2px rgba(0, 0, 0, 0.06);
+    inset 2px 0 1px rgba(255, 255, 255, 0.78),
+    inset 0 5px 10px -3px rgba(8, 20, 38, 0.08),
+    inset 0 -3px 6px rgba(255, 255, 255, 0.88),
+    inset -2px -2px 5px rgba(8, 20, 38, 0.06),
+    0 24px 54px -12px rgba(2, 9, 20, 0.48),
+    0 8px 20px -6px rgba(2, 9, 20, 0.26),
+    0 1px 2px rgba(2, 9, 20, 0.16);
   --bt-lg-rim-card-hover:
     inset 0 2.5px 1.5px rgba(255, 255, 255, 1),
-    inset 2.5px 0 1.5px rgba(255, 255, 255, 0.9),
-    inset 0 6px 12px -3px rgba(0, 0, 0, 0.11),
-    inset 0 -3.5px 7px rgba(255, 255, 255, 0.98),
-    inset -2px -2px 6px rgba(0, 0, 0, 0.07),
-    0 34px 68px -14px rgba(0, 0, 0, 0.22),
-    0 12px 24px -8px rgba(0, 0, 0, 0.1),
-    0 2px 4px rgba(0, 0, 0, 0.07);
+    inset 2.5px 0 1.5px rgba(255, 255, 255, 0.88),
+    inset 0 6px 12px -3px rgba(8, 20, 38, 0.10),
+    inset 0 -3.5px 7px rgba(255, 255, 255, 0.94),
+    inset -2px -2px 6px rgba(8, 20, 38, 0.07),
+    0 34px 70px -12px rgba(2, 9, 20, 0.58),
+    0 12px 26px -8px rgba(2, 9, 20, 0.30),
+    0 2px 4px rgba(2, 9, 20, 0.18);
   --bt-lg-rim-chip:
     inset 0 1.5px 0 rgba(255, 255, 255, 1),
     inset 0 2.5px 4px rgba(0, 0, 0, 0.1),
@@ -108,12 +108,12 @@ button { font-family: inherit; }
 ::-webkit-scrollbar { width: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #b8bec7, #8b929e);
+  background: linear-gradient(180deg, rgba(148, 184, 218, 0.65), rgba(86, 124, 162, 0.65));
   border-radius: 10px;
 }
 
 /* ==========================================================================
- * 柔和艺术渐变画布背景
+ * 像素风星夜灯塔海景画布 + 细密制图网格（位于博客最底层背景）
  * ========================================================================== */
 .bt-canvas {
   position: fixed;
@@ -121,85 +121,30 @@ button { font-family: inherit; }
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+  background: linear-gradient(180deg, #071324 0%, #0d213d 35%, #14324d 40%, #091827 100%);
 }
 
-/* 背景流动彩色几何胶囊（参考 Istanbul 16°：纯 GPU translate3d 平滑横移，透过纯白透明玻璃化为流动光影） */
-.bt-color-pills {
+.bt-pixel-ocean {
   position: absolute;
   inset: 0;
-  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: -moz-crisp-edges;
+  image-rendering: -webkit-crisp-edges;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
   pointer-events: none;
 }
 
-.bt-cp {
-  position: absolute;
-  left: 0;
-  height: 82px;
-  border-radius: 999px;
-  opacity: 0.65;
-  will-change: transform;
-}
-.bt-cp-1 {
-  width: 240px;
-  top: 13%;
-  background: linear-gradient(90deg, rgba(34, 197, 94, 0.14) 0%, #22c55e 100%);
-  animation: bt-pill-ltr 26s linear infinite;
-  animation-delay: -4s;
-}
-.bt-cp-2 {
-  width: 220px;
-  top: 29%;
-  background: linear-gradient(270deg, rgba(251, 44, 88, 0.14) 0%, #fb2c58 100%);
-  animation: bt-pill-rtl 30s linear infinite;
-  animation-delay: -11s;
-}
-.bt-cp-3 {
-  width: 250px;
-  top: 46%;
-  background: linear-gradient(90deg, rgba(0, 122, 255, 0.14) 0%, #007aff 100%);
-  animation: bt-pill-ltr 34s linear infinite;
-  animation-delay: -19s;
-}
-.bt-cp-4 {
-  width: 220px;
-  top: 62%;
-  background: linear-gradient(270deg, rgba(168, 85, 247, 0.14) 0%, #a855f7 100%);
-  animation: bt-pill-rtl 28s linear infinite;
-  animation-delay: -6s;
-}
-.bt-cp-5 {
-  width: 230px;
-  top: 78%;
-  background: linear-gradient(90deg, rgba(250, 204, 21, 0.16) 0%, #facc15 100%);
-  animation: bt-pill-ltr 32s linear infinite;
-  animation-delay: -23s;
-}
-.bt-cp-6 {
-  width: 220px;
-  top: 90%;
-  background: linear-gradient(270deg, rgba(14, 165, 233, 0.14) 0%, #0ea5e9 100%);
-  animation: bt-pill-rtl 24s linear infinite;
-  animation-delay: -14s;
-}
-
-@keyframes bt-pill-ltr {
-  from { transform: translate3d(-280px, 0, 0); }
-  to   { transform: translate3d(calc(100vw + 60px), 0, 0); }
-}
-@keyframes bt-pill-rtl {
-  from { transform: translate3d(calc(100vw + 60px), 0, 0); }
-  to   { transform: translate3d(-280px, 0, 0); }
-}
-
-/* 白天主题：极简美术馆灰白+银灰柔和光晕 */
-
+/* 细密网格轻轻叠在像素夜景之上 */
 .bt-dot-grid {
   position: absolute;
   inset: 0;
   opacity: 1;
   background-image:
-    linear-gradient(to right, rgba(0, 0, 0, 0.024) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.024) 1px, transparent 1px);
+    linear-gradient(to right, rgba(210, 232, 255, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(210, 232, 255, 0.065) 1px, transparent 1px);
   background-size: 40px 40px;
 }
 
@@ -1058,10 +1003,13 @@ button { font-family: inherit; }
   font-size: 20px;
   font-weight: 750;
   letter-spacing: -0.02em;
+  color: #f0f6fc;
+  text-shadow: 0 2px 12px rgba(4, 12, 24, 0.65);
 }
 .bt-section-sub {
   font-size: 13px;
-  color: var(--bt-ink-muted);
+  color: rgba(214, 230, 248, 0.82);
+  text-shadow: 0 1px 8px rgba(4, 12, 24, 0.55);
 }
 
 .bt-empty-state {
@@ -1070,8 +1018,10 @@ button { font-family: inherit; }
   padding: 56px 24px;
   margin-bottom: 24px;
   border-radius: var(--bt-radius);
-  background: var(--bt-surface);
-  border: 1px dashed var(--bt-border-outer);
+  background: rgba(255, 255, 255, 0.84);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px dashed rgba(255, 255, 255, 0.65);
 }
 .bt-empty-state.is-show { display: block; animation: bt-fade-in 0.35s var(--bt-ease); }
 .bt-empty-icon { font-size: 38px; display: block; margin-bottom: 8px; }
@@ -1364,15 +1314,16 @@ button { font-family: inherit; }
   justify-content: space-between;
   gap: 14px;
   padding-top: 22px;
-  border-top: 1px solid var(--bt-border-outer);
+  border-top: 1px solid rgba(210, 232, 255, 0.16);
   font-size: 13px;
-  color: var(--bt-ink-muted);
+  color: rgba(214, 230, 248, 0.78);
+  text-shadow: 0 1px 8px rgba(4, 12, 24, 0.6);
 }
 .bt-footer-copy { margin: 0; }
 .bt-heart {
   display: inline-block;
   margin: 0 5px;
-  color: var(--bt-c2);
+  color: #fb7185;
   animation: bt-beat 1.4s ease-in-out infinite;
 }
 @keyframes bt-beat {
@@ -1384,7 +1335,7 @@ button { font-family: inherit; }
   display: flex;
   gap: 18px;
 }
-.bt-footer-links a:hover { color: var(--bt-c1); }
+.bt-footer-links a:hover { color: #ffffff; }
 
 /* ==========================================================================
  * QUICK-PEEK READER SHEET (磨砂玻璃缓缓展开阅读弹窗)
@@ -3031,19 +2982,19 @@ button { font-family: inherit; }
     0 6px 16px -8px rgba(17, 19, 23, 0.22);
 }
 
-/* 2. 液态玻璃 Bento 卡片：全站所有页面卡片统一高透明 + 强立体厚玻璃倒角，纯 GPU 轻量模糊满帧滚动 */
+/* 2. 液态玻璃 Bento 卡片：浮于深海像素夜景之上的通透白玻璃，兼顾星月海景透出与正文高对比阅读 */
 .bt-tile {
-  -webkit-backdrop-filter: blur(8px) saturate(135%) brightness(1.06);
-  backdrop-filter: blur(8px) saturate(135%) brightness(1.06);
+  -webkit-backdrop-filter: blur(12px) saturate(145%) brightness(1.04);
+  backdrop-filter: blur(12px) saturate(145%) brightness(1.04);
   border-color: var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-card);
 }
 .bt-tile {
   background-color: transparent;
-  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.56) 100%);
+  background-image: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(246, 250, 255, 0.70) 48%, rgba(255, 255, 255, 0.80) 100%);
 }
 .bt-tile.bt-tilt:hover {
-  background-color: rgba(255, 255, 255, 0.1);
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 .bt-tile::after {

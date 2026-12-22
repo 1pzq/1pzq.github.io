@@ -1187,9 +1187,330 @@
     }, 700);
   }
 
+  /* ------------------------------------------------------------
+   * 20. 像素风星夜灯塔海景背景（最底层 Canvas，10fps 轻量化动画）
+   * ---------------------------------------------------------- */
+  function initPixelOcean() {
+    var canvas = $('#bt-pixel-ocean');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    var W = 240;
+    var H = 150;
+    var horizonY = 56;
+    var stars = [];
+    var clouds = [];
+    var ripples = [];
+    var birds = [];
+    var sharkX = 0;
+
+    function seeded(seed) {
+      var s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function buildScene() {
+      var pxSize = Math.max(4, Math.min(7, Math.round(Math.min(win.innerWidth, win.innerHeight) / 150)));
+      W = Math.max(120, Math.ceil(win.innerWidth / pxSize));
+      H = Math.max(96, Math.ceil(win.innerHeight / pxSize));
+      canvas.width = W;
+      canvas.height = H;
+      ctx.imageSmoothingEnabled = false;
+
+      horizonY = Math.round(H * 0.38);
+      var rng = seeded(20261222);
+
+      // 1. 星空（点状星 + 闪烁十字星）
+      stars = [];
+      var starCount = Math.round(W * 0.24);
+      var palette = ['#e8f4ff', '#cbe4ff', '#7dd3fc', '#fde68a', '#94a3b8'];
+      for (var i = 0; i < starCount; i++) {
+        stars.push({
+          x: Math.floor(rng() * W),
+          y: Math.floor(rng() * Math.max(10, horizonY - 8)),
+          c: palette[Math.floor(rng() * palette.length)],
+          cross: rng() > 0.86,
+          phase: rng() * Math.PI * 2,
+          speed: 0.8 + rng() * 1.6
+        });
+      }
+
+      // 2. 分层像素云（含遮月云）
+      clouds = [
+        { x: W * 0.24, y: Math.round(horizonY * 0.42), w: 26, h: 5, speed: 0.35 },
+        { x: W * 0.48, y: Math.round(horizonY * 0.66), w: 18, h: 4, speed: 0.24 },
+        { x: W * 0.88, y: Math.round(horizonY * 0.72), w: 22, h: 4, speed: 0.30 },
+        { x: W * 0.76, y: Math.round(horizonY * 0.34), w: 17, h: 4, speed: 0.16 }
+      ];
+
+      // 3. 像素海鸥小剪影
+      birds = [
+        { x: W * 0.34, y: Math.round(horizonY * 0.46), phase: 0 },
+        { x: W * 0.37, y: Math.round(horizonY * 0.49), phase: 1.4 },
+        { x: W * 0.40, y: Math.round(horizonY * 0.54), phase: 2.8 }
+      ];
+
+      // 4. 海面横向波纹
+      ripples = [];
+      var ripCount = Math.round((W * (H - horizonY)) / 420);
+      for (var r = 0; r < ripCount; r++) {
+        var ry = horizonY + 4 + Math.floor(rng() * Math.max(8, H - horizonY - 8));
+        var depth = (ry - horizonY) / Math.max(1, H - horizonY);
+        ripples.push({
+          x: rng() * W,
+          y: ry,
+          w: Math.round(6 + rng() * (18 - depth * 6)),
+          speed: (0.25 + rng() * 0.55) * (rng() > 0.5 ? 1 : -1),
+          bright: rng() > 0.55
+        });
+      }
+
+      sharkX = W * 0.60;
+    }
+
+    function drawPixelCloud(cx, cy, w, h) {
+      var x = Math.round(cx);
+      var y = Math.round(cy);
+      // 底层暗面
+      ctx.fillStyle = '#1b3552';
+      ctx.fillRect(x, y + h - 1, w, 1);
+      ctx.fillRect(x + 2, y + h - 2, w - 4, 1);
+      // 主体中调
+      ctx.fillStyle = '#2c4c6e';
+      ctx.fillRect(x + 1, y + 1, w - 2, Math.max(1, h - 2));
+      // 顶部圆丘高光
+      ctx.fillStyle = '#486c91';
+      ctx.fillRect(x + Math.round(w * 0.22), y, Math.round(w * 0.42), 1);
+      ctx.fillRect(x + Math.round(w * 0.14), y + 1, Math.round(w * 0.62), 1);
+    }
+
+    function drawMoon(t) {
+      var mx = Math.round(W * 0.905);
+      var my = Math.max(12, Math.round(horizonY * 0.25));
+      var r = Math.max(6, Math.min(8, Math.round(H * 0.048)));
+
+      // 方块像素月晕（呼应原壁纸的方形柔光像素晕）
+      var pulse = 0.015 * Math.sin(t * 1.1);
+      ctx.fillStyle = 'rgba(147, 197, 253, ' + (0.065 + pulse).toFixed(3) + ')';
+      ctx.fillRect(mx - r - 6, my - r - 5, (r + 6) * 2, (r + 5) * 2);
+      ctx.fillStyle = 'rgba(176, 214, 255, ' + (0.11 + pulse).toFixed(3) + ')';
+      ctx.fillRect(mx - r - 3, my - r - 2, (r + 3) * 2, (r + 2) * 2);
+
+      // 满月像素圆盘
+      for (var dy = -r; dy <= r; dy++) {
+        for (var dx = -r; dx <= r; dx++) {
+          if (dx * dx + dy * dy <= r * r - 1) {
+            ctx.fillStyle = '#f2f8ff';
+            ctx.fillRect(mx + dx, my + dy, 1, 1);
+          }
+        }
+      }
+      // 柔和月球暗斑
+      ctx.fillStyle = '#d3e5f8';
+      ctx.fillRect(mx - 2, my - 3, 2, 2);
+      ctx.fillRect(mx + 1, my, 3, 2);
+      ctx.fillRect(mx - 3, my + 2, 2, 1);
+      ctx.fillRect(mx + 2, my - 4, 2, 1);
+
+      // 轻拂月亮左下角的一小片浮云
+      var moonCloudX = mx - r - 5 + Math.sin(t * 0.18) * 1.5;
+      drawPixelCloud(moonCloudX, my + r - 3, 15, 3);
+
+      return mx;
+    }
+
+    function drawLighthouse(t) {
+      var lx = Math.max(12, Math.round(W * 0.055));
+      var ly = horizonY;
+
+      // 柔和左右扫射灯塔光束
+      var beamAlpha = 0.075 + 0.035 * Math.sin(t * 1.4);
+      var beamLen = Math.round(W * 0.14);
+      ctx.fillStyle = 'rgba(218, 236, 255, ' + beamAlpha.toFixed(3) + ')';
+      ctx.fillRect(lx + 2, ly - 10, beamLen, 3);
+      ctx.fillRect(lx - beamLen - 1, ly - 10, beamLen, 3);
+      ctx.fillStyle = 'rgba(218, 236, 255, ' + (beamAlpha * 0.55).toFixed(3) + ')';
+      ctx.fillRect(lx + 2 + beamLen, ly - 11, Math.round(beamLen * 0.5), 5);
+
+      // 暗黑礁石小岛
+      ctx.fillStyle = '#07101b';
+      ctx.fillRect(lx - 10, ly - 1, 21, 2);
+      ctx.fillRect(lx - 8, ly - 2, 17, 1);
+      ctx.fillStyle = '#122234';
+      ctx.fillRect(lx - 5, ly - 3, 11, 1);
+
+      // 红白相间灯塔塔身
+      ctx.fillStyle = '#e5edf5';
+      ctx.fillRect(lx - 2, ly - 5, 5, 2);
+      ctx.fillStyle = '#d45863';
+      ctx.fillRect(lx - 1, ly - 7, 3, 2);
+      ctx.fillStyle = '#e5edf5';
+      ctx.fillRect(lx - 1, ly - 9, 3, 2);
+      // 顶部暖光灯室
+      ctx.fillStyle = '#fef08a';
+      ctx.fillRect(lx - 1, ly - 10, 3, 1);
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(lx, ly - 11, 1, 1);
+
+      // 水面微弱暖色灯塔倒影
+      var shimmer = Math.round(Math.sin(t * 2.2));
+      ctx.fillStyle = 'rgba(253, 224, 138, 0.20)';
+      ctx.fillRect(lx - 1 + shimmer, ly + 4, 3, 1);
+      ctx.fillStyle = 'rgba(212, 88, 99, 0.16)';
+      ctx.fillRect(lx - 2, ly + 8, 5, 1);
+      ctx.fillStyle = 'rgba(186, 212, 238, 0.14)';
+      ctx.fillRect(lx - 1 - shimmer, ly + 12, 3, 1);
+    }
+
+    function drawFrame(now) {
+      var t = now * 0.001;
+
+      // 1. 分层像素夜空色带
+      var skyBands = [
+        [0, 0.24, '#071324'],
+        [0.24, 0.50, '#0a1b32'],
+        [0.50, 0.74, '#0f2542'],
+        [0.74, 0.90, '#143052'],
+        [0.90, 1.00, '#193b60']
+      ];
+      for (var b = 0; b < skyBands.length; b++) {
+        var y0 = Math.floor(horizonY * skyBands[b][0]);
+        var y1 = Math.ceil(horizonY * skyBands[b][1]);
+        ctx.fillStyle = skyBands[b][2];
+        ctx.fillRect(0, y0, W, Math.max(1, y1 - y0));
+      }
+
+      // 2. 地平线像素抖动过渡纹（还原原图天海交界颗粒质感）
+      ctx.fillStyle = '#204a6e';
+      ctx.fillRect(0, horizonY - 2, W, 2);
+      ctx.fillStyle = '#153452';
+      for (var dx = 0; dx < W; dx += 2) {
+        ctx.fillRect(dx, horizonY - 3, 1, 1);
+        ctx.fillRect(dx + 1, horizonY - 1, 1, 1);
+      }
+
+      // 3. 闪烁星辰
+      for (var i = 0; i < stars.length; i++) {
+        var s = stars[i];
+        var alpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = s.c;
+        ctx.fillRect(s.x, s.y, 1, 1);
+        if (s.cross && alpha > 0.72) {
+          ctx.globalAlpha = alpha * 0.55;
+          ctx.fillRect(s.x - 1, s.y, 1, 1);
+          ctx.fillRect(s.x + 1, s.y, 1, 1);
+          ctx.fillRect(s.x, s.y - 1, 1, 1);
+          ctx.fillRect(s.x, s.y + 1, 1, 1);
+        }
+      }
+      ctx.globalAlpha = 1;
+
+      // 4. 漂浮云朵 + 微小海鸥
+      for (var c = 0; c < clouds.length; c++) {
+        var cl = clouds[c];
+        var cx = (cl.x + t * cl.speed) % (W + cl.w + 16) - cl.w;
+        drawPixelCloud(cx, cl.y, cl.w, cl.h);
+      }
+      ctx.fillStyle = '#6f8fae';
+      for (var bi = 0; bi < birds.length; bi++) {
+        var bd = birds[bi];
+        var bx = Math.round((bd.x + t * 0.45) % (W + 10) - 5);
+        var flap = Math.sin(t * 3.5 + bd.phase) > 0 ? 0 : 1;
+        ctx.fillRect(bx, bd.y + flap, 1, 1);
+        ctx.fillRect(bx + 1, bd.y + 1, 1, 1);
+        ctx.fillRect(bx + 2, bd.y + flap, 1, 1);
+      }
+
+      // 5. 满月
+      var moonX = drawMoon(t);
+
+      // 6. 深海梯度水体
+      var seaH = H - horizonY;
+      var seaBands = [
+        [0.00, 0.14, '#163852'],
+        [0.14, 0.34, '#112c42'],
+        [0.34, 0.58, '#0d2336'],
+        [0.58, 0.82, '#0a1b2b'],
+        [0.82, 1.00, '#071422']
+      ];
+      for (var sb = 0; sb < seaBands.length; sb++) {
+        var sy0 = horizonY + Math.floor(seaH * seaBands[sb][0]);
+        var sy1 = horizonY + Math.ceil(seaH * seaBands[sb][1]);
+        ctx.fillStyle = seaBands[sb][2];
+        ctx.fillRect(0, sy0, W, Math.max(1, sy1 - sy0));
+      }
+      // 天海接缝高光线
+      ctx.fillStyle = '#2a5a78';
+      ctx.fillRect(0, horizonY, W, 1);
+
+      // 7. 远景小鲨鱼背鳍（贴着海平线缓慢滑过）
+      var sx = Math.round((sharkX - t * 0.55 % W + W) % W);
+      ctx.fillStyle = '#8aa8c2';
+      ctx.fillRect(sx, horizonY - 3, 1, 1);
+      ctx.fillRect(sx - 1, horizonY - 2, 2, 1);
+      ctx.fillStyle = '#4e718f';
+      ctx.fillRect(sx - 2, horizonY - 1, 3, 1);
+
+      // 8. 环境水平像素海浪
+      for (var ri = 0; ri < ripples.length; ri++) {
+        var rp = ripples[ri];
+        var rx = ((rp.x + t * rp.speed) % (W + rp.w + 8) + (W + rp.w + 8)) % (W + rp.w + 8) - rp.w;
+        ctx.fillStyle = rp.bright ? '#214866' : '#16354f';
+        ctx.fillRect(Math.round(rx), rp.y, rp.w, 1);
+      }
+
+      // 9. 月亮海面波光倒影柱
+      var reflRows = Math.min(26, Math.round(seaH * 0.52));
+      for (var k = 0; k < reflRows; k++) {
+        var ry2 = horizonY + 2 + k * 2;
+        if (ry2 >= H - 2) break;
+        var prog = k / Math.max(1, reflRows);
+        var baseW = Math.round((1 - prog * 0.58) * 16 + Math.sin(t * 2.1 + k * 0.9) * 3);
+        var shift = Math.round(Math.sin(t * 1.6 + k * 1.15) * (1.2 + prog * 1.8));
+        var rw = Math.max(3, baseW);
+        var rx2 = moonX - Math.floor(rw / 2) + shift;
+        ctx.fillStyle = prog < 0.25 ? '#9ec0db' : (prog < 0.58 ? '#658aa8' : '#385d7a');
+        ctx.fillRect(rx2, ry2, rw, 1);
+      }
+
+      // 10. 左侧礁石灯塔与倒影
+      drawLighthouse(t);
+    }
+
+    buildScene();
+    drawFrame(performance.now());
+
+    var resizeTimer = null;
+    win.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        buildScene();
+        drawFrame(performance.now());
+      }, 160);
+    }, { passive: true });
+
+    if (reduceMotion) return;
+
+    var lastFrame = 0;
+    function tick(now) {
+      if (!doc.hidden && now - lastFrame >= 100) {
+        lastFrame = now;
+        drawFrame(now);
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+
   function boot() {
     cleanupLegacySW();
-    [initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initNavSlider, initMagneticAndRipple, initLinkPrefetch, initVisitBeacon, initReveal]
+    [initPixelOcean, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initNavSlider, initMagneticAndRipple, initLinkPrefetch, initVisitBeacon, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });
