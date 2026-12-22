@@ -283,32 +283,55 @@
       }
     });
 
-    // 提取最多 3 段干净的正文或引用文字
-    $$('p, blockquote', frag).forEach(function (p) {
-      if (result.paras.length >= 3) return;
-      if (p.closest('pre, figure.highlight, div.highlighter-rouge')) return;
-      if (p.tagName === 'P' && p.closest('blockquote')) return;
-      var t = (p.textContent || '').replace(/\s+/g, ' ').trim();
-      if (t.length >= 12 && !skipWords.test(t) && !/^pragma\s+solidity/i.test(t)) {
-        if (t.length > 150) t = t.slice(0, 148) + '…';
-        result.paras.push(t);
+    // 提取正文段落、引用与列表项（覆盖以列表为主的日常/总结文章，避免卡片摘要过短留白）
+    var cardChunks = [];
+    var cardLen = 0;
+    $$('p, blockquote, li', frag).forEach(function (el) {
+      if (result.paras.length >= 3 && cardLen >= 145) return;
+      if (el.closest('pre, figure.highlight, div.highlighter-rouge')) return;
+      if (el.tagName === 'P' && el.closest('blockquote, li')) return;
+      if (el.tagName === 'LI' && el.parentElement && el.parentElement.closest('li')) return;
+      var t = (el.textContent || '').replace(/\s+/g, ' ').trim();
+      var minLen = el.tagName === 'LI' ? 4 : 8;
+      if (t.length < minLen || skipWords.test(t) || /^pragma\s+solidity/i.test(t)) return;
+
+      if (cardLen < 145) {
+        cardChunks.push(t);
+        cardLen += t.length;
+      }
+      if (result.paras.length < 3 && (el.tagName !== 'LI' || t.length >= 16)) {
+        result.paras.push(t.length > 150 ? t.slice(0, 148) + '…' : t);
       }
     });
+
+    if (cardChunks.length > 0) {
+      var joined = cardChunks[0];
+      for (var ci = 1; ci < cardChunks.length; ci++) {
+        var sep = /[。！？.!?：:；;…]$/.test(joined) ? ' ' : ' · ';
+        joined += sep + cardChunks[ci];
+      }
+      result.cardExcerpt = joined.length > 160 ? joined.slice(0, 158) + '…' : joined;
+    } else {
+      result.cardExcerpt = '';
+    }
 
     return result;
   }
 
   function initQuickPeek() {
-    // 顺手把首页每张卡片的摘要也替换为过滤代码后的清爽段落或章节概览
+    // 顺手把首页每张卡片的摘要也替换为过滤代码后的饱满段落（多段/列表自动续接，不留大片空白）
     $$('.bt-post-card').forEach(function (card) {
       var summary = parseCardSummary(card);
       var exEl = $('.bt-post-excerpt', card);
       if (exEl) {
-        if (summary.paras.length > 0) {
+        if (summary.cardExcerpt) {
+          exEl.textContent = summary.cardExcerpt;
+        } else if (summary.paras.length > 0) {
           exEl.textContent = summary.paras[0];
         } else if (summary.headings.length > 0) {
           exEl.textContent = '包含章节：' + summary.headings.slice(0, 4).join(' · ');
         }
+        card._origExcerpt = exEl.textContent;
       }
     });
 

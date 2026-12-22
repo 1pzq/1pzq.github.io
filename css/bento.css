@@ -1118,6 +1118,10 @@ button { font-family: inherit; }
   overflow: hidden;
   transition: color 0.3s;
 }
+/* 无副标题的卡片自动多展示 1 行摘要，保持卡片中部饱满匀称不留大片空白 */
+.bt-post-title + .bt-post-excerpt {
+  -webkit-line-clamp: 4;
+}
 .bt-post-card:hover .bt-post-excerpt { color: var(--bt-ink-soft); }
 
 .bt-post-foot {
