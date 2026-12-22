@@ -1203,6 +1203,8 @@
     var clouds = [];
     var ripples = [];
     var birds = [];
+    var boats = [];
+    var fishList = [];
     var sharkX = 0;
 
     function seeded(seed) {
@@ -1271,6 +1273,34 @@
       }
 
       sharkX = W * 0.60;
+
+      // 5. 缓慢飘过的像素小船（近景暖灯帆船 + 远景剪影小船）
+      var seaH = Math.max(24, H - horizonY);
+      boats = [
+        {
+          startX: W * 0.05,
+          y: horizonY + Math.max(12, Math.round(seaH * 0.24)),
+          dir: 1,
+          speed: 1.05,
+          scale: 'main',
+          bobPhase: 0.4
+        },
+        {
+          startX: W * 0.94,
+          y: horizonY + Math.max(4, Math.round(seaH * 0.08)),
+          dir: -1,
+          speed: 0.62,
+          scale: 'far',
+          bobPhase: 2.3
+        }
+      ];
+
+      // 6. 时不时跃出海面的像素小鱼（覆盖左右海面留白与下方海域）
+      fishList = [
+        { minX: 0.025, maxX: 0.082, minY: 0.42, maxY: 0.74, period: 6.4, dur: 1.45, offset: 0.4, seed: 101 },
+        { minX: 0.918, maxX: 0.972, minY: 0.34, maxY: 0.70, period: 7.2, dur: 1.50, offset: 2.8, seed: 202 },
+        { minX: 0.20,  maxX: 0.80,  minY: 0.68, maxY: 0.88, period: 8.0, dur: 1.50, offset: 5.0, seed: 303 }
+      ];
     }
 
     function drawPixelCloud(cx, cy, w, h) {
@@ -1365,6 +1395,189 @@
       ctx.fillRect(lx - 2, ly + 8, 5, 1);
       ctx.fillStyle = 'rgba(186, 212, 238, 0.14)';
       ctx.fillRect(lx - 1 - shimmer, ly + 12, 3, 1);
+    }
+
+    function drawBoats(t) {
+      for (var i = 0; i < boats.length; i++) {
+        var b = boats[i];
+        var span = W + 40;
+        var rawX = b.startX + t * b.speed * b.dir;
+        var bx = Math.round(((rawX + 20) % span + span) % span - 20);
+        var bob = Math.round(Math.sin(t * 2.0 + b.bobPhase) * 0.75);
+        var by = b.y + bob;
+        var d = b.dir; // +1 向右, -1 向左
+
+        if (b.scale === 'far') {
+          // 远景小帆船剪影 + 微弱暖黄船舱灯
+          ctx.fillStyle = '#0c1c2e';
+          ctx.fillRect(bx - 3, by, 7, 1);
+          ctx.fillRect(bx - 2, by + 1, 5, 1);
+          // 小船帆
+          ctx.fillStyle = '#6f8fae';
+          ctx.fillRect(bx, by - 4, 1, 4);
+          ctx.fillStyle = '#9bb6cf';
+          ctx.fillRect(bx + d, by - 3, 1, 3);
+          ctx.fillRect(bx + d * 2, by - 2, 1, 2);
+          // 船尾微弱暖光点
+          ctx.fillStyle = '#fde68a';
+          ctx.fillRect(bx - d * 2, by - 1, 1, 1);
+          // 尾迹细波
+          ctx.fillStyle = 'rgba(158, 192, 219, 0.24)';
+          ctx.fillRect(bx - d * 6, by + 1, 3, 1);
+          continue;
+        }
+
+        // 近景/中景暖灯像素帆船
+        // 1. 船尾柔和水波尾迹
+        var wakeShift = Math.round(Math.sin(t * 3.0));
+        ctx.fillStyle = 'rgba(165, 200, 228, 0.30)';
+        ctx.fillRect(bx - d * 9, by + 2, 4, 1);
+        ctx.fillStyle = 'rgba(130, 170, 202, 0.18)';
+        ctx.fillRect(bx - d * 14 + wakeShift, by + 2, 4, 1);
+
+        // 2. 船帆（迎月高光面 + 阴影面 + 桅杆）
+        ctx.fillStyle = '#5c7896';
+        ctx.fillRect(bx, by - 9, 1, 9); // 桅杆
+        // 主三角帆
+        ctx.fillStyle = '#cfe2f4';
+        ctx.fillRect(bx + d, by - 8, 1, 7);
+        ctx.fillRect(bx + d * 2, by - 7, 1, 6);
+        ctx.fillStyle = '#95b4cf';
+        ctx.fillRect(bx + d * 3, by - 5, 1, 4);
+        ctx.fillRect(bx + d * 4, by - 3, 1, 2);
+        // 后副帆
+        ctx.fillStyle = '#7ea0be';
+        ctx.fillRect(bx - d, by - 7, 1, 6);
+        ctx.fillRect(bx - d * 2, by - 5, 1, 4);
+        ctx.fillRect(bx - d * 3, by - 3, 1, 2);
+
+        // 3. 木质船身 + 船舱
+        ctx.fillStyle = '#3c5a78';
+        ctx.fillRect(bx - 6, by, 13, 1);
+        ctx.fillStyle = '#1d324a';
+        ctx.fillRect(bx - 5, by + 1, 11, 1);
+        ctx.fillStyle = '#0d1b2c';
+        ctx.fillRect(bx - 4, by + 2, 9, 1);
+        // 船头微微上翘
+        ctx.fillStyle = '#547696';
+        ctx.fillRect(bx + d * 6, by - 1, 1, 1);
+
+        // 4. 船舱暖灯 + 船头灯笼柔光
+        var glow = 0.12 + 0.04 * Math.sin(t * 3.2);
+        ctx.fillStyle = 'rgba(253, 224, 138, ' + glow.toFixed(3) + ')';
+        ctx.fillRect(bx + d * 5 - 1, by - 3, 3, 3);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(bx + d * 5, by - 2, 1, 1); // 船头小灯
+        ctx.fillStyle = '#fb923c';
+        ctx.fillRect(bx - d * 2, by, 1, 1);     // 船舱暖窗
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(bx - d * 3, by, 1, 1);
+
+        // 5. 水面暖黄灯影倒影
+        var refShift = Math.round(Math.sin(t * 2.6 + b.bobPhase));
+        ctx.fillStyle = 'rgba(253, 224, 138, 0.24)';
+        ctx.fillRect(bx + d * 4 + refShift, by + 4, 3, 1);
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.16)';
+        ctx.fillRect(bx - d * 2 - refShift, by + 5, 3, 1);
+        ctx.fillStyle = 'rgba(180, 210, 236, 0.15)';
+        ctx.fillRect(bx - 2, by + 7, 5, 1);
+      }
+    }
+
+    function drawJumpingFish(t) {
+      var seaH = Math.max(24, H - horizonY);
+      for (var i = 0; i < fishList.length; i++) {
+        var f = fishList[i];
+        var shifted = t + f.offset;
+        var cycle = Math.floor(shifted / f.period);
+        var localT = shifted - cycle * f.period;
+        if (localT > f.dur) continue;
+
+        var u = localT / f.dur; // 0..1
+        var rng = seeded(f.seed + cycle * 97);
+        var fx = Math.round((f.minX + rng() * (f.maxX - f.minX)) * W);
+        var fy = horizonY + Math.round((f.minY + rng() * (f.maxY - f.minY)) * seaH);
+        var dir = rng() > 0.5 ? 1 : -1;
+        // 靠边缘的鱼往画面内侧跃起，避免跳出画外
+        if (fx < 14) dir = 1;
+        if (fx > W - 14) dir = -1;
+        var arcW = 8 + Math.floor(rng() * 5);
+        var arcH = 5 + Math.floor(rng() * 4);
+
+        // 1. 起跳水花（u: 0.00 -> 0.28）
+        if (u < 0.28) {
+          var su = u / 0.28;
+          var rad = Math.round(1 + su * 3);
+          ctx.fillStyle = 'rgba(186, 226, 250, ' + (0.55 * (1 - su)).toFixed(2) + ')';
+          ctx.fillRect(fx - rad, fy, rad * 2 + 1, 1);
+          // 向上飞溅水珠
+          var dy1 = Math.round(Math.sin(su * Math.PI) * 3);
+          ctx.fillStyle = '#e0f2fe';
+          ctx.fillRect(fx - 1, fy - dy1, 1, 1);
+          ctx.fillRect(fx + 2, fy - Math.max(1, dy1 - 1), 1, 1);
+        }
+
+        // 2. 银蓝像素鱼抛物线跃出（u: 0.05 -> 0.78）
+        if (u >= 0.05 && u <= 0.78) {
+          var p = (u - 0.05) / 0.73; // 0..1
+          var px = Math.round(fx + dir * arcW * p);
+          var py = Math.round(fy - Math.sin(p * Math.PI) * arcH);
+
+          if (p < 0.34) {
+            // 向上跃起姿态
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(px, py - 1, 1, 1);
+            ctx.fillRect(px - dir, py, 1, 1);
+            ctx.fillStyle = '#e8f6ff';
+            ctx.fillRect(px, py, 1, 1);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(px - dir * 2, py + 1, 1, 1); // 尾鳍
+          } else if (p <= 0.66) {
+            // 最高点水平舒展姿态（左右方向对称）
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(px - 1, py - 1, 3, 1);              // 鱼背
+            ctx.fillStyle = '#f0f9ff';
+            ctx.fillRect(dir > 0 ? px - 1 : px, py, 2, 1);   // 鱼腹
+            ctx.fillStyle = '#081426';
+            ctx.fillRect(px + dir, py - 1, 1, 1);            // 小眼睛
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(px - dir * 2, py - 1, 1, 1);        // 叉尾上叶
+            ctx.fillRect(px - dir * 2, py + 1, 1, 1);        // 叉尾下叶
+          } else {
+            // 俯冲入水姿态
+            ctx.fillStyle = '#e8f6ff';
+            ctx.fillRect(px, py, 1, 1);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(px - dir, py - 1, 1, 1);
+            ctx.fillRect(px, py + 1, 1, 1);
+            ctx.fillStyle = '#38bdf8';
+            ctx.fillRect(px - dir * 2, py - 2, 1, 1); // 尾鳍
+          }
+        }
+
+        // 3. 入水浪花与扩散涟漪（u: 0.72 -> 1.00）
+        if (u >= 0.72) {
+          var lu = (u - 0.72) / 0.28;
+          var lx = fx + dir * arcW;
+          var r1 = Math.round(1 + lu * 5);
+          ctx.fillStyle = 'rgba(186, 226, 250, ' + (0.65 * (1 - lu)).toFixed(2) + ')';
+          ctx.fillRect(lx - r1, fy, r1 * 2 + 1, 1);
+          if (lu > 0.2) {
+            var r2 = Math.round(lu * 3);
+            ctx.fillStyle = 'rgba(125, 211, 252, ' + (0.4 * (1 - lu)).toFixed(2) + ')';
+            ctx.fillRect(lx - r2, fy + 1, r2 * 2 + 1, 1);
+          }
+          // 入水飞溅的像素水珠
+          if (lu < 0.75) {
+            var splashH = Math.round(Math.sin((lu / 0.75) * Math.PI) * 3.5);
+            ctx.fillStyle = '#f0f9ff';
+            ctx.fillRect(lx - 2 - Math.round(lu * 2), fy - splashH, 1, 1);
+            ctx.fillRect(lx + 2 + Math.round(lu * 2), fy - splashH, 1, 1);
+            ctx.fillStyle = '#7dd3fc';
+            ctx.fillRect(lx, fy - Math.max(1, splashH - 1), 1, 1);
+          }
+        }
+      }
     }
 
     function drawFrame(now) {
@@ -1481,6 +1694,12 @@
 
       // 10. 左侧礁石灯塔与倒影
       drawLighthouse(t);
+
+      // 11. 缓慢飘过的像素小船
+      drawBoats(t);
+
+      // 12. 时不时跃出海面的像素小鱼与水花
+      drawJumpingFish(t);
     }
 
     buildScene();
