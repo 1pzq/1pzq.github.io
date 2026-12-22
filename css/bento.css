@@ -5,19 +5,19 @@
 
 :root {
   --bt-bg: #081426;
-  --bt-surface: rgba(255, 255, 255, 0.54);
-  --bt-surface-strong: rgba(255, 255, 255, 0.64);
-  --bt-surface-hover: rgba(255, 255, 255, 0.62);
+  --bt-surface: rgba(255, 255, 255, 0.42);
+  --bt-surface-strong: rgba(255, 255, 255, 0.50);
+  --bt-surface-hover: rgba(255, 255, 255, 0.46);
   --bt-border: rgba(255, 255, 255, 0.92);
   --bt-border-outer: rgba(17, 19, 23, 0.12);
-  --bt-ink: #0b0e14;
-  --bt-ink-soft: #1b212c;
-  --bt-ink-muted: #262f3d;
+  --bt-ink: #070a0f;
+  --bt-ink-soft: #141a24;
+  --bt-ink-muted: #1f2836;
 
-  /* Liquid Glass Luminous White Rim + Clearer Translucent Center (边框厚度光泽不变，中间更通透) */
-  --bt-lg-bg-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(242, 248, 255, 0.38) 50%, rgba(255, 255, 255, 0.66) 100%);
-  --bt-lg-bg-chip: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(242, 248, 255, 0.40) 50%, rgba(255, 255, 255, 0.66) 100%);
-  --bt-lg-bg-sheet: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(248, 251, 255, 0.74) 50%, rgba(255, 255, 255, 0.84) 100%);
+  /* Liquid Glass Luminous White Rim + Ultra-Clear Center (边框厚度光泽不变，中间更清透) */
+  --bt-lg-bg-pill: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(242, 248, 255, 0.24) 50%, rgba(255, 255, 255, 0.56) 100%);
+  --bt-lg-bg-chip: linear-gradient(180deg, rgba(255, 255, 255, 0.62) 0%, rgba(242, 248, 255, 0.26) 50%, rgba(255, 255, 255, 0.56) 100%);
+  --bt-lg-bg-sheet: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(248, 251, 255, 0.68) 50%, rgba(255, 255, 255, 0.80) 100%);
   --bt-lg-border: rgba(255, 255, 255, 0.86);
   --bt-lg-rim-pill:
     inset 0 1.5px 0 rgba(255, 255, 255, 1),
@@ -291,21 +291,7 @@ button { font-family: inherit; }
   transition: box-shadow 0.45s var(--bt-ease), background-color 0.35s, border-color 0.35s, transform 0.25s ease-out;
 }
 
-/* 鼠标柔和聚光高光 */
-.bt-tile.bt-tilt::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255, 255, 255, 0.72), rgba(17, 19, 23, 0.03) 42%, transparent 72%);
-  opacity: 0;
-  transition: opacity 0.4s;
-  pointer-events: none;
-}
-
-.bt-tile.bt-tilt:hover::before { opacity: 1; }
 .bt-tile.bt-tilt:hover {
-  background-color: var(--bt-surface-hover);
   box-shadow: var(--bt-shadow-hover);
 }
 
@@ -332,8 +318,6 @@ button { font-family: inherit; }
   position: relative;
   min-height: 360px;
   padding: 34px 38px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.34) 48%, rgba(255, 255, 255, 0.56) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.96);
 }
 
 .bt-hero-canvas {
@@ -1038,40 +1022,14 @@ button { font-family: inherit; }
 .bt-post-featured {
   min-height: 310px;
   padding: 32px 36px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.56) 100%);
 }
 
 .bt-post-card.is-hidden {
   display: none;
 }
 
-/* 柔和艺术角光晕 */
 .bt-post-aura {
-  position: absolute;
-  top: -70px;
-  right: -70px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  filter: blur(48px);
-  opacity: 0.32;
-  transition: transform 0.6s var(--bt-ease), opacity 0.45s;
-  pointer-events: none;
-}
-.bt-post-card:hover .bt-post-aura {
-  transform: scale(1.28) translate(-10px, 10px);
-  opacity: 0.55;
-}
-.bt-accent-0 .bt-post-aura { background: radial-gradient(circle, rgba(17, 19, 23, 0.14), transparent 70%); }
-.bt-accent-1 .bt-post-aura { background: radial-gradient(circle, rgba(115, 122, 134, 0.18), transparent 70%); }
-.bt-accent-2 .bt-post-aura { background: radial-gradient(circle, rgba(255, 255, 255, 0.9), transparent 70%); }
-.bt-accent-3 .bt-post-aura { background: radial-gradient(circle, rgba(64, 69, 78, 0.14), transparent 70%); }
-
-/* 文章卡片高透明立体纯白玻璃（黑夜保留油画底影） */
-.bt-post-card.bt-accent-1:not(.bt-post-featured),
-.bt-post-card.bt-accent-2:not(.bt-post-featured),
-.bt-post-card.bt-accent-3:not(.bt-post-featured) {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.56) 100%);
+  display: none;
 }
 
 .bt-post-head {
@@ -1513,7 +1471,6 @@ button { font-family: inherit; }
   justify-content: space-between;
   gap: 24px;
   padding: 36px 40px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.56) 100%);
 }
 
 .bt-about-head {
@@ -1659,7 +1616,6 @@ button { font-family: inherit; }
  * ========================================================================== */
 .bt-tags-hero {
   padding: 34px 38px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.56) 100%);
 }
 
 .bt-tags-hero-top {
@@ -2224,7 +2180,6 @@ button { font-family: inherit; }
 .bt-log-hero,
 .bt-plan-hero {
   padding: 34px 38px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.56) 100%);
 }
 
 .bt-log-hero code,
@@ -2819,7 +2774,6 @@ button { font-family: inherit; }
 .bt-paper-ref-card {
   margin-bottom: 22px;
   padding: 26px 32px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.66) 0%, rgba(255, 255, 255, 0.36) 48%, rgba(255, 255, 255, 0.56) 100%);
 }
 
 .bt-paper-ref-top {
@@ -2982,19 +2936,19 @@ button { font-family: inherit; }
     0 6px 16px -8px rgba(17, 19, 23, 0.22);
 }
 
-/* 2. 液态玻璃 Bento 卡片：外圈保留高亮立体白边框，卡片中央更清透可透出底层星夜海景与小船 */
+/* 2. 液态玻璃 Bento 卡片：外圈保留高亮立体白边框，卡片中央超清透可清晰透出星夜海景与小船 */
 .bt-tile {
-  -webkit-backdrop-filter: blur(8px) saturate(145%) brightness(1.06);
-  backdrop-filter: blur(8px) saturate(145%) brightness(1.06);
+  -webkit-backdrop-filter: blur(6px) saturate(145%) brightness(1.12);
+  backdrop-filter: blur(6px) saturate(145%) brightness(1.12);
   border-color: var(--bt-lg-border);
   box-shadow: var(--bt-lg-rim-card);
 }
 .bt-tile {
   background-color: transparent;
-  background-image: radial-gradient(ellipse 92% 88% at 50% 50%, rgba(245, 250, 255, 0.42) 0%, rgba(248, 252, 255, 0.50) 64%, rgba(255, 255, 255, 0.76) 100%);
+  background-image: radial-gradient(ellipse 90% 86% at 50% 50%, rgba(244, 250, 255, 0.24) 0%, rgba(248, 252, 255, 0.32) 64%, rgba(255, 255, 255, 0.66) 100%);
 }
 .bt-tile.bt-tilt:hover {
-  background-color: rgba(255, 255, 255, 0.06);
+  background-color: rgba(255, 255, 255, 0.03);
 }
 
 .bt-tile::after {
@@ -3005,11 +2959,11 @@ button { font-family: inherit; }
   background:
     linear-gradient(
       142deg,
-      rgba(255, 255, 255, 0.24) 0%,
-      rgba(255, 255, 255, 0.06) 18%,
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.03) 18%,
       transparent 40%,
-      transparent 62%,
-      rgba(255, 255, 255, 0.12) 100%
+      transparent 64%,
+      rgba(255, 255, 255, 0.08) 100%
     );
   pointer-events: none;
   z-index: 0;
