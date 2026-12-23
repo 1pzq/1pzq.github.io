@@ -66,6 +66,12 @@
   --bt-shadow-hover: 0 26px 56px -18px rgba(17, 19, 23, 0.18), 0 4px 12px rgba(17, 19, 23, 0.06);
 
   --bt-radius: 26px;
+  --bt-space-1: 8px;
+  --bt-space-2: 16px;
+  --bt-space-3: 24px;
+  --bt-space-4: 32px;
+  --bt-space-5: 40px;
+  --bt-sidebar-w: 340px;
   --bt-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --bt-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
@@ -149,18 +155,33 @@ button { font-family: inherit; }
 }
 
 /* ==========================================================================
- * 顶部悬浮磨砂玻璃胶囊导航
+ * 顶部悬浮液态玻璃胶囊导航 + Apple Scroll Edge Effect（滚动边缘柔和消隐）
  * ========================================================================== */
 .bt-nav-wrap {
   position: fixed;
-  top: 20px;
+  top: 0;
   left: 0;
   right: 0;
   z-index: 100;
   display: flex;
   justify-content: center;
-  padding: 0 20px;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 20px)) 12px max(20px, env(safe-area-inset-left, 20px));
   pointer-events: none;
+}
+
+/* Apple HIG Scroll Edge Effect：柔和抬升顶部导航控件层，不阻挡全屏底层海景 */
+.bt-nav-wrap::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(92px + env(safe-area-inset-top, 0px));
+  background: linear-gradient(180deg, rgba(7, 19, 36, 0.72) 0%, rgba(7, 19, 36, 0.34) 52%, transparent 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
+  pointer-events: none;
+  z-index: -1;
 }
 
 .bt-nav {
@@ -256,14 +277,23 @@ button { font-family: inherit; }
 .bt-main {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 108px 20px 64px;
+  padding: calc(96px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 20px)) calc(64px + env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 20px));
 }
 
 .bt-grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 20px;
-  margin-bottom: 22px;
+  gap: var(--bt-space-3);
+  margin-bottom: var(--bt-space-3);
+}
+
+/* Apple HIG 统一双轨布局导轨：首屏与下方画廊严格对齐同一条垂直中缝 */
+.bt-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--bt-sidebar-w);
+  gap: var(--bt-space-3);
+  margin-bottom: 0;
+  align-items: stretch;
 }
 
 .bt-span-12 { grid-column: span 12; }
@@ -313,8 +343,8 @@ button { font-family: inherit; }
  * ========================================================================== */
 .bt-hero-card {
   position: relative;
-  min-height: 360px;
-  padding: 34px 38px;
+  min-height: 268px;
+  padding: 26px 32px;
 }
 
 .bt-hero-canvas {
@@ -333,7 +363,8 @@ button { font-family: inherit; }
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 292px;
+  gap: 14px;
+  min-height: 216px;
   max-width: 100%;
 }
 
@@ -584,13 +615,13 @@ button { font-family: inherit; }
   transform: translateY(-2px);
 }
 
-/* Tile 2: 氛围感立体唱片名片 */
+/* Tile 2: 紧凑个人名片（与右侧工具侧栏同宽严格对齐） */
 .bt-profile-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 360px;
-  padding: 24px 26px;
+  min-height: 268px;
+  padding: 22px 24px;
 }
 
 .bt-profile-banner {
@@ -640,8 +671,8 @@ button { font-family: inherit; }
   z-index: 2;
   display: flex;
   align-items: center;
-  gap: 18px;
-  margin: 26px 0 20px;
+  gap: 16px;
+  margin: 14px 0;
 }
 
 .bt-portrait-frame {
@@ -933,34 +964,86 @@ button { font-family: inherit; }
 }
 
 /* ==========================================================================
- * SECTION 2: WORKSPACE (左侧文章画廊 + 右侧悬浮工具侧栏)
+ * SECTION 2: WORKSPACE (Apple HIG 严格对齐双轨：左文章画廊 · 右分组控制台)
  * ========================================================================== */
+.bt-section-bar-full {
+  margin-top: var(--bt-space-5);
+  margin-bottom: var(--bt-space-2);
+  padding: 0 4px;
+  scroll-margin-top: calc(96px + env(safe-area-inset-top, 0px));
+}
+
 .bt-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 330px;
-  gap: 24px;
-  margin-top: 28px;
+  grid-template-columns: minmax(0, 1fr) var(--bt-sidebar-w);
+  gap: var(--bt-space-3);
+  margin-top: 0;
   align-items: stretch;
 }
 
 .bt-posts-bento {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  gap: var(--bt-space-3);
 }
 .bt-card-wide { grid-column: span 2; }
 .bt-card-half { grid-column: span 1; }
 
 .bt-side-sticky {
   position: sticky;
-  top: 94px;
+  top: calc(92px + env(safe-area-inset-top, 0px));
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: var(--bt-space-3);
 }
 
 .bt-side-card {
-  padding: 20px 22px;
+  padding: 22px 24px;
+}
+
+/* Apple HIG 分组控件卡（搜索 + 主题滤镜合一，细分割线与渐进式披露） */
+.bt-inspector-card {
+  display: flex;
+  flex-direction: column;
+}
+.bt-hairline-divider {
+  height: 1px;
+  margin: 16px 0 14px;
+  background: rgba(17, 19, 23, 0.12);
+}
+.bt-sub-head {
+  margin-bottom: 12px;
+}
+.bt-tag-pill.is-folded {
+  display: none;
+}
+.bt-tags-toggle {
+  margin-top: 12px;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.52);
+  background: rgba(255, 255, 255, 0.18);
+  color: var(--bt-ink-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  transition: background 0.25s, color 0.2s, transform 0.25s var(--bt-ease);
+}
+.bt-tags-toggle:hover {
+  background: rgba(255, 255, 255, 0.34);
+  color: var(--bt-ink);
+}
+.bt-tags-toggle i {
+  transition: transform 0.28s var(--bt-ease);
+}
+.bt-tags-toggle[aria-expanded="true"] i {
+  transform: rotate(180deg);
 }
 
 .bt-friends-side .bt-friends-pills {
@@ -973,9 +1056,10 @@ button { font-family: inherit; }
 
 .bt-section-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 16px;
+  gap: 8px 16px;
   margin-bottom: 18px;
   padding: 0 4px;
 }
@@ -1264,7 +1348,7 @@ button { font-family: inherit; }
 .bt-footer {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 18px 26px 48px;
+  padding: 18px max(26px, env(safe-area-inset-right, 26px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(26px, env(safe-area-inset-left, 26px));
 }
 .bt-footer-inner {
   display: flex;
@@ -1869,8 +1953,10 @@ button { font-family: inherit; }
   padding: 42px 46px;
 }
 
-/* 优雅的正文阅读排版 */
+/* Apple Readable Content Guide：正文字行保持黄金可读宽度 (~68ch) */
 .bt-prose {
+  max-width: 68ch;
+  margin-inline: auto;
   font-size: 16px;
   line-height: 1.9;
   color: var(--bt-ink);
@@ -3324,18 +3410,24 @@ button { font-family: inherit; }
 }
 
 /* ==========================================================================
- * 响应式适配
+ * 响应式适配（Apple HIG Compact / Regular Size Classes）
  * ========================================================================== */
 @media (max-width: 960px) {
   .bt-span-8, .bt-span-7, .bt-span-6, .bt-span-5, .bt-span-4, .bt-span-3 {
     grid-column: span 12;
   }
+  .bt-hero-grid { grid-template-columns: 1fr; }
   .bt-hero-card, .bt-profile-card { min-height: auto; }
-  .bt-hero-content { max-width: 100%; }
+  .bt-hero-content { min-height: auto; max-width: 100%; }
   .bt-hero-sculpture { display: none; }
   .bt-workspace { grid-template-columns: 1fr; }
+  /* Compact 宽度下用 display: contents 将搜索与筛选控制台提前至文章上方，次要卡片保留在文章下方 */
+  .bt-side-col, .bt-side-sticky { display: contents; }
+  .bt-inspector-card { order: 1; }
+  .bt-main-col { order: 2; }
+  .bt-side-card:not(.bt-inspector-card) { order: 3; }
   .bt-article-workspace { grid-template-columns: 1fr; }
-  .bt-side-sticky, .bt-toc-sticky { position: static; }
+  .bt-toc-sticky { position: static; }
   .bt-article-card { padding: 28px 24px; }
   .bt-post-pager { grid-template-columns: 1fr; }
   .bt-posts-bento { grid-template-columns: 1fr; }
@@ -3349,9 +3441,11 @@ button { font-family: inherit; }
   .bt-nav { padding: 8px 14px; gap: 10px; }
   .bt-nav-links { gap: 2px; }
   .bt-nav-link { padding: 6px 11px; font-size: 13px; }
-  .bt-main { padding: 92px 14px 48px; }
+  .bt-main { padding: calc(88px + env(safe-area-inset-top, 0px)) max(14px, env(safe-area-inset-right, 14px)) calc(48px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 14px)); }
+  .bt-grid, .bt-hero-grid, .bt-workspace, .bt-posts-bento { gap: var(--bt-space-2); }
+  .bt-section-bar-full { margin-top: var(--bt-space-4); }
   .bt-tile { padding: 22px; border-radius: 22px; }
-  .bt-hero-card { padding: 26px 24px; }
+  .bt-hero-card { padding: 24px 22px; }
   .bt-peek-sheet { padding: 28px 24px; border-radius: 24px; }
 }
 

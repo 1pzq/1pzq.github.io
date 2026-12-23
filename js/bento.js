@@ -215,6 +215,32 @@
       if (emptyEl) emptyEl.classList.toggle('is-show', shown === 0);
     }
 
+    // Apple HIG Progressive Disclosure：标签过多时默认折叠第 7 个起，点击平滑展开
+    var tagsToggle = $('#bt-tags-toggle');
+    var MAX_VISIBLE_TAGS = 7; // 含「全部」+ 前 6 个主题
+    var tagsExpanded = false;
+    function syncTagDisclosure() {
+      if (!tagsToggle || tagPills.length <= MAX_VISIBLE_TAGS) return;
+      tagPills.forEach(function (pill, idx) {
+        pill.classList.toggle('is-folded', !tagsExpanded && idx >= MAX_VISIBLE_TAGS);
+      });
+      tagsToggle.hidden = false;
+      tagsToggle.setAttribute('aria-expanded', tagsExpanded ? 'true' : 'false');
+      var span = $('span', tagsToggle);
+      if (span) {
+        span.textContent = tagsExpanded
+          ? '收起多余标签'
+          : ('展开全部 ' + (tagPills.length - 1) + ' 个标签');
+      }
+    }
+    if (tagsToggle && tagPills.length > MAX_VISIBLE_TAGS) {
+      syncTagDisclosure();
+      tagsToggle.addEventListener('click', function () {
+        tagsExpanded = !tagsExpanded;
+        syncTagDisclosure();
+      });
+    }
+
     tagPills.forEach(function (pill) {
       pill.addEventListener('click', function () {
         activeTag = pill.getAttribute('data-tag') || 'all';

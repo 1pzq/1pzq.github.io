@@ -8,12 +8,12 @@ description: "Thinking will not overcome fear, but action will."
 {% assign total_tags = site.tags | size %}
 
 <!-- ===================================================================
-     SECTION 1: ART GALLERY HERO BENTO (海报级流体画布 + 静雅个人名片)
+     SECTION 1: COMPACT EDITORIAL HEADER (Apple HIG 2-Track Aligned Guide)
      =================================================================== -->
-<section class="bt-grid bt-hero-grid">
+<section class="bt-hero-grid">
 
-  <!-- Tile 1: 艺术海报级互动主视觉卡 (8 cols) -->
-  <div class="bt-tile bt-span-8 bt-hero-card bt-tilt bt-reveal" id="bt-hero-card">
+  <!-- Leading Primary Header Card -->
+  <div class="bt-tile bt-hero-card bt-tilt bt-reveal" id="bt-hero-card">
     <canvas class="bt-hero-canvas" id="bt-hero-canvas" aria-hidden="true"></canvas>
 
     <div class="bt-hero-content">
@@ -49,8 +49,8 @@ description: "Thinking will not overcome fear, but action will."
     </div>
   </div>
 
-  <!-- Tile 2: 静雅个人名片卡（头像不旋转）(4 cols) -->
-  <div class="bt-tile bt-span-4 bt-profile-card bt-tilt bt-reveal" style="--d:0.08s">
+  <!-- Trailing Profile Card (Aligned with Right Inspector Column) -->
+  <div class="bt-tile bt-profile-card bt-tilt bt-reveal" style="--d:0.08s">
     <div class="bt-profile-banner" aria-hidden="true">
       <div class="bt-banner-mesh"></div>
     </div>
@@ -83,16 +83,17 @@ description: "Thinking will not overcome fear, but action will."
 </section>
 
 <!-- ===================================================================
-     SECTION 2: EDITORIAL CONTENT + STICKY SIDEBAR (左文章画廊 · 右灵感侧栏)
+     SECTION 2: TITLED GALLERY HEADER + ALIGNED WORKSPACE (Apple HIG 网格与分组)
      =================================================================== -->
-<section class="bt-workspace" id="bt-gallery">
+<div class="bt-section-bar bt-section-bar-full bt-reveal" id="bt-gallery">
+  <h2 class="bt-section-title">精选文章 · Gallery</h2>
+  <span class="bt-section-sub">共 {{ total_posts }} 篇 · 悬停预览 · 按 / 快速搜索</span>
+</div>
 
-  <!-- 左侧主区：错落文章 Bento 画廊 -->
+<section class="bt-workspace">
+
+  <!-- 左侧主区：对齐文章 Bento 画廊 -->
   <div class="bt-main-col">
-    <div class="bt-section-bar bt-reveal">
-      <h2 class="bt-section-title">精选文章 · Gallery</h2>
-      <span class="bt-section-sub">悬停感受光影 · 点「速览」展开预览</span>
-    </div>
 
     <div class="bt-empty-state" id="bt-empty-state">
       <span class="bt-empty-icon">🎨</span>
@@ -163,39 +164,32 @@ description: "Thinking will not overcome fear, but action will."
     </div>
   </div>
 
-  <!-- 右侧悬浮侧边栏：搜索、跑马灯、主题滤镜、灵感共振、友链 -->
+  <!-- 右侧悬浮侧边栏：Apple HIG 分组控制面板 + 渐进式披露 -->
   <aside class="bt-side-col">
     <div class="bt-side-sticky">
 
-      <!-- 侧栏 1：探索轨迹跑马灯 + 实时搜索 -->
-      <div class="bt-tile bt-side-card bt-marquee-card bt-reveal" style="--d:0.12s">
+      <!-- 侧栏 1：合并搜索与主题滤镜（同类控件分组 + 渐进式披露标签） -->
+      <div class="bt-tile bt-side-card bt-inspector-card bt-reveal" style="--d:0.12s">
         <div class="bt-tile-head">
-          <span class="bt-tile-label"><i class="fa fa-bolt"></i> 探索轨迹 · Stack</span>
+          <span class="bt-tile-label"><i class="fa fa-sliders"></i> 索引与筛选 · Filter</span>
           <span class="bt-tile-hint"><strong id="bt-visible-count">{{ total_posts }}</strong> 篇可见</span>
-        </div>
-
-        <div class="bt-marquee" aria-hidden="true">
-          <div class="bt-marquee-track">
-            <span>Solidity</span><span>Uniswap V2</span><span>Ethernaut</span><span>Smart Contract</span><span>iOS Runtime</span><span>Git Craft</span><span>Web3 Security</span>
-            <span>Solidity</span><span>Uniswap V2</span><span>Ethernaut</span><span>Smart Contract</span><span>iOS Runtime</span><span>Git Craft</span><span>Web3 Security</span>
-          </div>
         </div>
 
         <div class="bt-search-box">
           <i class="fa fa-search"></i>
-          <input type="text" id="bt-search-input" placeholder="搜索关键词... (按 /)" aria-label="搜索文章">
+          <input type="text" id="bt-search-input" placeholder="搜索文章或正文... (按 /)" aria-label="搜索文章">
           <button type="button" class="bt-search-clear" id="bt-search-clear" aria-label="清空搜索">
             <i class="fa fa-times-circle"></i>
           </button>
         </div>
-      </div>
 
-      <!-- 侧栏 2：主题滤镜 -->
-      <div class="bt-tile bt-side-card bt-tags-card bt-reveal" style="--d:0.18s">
-        <div class="bt-tile-head">
+        <div class="bt-hairline-divider" role="separator"></div>
+
+        <div class="bt-tile-head bt-sub-head">
           <span class="bt-tile-label"><i class="fa fa-compass"></i> 主题滤镜</span>
           <span class="bt-tile-hint" id="bt-active-filter-hint">全部 {{ total_posts }} 篇</span>
         </div>
+
         <div class="bt-tag-pills" id="bt-tag-pills">
           <button type="button" class="bt-tag-pill is-active" data-tag="all">
             <span>全部</span>
@@ -208,6 +202,11 @@ description: "Thinking will not overcome fear, but action will."
           </button>
           {% endfor %}
         </div>
+
+        <button type="button" class="bt-tags-toggle" id="bt-tags-toggle" aria-expanded="false" hidden>
+          <span>展开全部标签</span>
+          <i class="fa fa-angle-down" aria-hidden="true"></i>
+        </button>
       </div>
 
       <!-- 侧栏 3：最近推文更新速览（仅显示推文） -->
