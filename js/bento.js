@@ -62,19 +62,26 @@
   }
 
   /* ------------------------------------------------------------
-   * 4. 实时本地时钟 & 时间段问候语
+   * 4. 实时本地时钟 & 时间段问候语（点击时钟可预览 晴天/黄昏/星夜/自动世界）
    * ---------------------------------------------------------- */
   function initClock() {
     var clockEl = $('#bt-clock');
     var greetEl = $('#bt-greeting');
     if (!clockEl) return;
 
+    var WORLD_ICONS = { day: '☀️', sunset: '🌅', night: '🌙' };
+    var WORLD_LABELS = { auto: '自动跟随时间', day: '晴天白昼', sunset: '日落黄昏', night: '星夜月海' };
+
     function pad(n) { return n < 10 ? '0' + n : '' + n; }
     function tick() {
       var now = new Date();
       var h = now.getHours();
       var m = now.getMinutes();
-      clockEl.textContent = pad(h) + ':' + pad(m);
+      var phase = (win.__btWorld && win.__btWorld.getPhase) ? win.__btWorld.getPhase() : (doc.documentElement.getAttribute('data-world') || 'night');
+      var mode = (win.__btWorld && win.__btWorld.getMode) ? win.__btWorld.getMode() : 'auto';
+      var icon = WORLD_ICONS[phase] || '🌙';
+      clockEl.textContent = icon + ' ' + pad(h) + ':' + pad(m);
+      clockEl.title = '当前世界：' + (WORLD_LABELS[mode] || '自动') + '（点击切换 晴天 / 黄昏 / 星夜 / 自动）';
       if (greetEl) {
         var msg = '你好，旅人';
         if (h < 6) msg = '夜深了，注意休息';
@@ -85,6 +92,15 @@
         greetEl.textContent = msg;
       }
     }
+
+    clockEl.addEventListener('click', function () {
+      if (win.__btWorld && win.__btWorld.cycle) {
+        win.__btWorld.cycle();
+        tick();
+      }
+    });
+    win.addEventListener('bt-world-change', tick);
+
     tick();
     setInterval(tick, 15000);
   }
@@ -1299,13 +1315,158 @@
   }
 
   /* ------------------------------------------------------------
-   * 20. 像素风星夜灯塔海景背景（最底层 Canvas，10fps 轻量化动画）
+   * 20. 实时昼夜像素海洋世界（晴天太阳 / 黄昏落日 / 星夜月亮，自动随时间流转）
    * ---------------------------------------------------------- */
   function initPixelOcean() {
     var canvas = $('#bt-pixel-ocean');
     if (!canvas || !canvas.getContext) return;
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
+
+    var THEMES = {
+      day: {
+        themeColor: '#3482d4',
+        skyBands: [
+          [0, 0.24, '#3482d4'],
+          [0.24, 0.50, '#4ea0ec'],
+          [0.50, 0.74, '#72bff6'],
+          [0.74, 0.90, '#9cd7fb'],
+          [0.90, 1.00, '#c7ebfe']
+        ],
+        ditherA: '#d8f1ff',
+        ditherB: '#a8dcfb',
+        seaBands: [
+          [0.00, 0.14, '#2b93cc'],
+          [0.14, 0.34, '#207ab5'],
+          [0.34, 0.58, '#17629a'],
+          [0.58, 0.82, '#104c7e'],
+          [0.82, 1.00, '#0b3a66']
+        ],
+        horizonLine: '#7fd0f4',
+        cloudDark: '#bad8f2',
+        cloudMid: '#e8f4fe',
+        cloudLight: '#ffffff',
+        birdColor: '#2c4f73',
+        sharkLight: '#cbe9fa',
+        sharkDark: '#1b6496',
+        rippleBright: '#4eb7e6',
+        rippleDark: '#1a689e',
+        refl: ['#fffbeb', '#fde68a', '#8ad2f5'],
+        rockDark: '#1d3247',
+        rockMid: '#314c66',
+        towerWhite: '#ffffff',
+        towerRed: '#e04f5f',
+        lanternCore: '#dbeafe',
+        lanternCap: '#334155',
+        hasStars: false,
+        hasBeam: false,
+        sunMode: 'sun',
+        celestialYRatio: 0.24
+      },
+      sunset: {
+        themeColor: '#272d59',
+        skyBands: [
+          [0, 0.24, '#272d59'],
+          [0.24, 0.48, '#594170'],
+          [0.48, 0.72, '#b25b6e'],
+          [0.72, 0.88, '#eb8a60'],
+          [0.88, 1.00, '#ffca7a']
+        ],
+        ditherA: '#ffdca0',
+        ditherB: '#d97662',
+        seaBands: [
+          [0.00, 0.14, '#465278'],
+          [0.14, 0.34, '#303e63'],
+          [0.34, 0.58, '#202e4e'],
+          [0.58, 0.82, '#14213c'],
+          [0.82, 1.00, '#0c1529']
+        ],
+        horizonLine: '#f6b27e',
+        cloudDark: '#6e4266',
+        cloudMid: '#b36275',
+        cloudLight: '#ffd4a8',
+        birdColor: '#3a2a4d',
+        sharkLight: '#b99ca8',
+        sharkDark: '#474c6b',
+        rippleBright: '#6b6285',
+        rippleDark: '#263457',
+        refl: ['#fff2c6', '#fb923c', '#9c586f'],
+        rockDark: '#121324',
+        rockMid: '#28263d',
+        towerWhite: '#f6e7df',
+        towerRed: '#d9535f',
+        lanternCore: '#fef08a',
+        lanternCap: '#f97316',
+        hasStars: true,
+        starAlphaScale: 0.45,
+        hasBeam: true,
+        beamScale: 0.55,
+        sunMode: 'sunset',
+        celestialYRatio: 0.56
+      },
+      night: {
+        themeColor: '#081426',
+        skyBands: [
+          [0, 0.24, '#071324'],
+          [0.24, 0.50, '#0a1b32'],
+          [0.50, 0.74, '#0f2542'],
+          [0.74, 0.90, '#143052'],
+          [0.90, 1.00, '#193b60']
+        ],
+        ditherA: '#204a6e',
+        ditherB: '#153452',
+        seaBands: [
+          [0.00, 0.14, '#163852'],
+          [0.14, 0.34, '#112c42'],
+          [0.34, 0.58, '#0d2336'],
+          [0.58, 0.82, '#0a1b2b'],
+          [0.82, 1.00, '#071422']
+        ],
+        horizonLine: '#2a5a78',
+        cloudDark: '#1b3552',
+        cloudMid: '#2c4c6e',
+        cloudLight: '#486c91',
+        birdColor: '#6f8fae',
+        sharkLight: '#8aa8c2',
+        sharkDark: '#4e718f',
+        rippleBright: '#214866',
+        rippleDark: '#16354f',
+        refl: ['#9ec0db', '#658aa8', '#385d7a'],
+        rockDark: '#07101b',
+        rockMid: '#122234',
+        towerWhite: '#e5edf5',
+        towerRed: '#d45863',
+        lanternCore: '#fef08a',
+        lanternCap: '#f97316',
+        hasStars: true,
+        starAlphaScale: 1,
+        hasBeam: true,
+        beamScale: 1,
+        sunMode: 'moon',
+        celestialYRatio: 0.25
+      }
+    };
+
+    function resolveAutoPhase() {
+      var d = new Date();
+      var mins = d.getHours() * 60 + d.getMinutes();
+      if (mins >= 420 && mins < 1020) return 'day';      // 07:00 - 16:59 晴天白昼
+      if ((mins >= 330 && mins < 420) || (mins >= 1020 && mins < 1125)) return 'sunset'; // 晨曦/日落
+      return 'night';                                    // 18:45 - 05:29 星夜月海
+    }
+
+    var queryMatch = (win.location.search || '').match(/[?&]world=(day|sunset|night)\b/i);
+    var worldMode = queryMatch ? queryMatch[1].toLowerCase() : 'auto';
+    var worldPhase = worldMode === 'auto' ? resolveAutoPhase() : worldMode;
+    var theme = THEMES[worldPhase] || THEMES.night;
+
+    function syncDocumentWorld() {
+      theme = THEMES[worldPhase] || THEMES.night;
+      doc.documentElement.setAttribute('data-world', worldPhase);
+      var meta = $('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', theme.themeColor);
+      try { win.dispatchEvent(new CustomEvent('bt-world-change', { detail: { mode: worldMode, phase: worldPhase } })); } catch (e) {}
+    }
 
     var W = 240;
     var H = 150;
@@ -1421,9 +1582,9 @@
         { minX: 0.20,  maxX: 0.80,  minY: 0.68, maxY: 0.88, period: 8.0, dur: 1.50, offset: 5.0, seed: 303 }
       ];
 
-      // 预渲染静态底图（夜空色带 + 海面色带 + 地平线颗粒 + 满月本体 + 礁石灯塔本体）到离屏画布，每帧仅一次 drawImage
+      // 预渲染静态底图（按当前昼夜主题绘制天空色带 + 海面色带 + 地平线 + 太阳/月亮本体 + 灯塔本体）
       moonX = Math.round(W * 0.905);
-      moonY = Math.max(12, Math.round(horizonY * 0.25));
+      moonY = Math.max(12, Math.round(horizonY * theme.celestialYRatio));
       moonR = Math.max(6, Math.min(8, Math.round(H * 0.048)));
       lightX = Math.max(12, Math.round(W * 0.055));
 
@@ -1431,72 +1592,69 @@
       staticCanvas.height = H;
       if (sctx) {
         sctx.imageSmoothingEnabled = false;
-        var skyBands = [
-          [0, 0.24, '#071324'],
-          [0.24, 0.50, '#0a1b32'],
-          [0.50, 0.74, '#0f2542'],
-          [0.74, 0.90, '#143052'],
-          [0.90, 1.00, '#193b60']
-        ];
+        var skyBands = theme.skyBands;
         for (var b = 0; b < skyBands.length; b++) {
           var y0 = Math.floor(horizonY * skyBands[b][0]);
           var y1 = Math.ceil(horizonY * skyBands[b][1]);
           sctx.fillStyle = skyBands[b][2];
           sctx.fillRect(0, y0, W, Math.max(1, y1 - y0));
         }
-        sctx.fillStyle = '#204a6e';
+        sctx.fillStyle = theme.ditherA;
         sctx.fillRect(0, horizonY - 2, W, 2);
-        sctx.fillStyle = '#153452';
+        sctx.fillStyle = theme.ditherB;
         for (var dx = 0; dx < W; dx += 2) {
           sctx.fillRect(dx, horizonY - 3, 1, 1);
           sctx.fillRect(dx + 1, horizonY - 1, 1, 1);
         }
-        var seaBands = [
-          [0.00, 0.14, '#163852'],
-          [0.14, 0.34, '#112c42'],
-          [0.34, 0.58, '#0d2336'],
-          [0.58, 0.82, '#0a1b2b'],
-          [0.82, 1.00, '#071422']
-        ];
+        var seaBands = theme.seaBands;
         for (var sb = 0; sb < seaBands.length; sb++) {
           var sy0 = horizonY + Math.floor(seaH * seaBands[sb][0]);
           var sy1 = horizonY + Math.ceil(seaH * seaBands[sb][1]);
           sctx.fillStyle = seaBands[sb][2];
           sctx.fillRect(0, sy0, W, Math.max(1, sy1 - sy0));
         }
-        sctx.fillStyle = '#2a5a78';
+        sctx.fillStyle = theme.horizonLine;
         sctx.fillRect(0, horizonY, W, 1);
 
-        // 静态满月圆盘 + 暗斑
+        // 静态天体圆盘（白天：金白太阳 / 黄昏：暖橘落日 / 夜晚：满月+月斑）
         for (var dy = -moonR; dy <= moonR; dy++) {
           for (var mx2 = -moonR; mx2 <= moonR; mx2++) {
-            if (mx2 * mx2 + dy * dy <= moonR * moonR - 1) {
-              sctx.fillStyle = '#f2f8ff';
+            var d2 = mx2 * mx2 + dy * dy;
+            if (d2 <= moonR * moonR - 1) {
+              if (theme.sunMode === 'sun') {
+                sctx.fillStyle = d2 <= (moonR - 2) * (moonR - 2) ? '#fffdf0' : '#fde047';
+              } else if (theme.sunMode === 'sunset') {
+                sctx.fillStyle = d2 <= (moonR - 2) * (moonR - 2) ? '#fff5d6' : '#fb923c';
+              } else {
+                sctx.fillStyle = '#f2f8ff';
+              }
               sctx.fillRect(moonX + mx2, moonY + dy, 1, 1);
             }
           }
         }
-        sctx.fillStyle = '#d3e5f8';
-        sctx.fillRect(moonX - 2, moonY - 3, 2, 2);
-        sctx.fillRect(moonX + 1, moonY, 3, 2);
-        sctx.fillRect(moonX - 3, moonY + 2, 2, 1);
-        sctx.fillRect(moonX + 2, moonY - 4, 2, 1);
+        if (theme.sunMode === 'moon') {
+          sctx.fillStyle = '#d3e5f8';
+          sctx.fillRect(moonX - 2, moonY - 3, 2, 2);
+          sctx.fillRect(moonX + 1, moonY, 3, 2);
+          sctx.fillRect(moonX - 3, moonY + 2, 2, 1);
+          sctx.fillRect(moonX + 2, moonY - 4, 2, 1);
+        }
 
         // 静态礁石与灯塔塔身
-        sctx.fillStyle = '#07101b';
+        sctx.fillStyle = theme.rockDark;
         sctx.fillRect(lightX - 10, horizonY - 1, 21, 2);
         sctx.fillRect(lightX - 8, horizonY - 2, 17, 1);
-        sctx.fillStyle = '#122234';
+        sctx.fillStyle = theme.rockMid;
         sctx.fillRect(lightX - 5, horizonY - 3, 11, 1);
-        sctx.fillStyle = '#e5edf5';
+        sctx.fillStyle = theme.towerWhite;
         sctx.fillRect(lightX - 2, horizonY - 5, 5, 2);
-        sctx.fillStyle = '#d45863';
+        sctx.fillStyle = theme.towerRed;
         sctx.fillRect(lightX - 1, horizonY - 7, 3, 2);
-        sctx.fillStyle = '#e5edf5';
+        sctx.fillStyle = theme.towerWhite;
         sctx.fillRect(lightX - 1, horizonY - 9, 3, 2);
-        sctx.fillStyle = '#fef08a';
+        sctx.fillStyle = theme.lanternCore;
         sctx.fillRect(lightX - 1, horizonY - 10, 3, 1);
-        sctx.fillStyle = '#f97316';
+        sctx.fillStyle = theme.lanternCap;
         sctx.fillRect(lightX, horizonY - 11, 1, 1);
       }
     }
@@ -1504,47 +1662,71 @@
     function drawPixelCloud(cx, cy, w, h) {
       var x = Math.round(cx);
       var y = Math.round(cy);
-      // 底层暗面
-      ctx.fillStyle = '#1b3552';
+      ctx.fillStyle = theme.cloudDark;
       ctx.fillRect(x, y + h - 1, w, 1);
       ctx.fillRect(x + 2, y + h - 2, w - 4, 1);
-      // 主体中调
-      ctx.fillStyle = '#2c4c6e';
+      ctx.fillStyle = theme.cloudMid;
       ctx.fillRect(x + 1, y + 1, w - 2, Math.max(1, h - 2));
-      // 顶部圆丘高光
-      ctx.fillStyle = '#486c91';
+      ctx.fillStyle = theme.cloudLight;
       ctx.fillRect(x + Math.round(w * 0.22), y, Math.round(w * 0.42), 1);
       ctx.fillRect(x + Math.round(w * 0.14), y + 1, Math.round(w * 0.62), 1);
     }
 
-    function drawMoonOverlay(t) {
-      // 仅绘制动态月晕呼吸与拂月浮云（满月本体已在离屏底图预渲染）
-      var pulse = 0.015 * Math.sin(t * 1.1);
-      ctx.fillStyle = 'rgba(147, 197, 253, ' + (0.065 + pulse).toFixed(3) + ')';
-      ctx.fillRect(moonX - moonR - 6, moonY - moonR - 5, (moonR + 6) * 2, (moonR + 5) * 2);
-      ctx.fillStyle = 'rgba(176, 214, 255, ' + (0.11 + pulse).toFixed(3) + ')';
-      ctx.fillRect(moonX - moonR - 3, moonY - moonR - 2, (moonR + 3) * 2, (moonR + 2) * 2);
-      var moonCloudX = moonX - moonR - 5 + Math.sin(t * 0.18) * 1.5;
-      drawPixelCloud(moonCloudX, moonY + moonR - 3, 15, 3);
+    function drawCelestialOverlay(t) {
+      var pulse = 0.02 * Math.sin(t * 1.15);
+      if (theme.sunMode === 'sun') {
+        // 晴天太阳暖金像素光晕 + 轻柔闪烁日光十字芒
+        ctx.fillStyle = 'rgba(254, 240, 138, ' + (0.14 + pulse).toFixed(3) + ')';
+        ctx.fillRect(moonX - moonR - 7, moonY - moonR - 6, (moonR + 7) * 2, (moonR + 6) * 2);
+        ctx.fillStyle = 'rgba(255, 251, 235, ' + (0.24 + pulse).toFixed(3) + ')';
+        ctx.fillRect(moonX - moonR - 3, moonY - moonR - 3, (moonR + 3) * 2, (moonR + 3) * 2);
+        var ray = Math.sin(t * 1.8) > 0 ? 3 : 2;
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.72)';
+        ctx.fillRect(moonX, moonY - moonR - 2 - ray, 1, ray);
+        ctx.fillRect(moonX, moonY + moonR + 2, 1, ray);
+        ctx.fillRect(moonX - moonR - 2 - ray, moonY, ray, 1);
+        ctx.fillRect(moonX + moonR + 2, moonY, ray, 1);
+      } else if (theme.sunMode === 'sunset') {
+        // 日落暖橘霞晕 + 拂日绯云
+        ctx.fillStyle = 'rgba(251, 146, 60, ' + (0.14 + pulse).toFixed(3) + ')';
+        ctx.fillRect(moonX - moonR - 7, moonY - moonR - 5, (moonR + 7) * 2, (moonR + 5) * 2);
+        ctx.fillStyle = 'rgba(254, 215, 170, ' + (0.20 + pulse).toFixed(3) + ')';
+        ctx.fillRect(moonX - moonR - 3, moonY - moonR - 2, (moonR + 3) * 2, (moonR + 2) * 2);
+        var scX = moonX - moonR - 6 + Math.sin(t * 0.16) * 1.5;
+        drawPixelCloud(scX, moonY + moonR - 4, 16, 3);
+      } else {
+        // 满月像素月晕与拂月浮云
+        ctx.fillStyle = 'rgba(147, 197, 253, ' + (0.065 + pulse).toFixed(3) + ')';
+        ctx.fillRect(moonX - moonR - 6, moonY - moonR - 5, (moonR + 6) * 2, (moonR + 5) * 2);
+        ctx.fillStyle = 'rgba(176, 214, 255, ' + (0.11 + pulse).toFixed(3) + ')';
+        ctx.fillRect(moonX - moonR - 3, moonY - moonR - 2, (moonR + 3) * 2, (moonR + 2) * 2);
+        var moonCloudX = moonX - moonR - 5 + Math.sin(t * 0.18) * 1.5;
+        drawPixelCloud(moonCloudX, moonY + moonR - 3, 15, 3);
+      }
     }
 
     function drawLighthouseOverlay(t) {
-      // 仅绘制动态灯塔光束与水面摇曳倒影（礁石塔身已在离屏底图预渲染）
       var ly = horizonY;
-      var beamAlpha = 0.075 + 0.035 * Math.sin(t * 1.4);
-      var beamLen = Math.round(W * 0.14);
-      ctx.fillStyle = 'rgba(218, 236, 255, ' + beamAlpha.toFixed(3) + ')';
-      ctx.fillRect(lightX + 2, ly - 10, beamLen, 3);
-      ctx.fillRect(lightX - beamLen - 1, ly - 10, beamLen, 3);
-      ctx.fillStyle = 'rgba(218, 236, 255, ' + (beamAlpha * 0.55).toFixed(3) + ')';
-      ctx.fillRect(lightX + 2 + beamLen, ly - 11, Math.round(beamLen * 0.5), 5);
-
       var shimmer = Math.round(Math.sin(t * 2.2));
-      ctx.fillStyle = 'rgba(253, 224, 138, 0.20)';
-      ctx.fillRect(lightX - 1 + shimmer, ly + 4, 3, 1);
-      ctx.fillStyle = 'rgba(212, 88, 99, 0.16)';
+      if (theme.hasBeam) {
+        var scale = theme.beamScale || 1;
+        var beamAlpha = (0.075 + 0.035 * Math.sin(t * 1.4)) * scale;
+        var beamLen = Math.round(W * 0.14);
+        ctx.fillStyle = 'rgba(218, 236, 255, ' + beamAlpha.toFixed(3) + ')';
+        ctx.fillRect(lightX + 2, ly - 10, beamLen, 3);
+        ctx.fillRect(lightX - beamLen - 1, ly - 10, beamLen, 3);
+        ctx.fillStyle = 'rgba(218, 236, 255, ' + (beamAlpha * 0.55).toFixed(3) + ')';
+        ctx.fillRect(lightX + 2 + beamLen, ly - 11, Math.round(beamLen * 0.5), 5);
+        ctx.fillStyle = 'rgba(253, 224, 138, ' + (0.20 * scale).toFixed(2) + ')';
+        ctx.fillRect(lightX - 1 + shimmer, ly + 4, 3, 1);
+      } else {
+        // 晴天灯塔红白倒影
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+        ctx.fillRect(lightX - 1 + shimmer, ly + 4, 3, 1);
+      }
+      ctx.fillStyle = 'rgba(224, 79, 95, 0.22)';
       ctx.fillRect(lightX - 2, ly + 8, 5, 1);
-      ctx.fillStyle = 'rgba(186, 212, 238, 0.14)';
+      ctx.fillStyle = 'rgba(220, 238, 255, 0.18)';
       ctx.fillRect(lightX - 1 - shimmer, ly + 12, 3, 1);
     }
 
@@ -1558,79 +1740,74 @@
         var by = b.y + bob;
         var d = b.dir; // +1 向右, -1 向左
 
+        var isDay = worldPhase === 'day';
         if (b.scale === 'far') {
-          // 远景小帆船剪影 + 微弱暖黄船舱灯
-          ctx.fillStyle = '#0c1c2e';
+          ctx.fillStyle = isDay ? '#3b281c' : '#0c1c2e';
           ctx.fillRect(bx - 3, by, 7, 1);
           ctx.fillRect(bx - 2, by + 1, 5, 1);
-          // 小船帆
-          ctx.fillStyle = '#6f8fae';
+          ctx.fillStyle = isDay ? '#cfe7fa' : '#6f8fae';
           ctx.fillRect(bx, by - 4, 1, 4);
-          ctx.fillStyle = '#9bb6cf';
+          ctx.fillStyle = isDay ? '#ffffff' : '#9bb6cf';
           ctx.fillRect(bx + d, by - 3, 1, 3);
           ctx.fillRect(bx + d * 2, by - 2, 1, 2);
-          // 船尾微弱暖光点
-          ctx.fillStyle = '#fde68a';
-          ctx.fillRect(bx - d * 2, by - 1, 1, 1);
-          // 尾迹细波
-          ctx.fillStyle = 'rgba(158, 192, 219, 0.24)';
+          if (!isDay) {
+            ctx.fillStyle = '#fde68a';
+            ctx.fillRect(bx - d * 2, by - 1, 1, 1);
+          }
+          ctx.fillStyle = isDay ? 'rgba(255, 255, 255, 0.42)' : 'rgba(158, 192, 219, 0.24)';
           ctx.fillRect(bx - d * 6, by + 1, 3, 1);
           continue;
         }
 
-        // 近景/中景暖灯像素帆船
-        // 1. 船尾柔和水波尾迹
+        // 近景/中景像素帆船（白天雪白风帆木船 / 夜晚暖灯帆船）
         var wakeShift = Math.round(Math.sin(t * 3.0));
-        ctx.fillStyle = 'rgba(165, 200, 228, 0.30)';
+        ctx.fillStyle = isDay ? 'rgba(255, 255, 255, 0.52)' : 'rgba(165, 200, 228, 0.30)';
         ctx.fillRect(bx - d * 9, by + 2, 4, 1);
-        ctx.fillStyle = 'rgba(130, 170, 202, 0.18)';
+        ctx.fillStyle = isDay ? 'rgba(224, 245, 255, 0.32)' : 'rgba(130, 170, 202, 0.18)';
         ctx.fillRect(bx - d * 14 + wakeShift, by + 2, 4, 1);
 
-        // 2. 船帆（迎月高光面 + 阴影面 + 桅杆）
-        ctx.fillStyle = '#5c7896';
-        ctx.fillRect(bx, by - 9, 1, 9); // 桅杆
-        // 主三角帆
-        ctx.fillStyle = '#cfe2f4';
+        ctx.fillStyle = isDay ? '#785233' : '#5c7896';
+        ctx.fillRect(bx, by - 9, 1, 9);
+        ctx.fillStyle = isDay ? '#ffffff' : '#cfe2f4';
         ctx.fillRect(bx + d, by - 8, 1, 7);
         ctx.fillRect(bx + d * 2, by - 7, 1, 6);
-        ctx.fillStyle = '#95b4cf';
+        ctx.fillStyle = isDay ? '#d8ecfc' : '#95b4cf';
         ctx.fillRect(bx + d * 3, by - 5, 1, 4);
         ctx.fillRect(bx + d * 4, by - 3, 1, 2);
-        // 后副帆
-        ctx.fillStyle = '#7ea0be';
+        ctx.fillStyle = isDay ? '#e8f4fe' : '#7ea0be';
         ctx.fillRect(bx - d, by - 7, 1, 6);
         ctx.fillRect(bx - d * 2, by - 5, 1, 4);
         ctx.fillRect(bx - d * 3, by - 3, 1, 2);
 
-        // 3. 木质船身 + 船舱
-        ctx.fillStyle = '#3c5a78';
+        ctx.fillStyle = isDay ? '#8a5a36' : '#3c5a78';
         ctx.fillRect(bx - 6, by, 13, 1);
-        ctx.fillStyle = '#1d324a';
+        ctx.fillStyle = isDay ? '#5e3b22' : '#1d324a';
         ctx.fillRect(bx - 5, by + 1, 11, 1);
-        ctx.fillStyle = '#0d1b2c';
+        ctx.fillStyle = isDay ? '#3b2414' : '#0d1b2c';
         ctx.fillRect(bx - 4, by + 2, 9, 1);
-        // 船头微微上翘
-        ctx.fillStyle = '#547696';
+        ctx.fillStyle = isDay ? '#a36c42' : '#547696';
         ctx.fillRect(bx + d * 6, by - 1, 1, 1);
 
-        // 4. 船舱暖灯 + 船头灯笼柔光
-        var glow = 0.12 + 0.04 * Math.sin(t * 3.2);
-        ctx.fillStyle = 'rgba(253, 224, 138, ' + glow.toFixed(3) + ')';
-        ctx.fillRect(bx + d * 5 - 1, by - 3, 3, 3);
-        ctx.fillStyle = '#fef08a';
-        ctx.fillRect(bx + d * 5, by - 2, 1, 1); // 船头小灯
-        ctx.fillStyle = '#fb923c';
-        ctx.fillRect(bx - d * 2, by, 1, 1);     // 船舱暖窗
-        ctx.fillStyle = '#fde68a';
-        ctx.fillRect(bx - d * 3, by, 1, 1);
-
-        // 5. 水面暖黄灯影倒影
         var refShift = Math.round(Math.sin(t * 2.6 + b.bobPhase));
-        ctx.fillStyle = 'rgba(253, 224, 138, 0.24)';
-        ctx.fillRect(bx + d * 4 + refShift, by + 4, 3, 1);
-        ctx.fillStyle = 'rgba(251, 146, 60, 0.16)';
-        ctx.fillRect(bx - d * 2 - refShift, by + 5, 3, 1);
-        ctx.fillStyle = 'rgba(180, 210, 236, 0.15)';
+        if (!isDay) {
+          var glow = 0.12 + 0.04 * Math.sin(t * 3.2);
+          ctx.fillStyle = 'rgba(253, 224, 138, ' + glow.toFixed(3) + ')';
+          ctx.fillRect(bx + d * 5 - 1, by - 3, 3, 3);
+          ctx.fillStyle = '#fef08a';
+          ctx.fillRect(bx + d * 5, by - 2, 1, 1);
+          ctx.fillStyle = '#fb923c';
+          ctx.fillRect(bx - d * 2, by, 1, 1);
+          ctx.fillStyle = '#fde68a';
+          ctx.fillRect(bx - d * 3, by, 1, 1);
+          ctx.fillStyle = 'rgba(253, 224, 138, 0.24)';
+          ctx.fillRect(bx + d * 4 + refShift, by + 4, 3, 1);
+          ctx.fillStyle = 'rgba(251, 146, 60, 0.16)';
+          ctx.fillRect(bx - d * 2 - refShift, by + 5, 3, 1);
+        } else {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.28)';
+          ctx.fillRect(bx - 3 + refShift, by + 4, 7, 1);
+        }
+        ctx.fillStyle = isDay ? 'rgba(210, 240, 255, 0.20)' : 'rgba(180, 210, 236, 0.15)';
         ctx.fillRect(bx - 2, by + 7, 5, 1);
       }
     }
@@ -1735,33 +1912,36 @@
       var t = now * 0.001;
       var seaH = H - horizonY;
 
-      // 1. 一次拷贝预渲染静态星夜+深海+月亮+灯塔底图
+      // 1. 一次拷贝预渲染静态底图
       ctx.drawImage(staticCanvas, 0, 0);
 
-      // 2. 闪烁星辰
-      for (var i = 0; i < stars.length; i++) {
-        var s = stars[i];
-        var alpha = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase));
-        ctx.globalAlpha = alpha;
-        ctx.fillStyle = s.c;
-        ctx.fillRect(s.x, s.y, 1, 1);
-        if (s.cross && alpha > 0.72) {
-          ctx.globalAlpha = alpha * 0.55;
-          ctx.fillRect(s.x - 1, s.y, 1, 1);
-          ctx.fillRect(s.x + 1, s.y, 1, 1);
-          ctx.fillRect(s.x, s.y - 1, 1, 1);
-          ctx.fillRect(s.x, s.y + 1, 1, 1);
+      // 2. 闪烁星辰（仅夜晚与黄昏可见）
+      if (theme.hasStars) {
+        var sScale = theme.starAlphaScale || 1;
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          var alpha = (0.45 + 0.55 * (0.5 + 0.5 * Math.sin(t * s.speed + s.phase))) * sScale;
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = s.c;
+          ctx.fillRect(s.x, s.y, 1, 1);
+          if (s.cross && alpha > 0.65) {
+            ctx.globalAlpha = alpha * 0.55;
+            ctx.fillRect(s.x - 1, s.y, 1, 1);
+            ctx.fillRect(s.x + 1, s.y, 1, 1);
+            ctx.fillRect(s.x, s.y - 1, 1, 1);
+            ctx.fillRect(s.x, s.y + 1, 1, 1);
+          }
         }
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
 
-      // 3. 漂浮云朵 + 微小海鸥 + 动态月晕
+      // 3. 漂浮云朵 + 微小海鸥 + 日/月光晕
       for (var c = 0; c < clouds.length; c++) {
         var cl = clouds[c];
         var cx = (cl.x + t * cl.speed) % (W + cl.w + 16) - cl.w;
         drawPixelCloud(cx, cl.y, cl.w, cl.h);
       }
-      ctx.fillStyle = '#6f8fae';
+      ctx.fillStyle = theme.birdColor;
       for (var bi = 0; bi < birds.length; bi++) {
         var bd = birds[bi];
         var bx = Math.round((bd.x + t * 0.45) % (W + 10) - 5);
@@ -1770,25 +1950,25 @@
         ctx.fillRect(bx + 1, bd.y + 1, 1, 1);
         ctx.fillRect(bx + 2, bd.y + flap, 1, 1);
       }
-      drawMoonOverlay(t);
+      drawCelestialOverlay(t);
 
       // 4. 远景小鲨鱼背鳍
       var sx = Math.round((sharkX - t * 0.55 % W + W) % W);
-      ctx.fillStyle = '#8aa8c2';
+      ctx.fillStyle = theme.sharkLight;
       ctx.fillRect(sx, horizonY - 3, 1, 1);
       ctx.fillRect(sx - 1, horizonY - 2, 2, 1);
-      ctx.fillStyle = '#4e718f';
+      ctx.fillStyle = theme.sharkDark;
       ctx.fillRect(sx - 2, horizonY - 1, 3, 1);
 
       // 5. 环境水平像素海浪
       for (var ri = 0; ri < ripples.length; ri++) {
         var rp = ripples[ri];
         var rx = ((rp.x + t * rp.speed) % (W + rp.w + 8) + (W + rp.w + 8)) % (W + rp.w + 8) - rp.w;
-        ctx.fillStyle = rp.bright ? '#214866' : '#16354f';
+        ctx.fillStyle = rp.bright ? theme.rippleBright : theme.rippleDark;
         ctx.fillRect(Math.round(rx), rp.y, rp.w, 1);
       }
 
-      // 6. 月亮海面波光倒影柱
+      // 6. 日光 / 月光海面波光倒影柱
       var reflRows = Math.min(26, Math.round(seaH * 0.52));
       for (var k = 0; k < reflRows; k++) {
         var ry2 = horizonY + 2 + k * 2;
@@ -1798,7 +1978,7 @@
         var shift = Math.round(Math.sin(t * 1.6 + k * 1.15) * (1.2 + prog * 1.8));
         var rw = Math.max(3, baseW);
         var rx2 = moonX - Math.floor(rw / 2) + shift;
-        ctx.fillStyle = prog < 0.25 ? '#9ec0db' : (prog < 0.58 ? '#658aa8' : '#385d7a');
+        ctx.fillStyle = prog < 0.25 ? theme.refl[0] : (prog < 0.58 ? theme.refl[1] : theme.refl[2]);
         ctx.fillRect(rx2, ry2, rw, 1);
       }
 
@@ -1808,8 +1988,40 @@
       drawJumpingFish(t);
     }
 
+    function applyWorld(newMode) {
+      worldMode = newMode;
+      worldPhase = worldMode === 'auto' ? resolveAutoPhase() : worldMode;
+      syncDocumentWorld();
+      buildScene();
+      drawFrame(performance.now());
+    }
+
+    win.__btWorld = {
+      getMode: function () { return worldMode; },
+      getPhase: function () { return worldPhase; },
+      setMode: applyWorld,
+      cycle: function () {
+        var order = ['auto', 'day', 'sunset', 'night'];
+        var next = order[(order.indexOf(worldMode) + 1) % order.length];
+        applyWorld(next);
+      }
+    };
+
+    syncDocumentWorld();
     buildScene();
     drawFrame(performance.now());
+
+    // 自动模式下每分钟检查本地时间，白天/黄昏/星夜自动切换
+    setInterval(function () {
+      if (worldMode !== 'auto') return;
+      var latest = resolveAutoPhase();
+      if (latest !== worldPhase) {
+        worldPhase = latest;
+        syncDocumentWorld();
+        buildScene();
+        drawFrame(performance.now());
+      }
+    }, 60000);
 
     var resizeTimer = null;
     win.addEventListener('resize', function () {
