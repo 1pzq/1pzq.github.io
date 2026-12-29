@@ -157,27 +157,6 @@ html[data-world="sunset"] .bt-canvas {
   pointer-events: none;
 }
 
-/* 细密网格轻轻叠在像素海景之上（按昼夜自动调和明暗） */
-.bt-dot-grid {
-  position: absolute;
-  inset: 0;
-  opacity: 1;
-  background-image:
-    linear-gradient(to right, rgba(210, 232, 255, 0.065) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(210, 232, 255, 0.065) 1px, transparent 1px);
-  background-size: 40px 40px;
-}
-html[data-world="day"] .bt-dot-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
-}
-html[data-world="sunset"] .bt-dot-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 224, 190, 0.09) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 224, 190, 0.09) 1px, transparent 1px);
-}
-
 /* ==========================================================================
  * 顶部悬浮液态玻璃胶囊导航 + Apple Scroll Edge Effect（滚动边缘柔和消隐）
  * ========================================================================== */
