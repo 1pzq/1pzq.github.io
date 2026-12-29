@@ -3627,6 +3627,119 @@ html[data-world="day"] .bt-footer-inner {
 }
 
 /* ==========================================================================
+ * PIXEL MARINE BORDER DECORATIONS (边框海洋像素精灵：小鱼、小红虾、海藻、海星、贝壳)
+ * 纯 CSS ::before 多图定位在像素玻璃框边缘，零 DOM 开销、零滚动卡顿、不遮挡正文与按钮
+ * ========================================================================== */
+:root {
+  /* 像素海藻丛 (16x14) */
+  --bt-px-seaweed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='14' viewBox='0 0 16 14' shape-rendering='crispEdges'%3E%3Crect x='3' y='2' width='1' height='2' fill='%235eead4'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%2399f6e4'/%3E%3Crect x='4' y='4' width='1' height='2' fill='%2314b8a6'/%3E%3Crect x='3' y='4' width='1' height='2' fill='%230f766e'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%2399f6e4'/%3E%3Crect x='3' y='6' width='1' height='2' fill='%2314b8a6'/%3E%3Crect x='2' y='6' width='1' height='2' fill='%230f766e'/%3E%3Crect x='1' y='8' width='1' height='1' fill='%2399f6e4'/%3E%3Crect x='2' y='8' width='1' height='2' fill='%2314b8a6'/%3E%3Crect x='3' y='8' width='1' height='2' fill='%230f766e'/%3E%3Crect x='3' y='10' width='1' height='4' fill='%2314b8a6'/%3E%3Crect x='4' y='10' width='1' height='4' fill='%230f766e'/%3E%3Crect x='8' y='0' width='1' height='2' fill='%2399f6e4'/%3E%3Crect x='9' y='2' width='1' height='1' fill='%2399f6e4'/%3E%3Crect x='8' y='2' width='1' height='2' fill='%232dd4bf'/%3E%3Crect x='9' y='3' width='1' height='1' fill='%230d9488'/%3E%3Crect x='7' y='4' width='1' height='2' fill='%232dd4bf'/%3E%3Crect x='8' y='4' width='1' height='2' fill='%230d9488'/%3E%3Crect x='8' y='6' width='1' height='2' fill='%232dd4bf'/%3E%3Crect x='9' y='6' width='1' height='2' fill='%230d9488'/%3E%3Crect x='9' y='8' width='1' height='2' fill='%232dd4bf'/%3E%3Crect x='8' y='8' width='1' height='2' fill='%230d9488'/%3E%3Crect x='8' y='10' width='1' height='4' fill='%232dd4bf'/%3E%3Crect x='7' y='10' width='1' height='4' fill='%230d9488'/%3E%3Crect x='12' y='5' width='1' height='1' fill='%235eead4'/%3E%3Crect x='13' y='6' width='1' height='1' fill='%235eead4'/%3E%3Crect x='12' y='6' width='1' height='2' fill='%2314b8a6'/%3E%3Crect x='13' y='7' width='1' height='1' fill='%230f766e'/%3E%3Crect x='11' y='8' width='1' height='2' fill='%2314b8a6'/%3E%3Crect x='12' y='8' width='1' height='2' fill='%230f766e'/%3E%3Crect x='12' y='10' width='1' height='4' fill='%2314b8a6'/%3E%3Crect x='13' y='10' width='1' height='4' fill='%230f766e'/%3E%3Crect x='6' y='1' width='1' height='1' fill='rgba(224,242,254,0.85)'/%3E%3Crect x='13' y='2' width='1' height='1' fill='%23e0f2fe'/%3E%3Crect x='14' y='4' width='1' height='1' fill='rgba(186,230,253,0.75)'/%3E%3C/svg%3E");
+
+  /* 蓝白像素小鱼 (15x9, 向右游) */
+  --bt-px-fish-blue: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='9' viewBox='0 0 15 9' shape-rendering='crispEdges'%3E%3Crect x='0' y='2' width='1' height='2' fill='%230284c7'/%3E%3Crect x='0' y='5' width='1' height='2' fill='%230284c7'/%3E%3Crect x='1' y='3' width='1' height='3' fill='%2338bdf8'/%3E%3Crect x='2' y='4' width='1' height='1' fill='%237dd3fc'/%3E%3Crect x='6' y='0' width='1' height='1' fill='%237dd3fc'/%3E%3Crect x='5' y='1' width='3' height='1' fill='%2338bdf8'/%3E%3Crect x='4' y='2' width='6' height='1' fill='%2338bdf8'/%3E%3Crect x='5' y='2' width='2' height='1' fill='%237dd3fc'/%3E%3Crect x='3' y='3' width='8' height='1' fill='%237dd3fc'/%3E%3Crect x='6' y='3' width='1' height='1' fill='%23bae6fd'/%3E%3Crect x='9' y='3' width='1' height='1' fill='%23081426'/%3E%3Crect x='3' y='4' width='9' height='1' fill='%23e0f2fe'/%3E%3Crect x='10' y='4' width='1' height='1' fill='%23ffffff'/%3E%3Crect x='4' y='5' width='7' height='1' fill='%23ffffff'/%3E%3Crect x='6' y='5' width='1' height='1' fill='%2338bdf8'/%3E%3Crect x='5' y='6' width='4' height='1' fill='%23bae6fd'/%3E%3Crect x='13' y='3' width='1' height='1' fill='%23e0f2fe'/%3E%3Crect x='14' y='1' width='1' height='1' fill='rgba(224,242,254,0.85)'/%3E%3C/svg%3E");
+
+  /* 橙白像素小丑鱼 (15x9, 向左游) */
+  --bt-px-fish-coral: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='9' viewBox='0 0 15 9' shape-rendering='crispEdges'%3E%3Crect x='14' y='2' width='1' height='2' fill='%23ea580c'/%3E%3Crect x='14' y='5' width='1' height='2' fill='%23ea580c'/%3E%3Crect x='13' y='3' width='1' height='3' fill='%23f97316'/%3E%3Crect x='12' y='4' width='1' height='1' fill='%23fb923c'/%3E%3Crect x='8' y='0' width='1' height='1' fill='%23fdba74'/%3E%3Crect x='7' y='1' width='3' height='1' fill='%23f97316'/%3E%3Crect x='5' y='2' width='6' height='1' fill='%23f97316'/%3E%3Crect x='4' y='3' width='8' height='1' fill='%23fb923c'/%3E%3Crect x='3' y='4' width='9' height='1' fill='%23fb923c'/%3E%3Crect x='4' y='5' width='7' height='1' fill='%23fdba74'/%3E%3Crect x='6' y='6' width='4' height='1' fill='%23fed7aa'/%3E%3Crect x='6' y='2' width='1' height='4' fill='%23ffffff'/%3E%3Crect x='9' y='2' width='1' height='4' fill='%23ffffff'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23081426'/%3E%3Crect x='1' y='3' width='1' height='1' fill='%23e0f2fe'/%3E%3Crect x='0' y='1' width='1' height='1' fill='rgba(224,242,254,0.85)'/%3E%3C/svg%3E");
+
+  /* 像素小红虾 (16x11) */
+  --bt-px-shrimp: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='11' viewBox='0 0 16 11' shape-rendering='crispEdges'%3E%3Crect x='0' y='1' width='1' height='1' fill='%23ffedd5'/%3E%3Crect x='1' y='0' width='2' height='1' fill='%23ffedd5'/%3E%3Crect x='3' y='1' width='1' height='1' fill='%23fed7aa'/%3E%3Crect x='4' y='2' width='1' height='1' fill='%23fed7aa'/%3E%3Crect x='1' y='2' width='2' height='1' fill='%23fed7aa'/%3E%3Crect x='3' y='3' width='1' height='1' fill='%23fdba74'/%3E%3Crect x='3' y='4' width='1' height='1' fill='%23fb923c'/%3E%3Crect x='4' y='3' width='3' height='3' fill='%23fb7185'/%3E%3Crect x='5' y='3' width='1' height='1' fill='%23ffedd5'/%3E%3Crect x='4' y='4' width='1' height='1' fill='%230f172a'/%3E%3Crect x='7' y='2' width='2' height='4' fill='%23f97316'/%3E%3Crect x='7' y='2' width='2' height='1' fill='%23ffedd5'/%3E%3Crect x='9' y='3' width='2' height='3' fill='%23fb7185'/%3E%3Crect x='9' y='3' width='1' height='1' fill='%23fed7aa'/%3E%3Crect x='11' y='4' width='2' height='3' fill='%23f97316'/%3E%3Crect x='11' y='4' width='1' height='1' fill='%23fda4af'/%3E%3Crect x='12' y='7' width='2' height='1' fill='%23fb7185'/%3E%3Crect x='13' y='6' width='2' height='1' fill='%23f43f5e'/%3E%3Crect x='14' y='7' width='2' height='1' fill='%23fb7185'/%3E%3Crect x='14' y='8' width='1' height='1' fill='%23f43f5e'/%3E%3Crect x='5' y='6' width='1' height='2' fill='%23fda4af'/%3E%3Crect x='7' y='6' width='1' height='2' fill='%23fda4af'/%3E%3Crect x='9' y='6' width='1' height='2' fill='%23fda4af'/%3E%3Crect x='2' y='5' width='1' height='1' fill='%23e0f2fe'/%3E%3C/svg%3E");
+
+  /* 像素珊瑚海星 (11x11) */
+  --bt-px-starfish: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 11 11' shape-rendering='crispEdges'%3E%3Crect x='5' y='0' width='1' height='2' fill='%23fb7185'/%3E%3Crect x='4' y='2' width='3' height='2' fill='%23fb7185'/%3E%3Crect x='0' y='4' width='11' height='1' fill='%23fb7185'/%3E%3Crect x='1' y='5' width='9' height='1' fill='%23f43f5e'/%3E%3Crect x='3' y='6' width='5' height='2' fill='%23fb7185'/%3E%3Crect x='2' y='8' width='2' height='2' fill='%23f43f5e'/%3E%3Crect x='7' y='8' width='2' height='2' fill='%23f43f5e'/%3E%3Crect x='1' y='10' width='2' height='1' fill='%23e11d48'/%3E%3Crect x='8' y='10' width='2' height='1' fill='%23e11d48'/%3E%3Crect x='5' y='3' width='1' height='3' fill='%23fda4af'/%3E%3Crect x='3' y='4' width='5' height='1' fill='%23fda4af'/%3E%3Crect x='5' y='4' width='1' height='1' fill='%23fef08a'/%3E%3C/svg%3E");
+
+  /* 像素珍珠贝壳 (12x10) */
+  --bt-px-shell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10' shape-rendering='crispEdges'%3E%3Crect x='4' y='2' width='4' height='1' fill='%23fff1f2'/%3E%3Crect x='2' y='3' width='8' height='1' fill='%23fff1f2'/%3E%3Crect x='1' y='4' width='10' height='2' fill='%23fbcfe8'/%3E%3Crect x='2' y='6' width='8' height='2' fill='%23f9a8d4'/%3E%3Crect x='4' y='8' width='4' height='1' fill='%23f472b6'/%3E%3Crect x='3' y='9' width='6' height='1' fill='%23e2e8f0'/%3E%3Crect x='4' y='4' width='1' height='4' fill='%23fff1f2'/%3E%3Crect x='6' y='3' width='1' height='5' fill='%23ffffff'/%3E%3Crect x='8' y='4' width='1' height='4' fill='%23fff1f2'/%3E%3Crect x='10' y='0' width='1' height='1' fill='%23e0f2fe'/%3E%3Crect x='11' y='2' width='1' height='1' fill='rgba(224,242,254,0.8)'/%3E%3C/svg%3E");
+}
+
+/* 通用海洋边框装饰图层（不阻挡点击、像素锐利缩放） */
+.bt-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  opacity: 0.94;
+}
+
+/* Hero 主卡：顶部蓝白小鱼 + 右下角像素海藻丛与小红虾 */
+.bt-hero-card::before {
+  background-image: var(--bt-px-fish-blue), var(--bt-px-shrimp), var(--bt-px-seaweed);
+  background-size: 45px 27px, 48px 33px, 48px 42px;
+  background-position: left 48% top 4px, right 64px bottom 4px, right 12px bottom 4px;
+}
+
+/* 个人名片卡：顶部中央小丑鱼 + 右侧边海星 */
+.bt-profile-card::before {
+  background-image: var(--bt-px-fish-coral), var(--bt-px-starfish);
+  background-size: 30px 18px, 22px 22px;
+  background-position: left 55% top 4px, right 12px top 62px;
+}
+
+/* 精选文章与普通文章卡：三种海洋边角组合错落分布，精确控制在留白边带内不碰标签 */
+.bt-post-card:nth-child(3n + 1)::before {
+  background-image: var(--bt-px-fish-blue), var(--bt-px-shrimp), var(--bt-px-seaweed);
+  background-size: 30px 18px, 32px 22px, 28px 24px;
+  background-position: left 46% top 4px, right 102px bottom 3px, right 64px bottom 3px;
+}
+.bt-post-card:nth-child(3n + 2)::before {
+  background-image: var(--bt-px-fish-coral), var(--bt-px-seaweed);
+  background-size: 30px 18px, 28px 24px;
+  background-position: left 46% top 4px, right 66px bottom 3px;
+}
+.bt-post-card:nth-child(3n)::before {
+  background-image: var(--bt-px-shell), var(--bt-px-shrimp), var(--bt-px-starfish);
+  background-size: 24px 20px, 32px 22px, 22px 22px;
+  background-position: left 46% top 4px, right 68px bottom 3px, left 12px bottom 3px;
+}
+
+/* 侧栏分组筛选卡 / 灵感共振 / 友链（额外留出 4px 底边呼吸带，精灵完全不压按钮） */
+.bt-inspector-card,
+.bt-friends-side {
+  padding-bottom: 28px;
+}
+.bt-inspector-card::before {
+  background-image: var(--bt-px-fish-coral), var(--bt-px-seaweed), var(--bt-px-starfish);
+  background-size: 30px 18px, 26px 22px, 20px 20px;
+  background-position: left 58% top 3px, left 10px bottom 3px, right 10px bottom 3px;
+}
+.bt-cheer-card::before {
+  background-image: var(--bt-px-fish-blue), var(--bt-px-shell);
+  background-size: 30px 18px, 24px 20px;
+  background-position: left 48% top 3px, right 10px bottom 2px;
+}
+.bt-friends-side::before {
+  background-image: var(--bt-px-shrimp), var(--bt-px-seaweed);
+  background-size: 32px 22px, 26px 22px;
+  background-position: right 44px bottom 3px, right 10px bottom 3px;
+}
+
+/* 文章页头部、正文卡、目录卡、关于页、归档页等通用卡片默认海藻 + 小鱼点缀 */
+.bt-article-hero::before,
+.bt-about-hero::before,
+.bt-tags-hero::before,
+.bt-log-hero::before,
+.bt-plan-hero::before {
+  background-image: var(--bt-px-fish-blue), var(--bt-px-shrimp), var(--bt-px-seaweed);
+  background-size: 42px 25px, 44px 30px, 44px 38px;
+  background-position: left 50% top 4px, right 64px bottom 4px, right 12px bottom 4px;
+}
+.bt-article-card::before,
+.bt-toc-card::before {
+  background-image: var(--bt-px-starfish), var(--bt-px-seaweed);
+  background-size: 26px 26px, 38px 34px;
+  background-position: right 14px top 6px, right 12px bottom 4px;
+}
+
+@media (max-width: 640px) {
+  .bt-hero-card::before {
+    background-size: 30px 18px, 32px 22px, 32px 28px;
+    background-position: left 52% top 4px, right 50px bottom 4px, right 10px bottom 4px;
+  }
+}
+
+/* ==========================================================================
  * 响应式适配（Apple HIG Compact / Regular Size Classes）
  * ========================================================================== */
 @media (max-width: 960px) {
