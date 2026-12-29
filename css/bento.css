@@ -3443,6 +3443,190 @@ html[data-world="day"] .bt-footer-inner {
 }
 
 /* ==========================================================================
+ * PIXEL GLASS BORDER SYSTEM (浮在像素海洋上的像素风立体玻璃边框)
+ * 9-slice 锐利像素 SVG 玻璃倒角框 + 同刻度阶梯 clip-path，保留中央极致通透感
+ * ========================================================================== */
+:root {
+  /* 12x12 逻辑像素 9-slice 玻璃边框 SVG（外圈高亮纯白像素阶梯 + 内圈半透折射倒角 + 四角星芒高光点） */
+  --bt-px-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='8' height='1' fill='rgba(255,255,255,0.96)'/%3E%3Crect x='2' y='11' width='8' height='1' fill='rgba(232,245,255,0.90)'/%3E%3Crect x='0' y='2' width='1' height='8' fill='rgba(255,255,255,0.95)'/%3E%3Crect x='11' y='2' width='1' height='8' fill='rgba(232,245,255,0.88)'/%3E%3Crect x='1' y='1' width='1' height='1' fill='rgba(255,255,255,0.96)'/%3E%3Crect x='10' y='1' width='1' height='1' fill='rgba(255,255,255,0.96)'/%3E%3Crect x='1' y='10' width='1' height='1' fill='rgba(235,246,255,0.92)'/%3E%3Crect x='10' y='10' width='1' height='1' fill='rgba(235,246,255,0.92)'/%3E%3Crect x='2' y='1' width='8' height='1' fill='rgba(255,255,255,0.44)'/%3E%3Crect x='1' y='2' width='1' height='8' fill='rgba(255,255,255,0.38)'/%3E%3Crect x='2' y='10' width='8' height='1' fill='rgba(175,214,248,0.34)'/%3E%3Crect x='10' y='2' width='1' height='8' fill='rgba(175,214,248,0.28)'/%3E%3Crect x='2' y='2' width='1' height='1' fill='rgba(255,255,255,0.92)'/%3E%3Crect x='9' y='2' width='1' height='1' fill='rgba(255,255,255,0.74)'/%3E%3Crect x='2' y='9' width='1' height='1' fill='rgba(225,244,255,0.64)'/%3E%3Crect x='9' y='9' width='1' height='1' fill='rgba(225,244,255,0.78)'/%3E%3Crect x='3' y='2' width='6' height='1' fill='rgba(10,32,60,0.12)'/%3E%3Crect x='3' y='9' width='6' height='1' fill='rgba(10,32,60,0.16)'/%3E%3Crect x='2' y='3' width='1' height='6' fill='rgba(10,32,60,0.10)'/%3E%3Crect x='9' y='3' width='1' height='6' fill='rgba(10,32,60,0.14)'/%3E%3C/svg%3E");
+
+  --bt-px-frame-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='8' height='1' fill='rgba(255,255,255,1)'/%3E%3Crect x='2' y='11' width='8' height='1' fill='rgba(245,251,255,0.96)'/%3E%3Crect x='0' y='2' width='1' height='8' fill='rgba(255,255,255,1)'/%3E%3Crect x='11' y='2' width='1' height='8' fill='rgba(245,251,255,0.95)'/%3E%3Crect x='1' y='1' width='1' height='1' fill='rgba(255,255,255,1)'/%3E%3Crect x='10' y='1' width='1' height='1' fill='rgba(255,255,255,1)'/%3E%3Crect x='1' y='10' width='1' height='1' fill='rgba(245,251,255,0.98)'/%3E%3Crect x='10' y='10' width='1' height='1' fill='rgba(245,251,255,0.98)'/%3E%3Crect x='2' y='1' width='8' height='1' fill='rgba(255,255,255,0.58)'/%3E%3Crect x='1' y='2' width='1' height='8' fill='rgba(255,255,255,0.50)'/%3E%3Crect x='2' y='10' width='8' height='1' fill='rgba(195,228,255,0.46)'/%3E%3Crect x='10' y='2' width='1' height='8' fill='rgba(195,228,255,0.38)'/%3E%3Crect x='2' y='2' width='1' height='1' fill='rgba(255,255,255,1)'/%3E%3Crect x='9' y='2' width='1' height='1' fill='rgba(255,255,255,0.88)'/%3E%3Crect x='2' y='9' width='1' height='1' fill='rgba(240,250,255,0.82)'/%3E%3Crect x='9' y='9' width='1' height='1' fill='rgba(240,250,255,0.92)'/%3E%3Crect x='3' y='2' width='6' height='1' fill='rgba(10,32,60,0.12)'/%3E%3Crect x='3' y='9' width='6' height='1' fill='rgba(10,32,60,0.16)'/%3E%3Crect x='2' y='3' width='1' height='6' fill='rgba(10,32,60,0.10)'/%3E%3Crect x='9' y='3' width='1' height='6' fill='rgba(10,32,60,0.14)'/%3E%3C/svg%3E");
+
+  /* 4px 阶梯像素圆角裁切（用于主卡片 .bt-tile / 弹窗） */
+  --bt-px-clip-lg: polygon(
+    8px 0, calc(100% - 8px) 0,
+    calc(100% - 8px) 4px, calc(100% - 4px) 4px,
+    calc(100% - 4px) 8px, 100% 8px,
+    100% calc(100% - 8px), calc(100% - 4px) calc(100% - 8px),
+    calc(100% - 4px) calc(100% - 4px), calc(100% - 8px) calc(100% - 4px),
+    calc(100% - 8px) 100%, 8px 100%,
+    8px calc(100% - 4px), 4px calc(100% - 4px),
+    4px calc(100% - 8px), 0 calc(100% - 8px),
+    0 8px, 4px 8px,
+    4px 4px, 8px 4px
+  );
+
+  /* 3px 阶梯像素圆角裁切（用于导航条 / 头像框） */
+  --bt-px-clip-md: polygon(
+    6px 0, calc(100% - 6px) 0,
+    calc(100% - 6px) 3px, calc(100% - 3px) 3px,
+    calc(100% - 3px) 6px, 100% 6px,
+    100% calc(100% - 6px), calc(100% - 3px) calc(100% - 6px),
+    calc(100% - 3px) calc(100% - 3px), calc(100% - 6px) calc(100% - 3px),
+    calc(100% - 6px) 100%, 6px 100%,
+    6px calc(100% - 3px), 3px calc(100% - 3px),
+    3px calc(100% - 6px), 0 calc(100% - 6px),
+    0 6px, 3px 6px,
+    3px 3px, 6px 3px
+  );
+
+  /* 2px 阶梯像素圆角裁切（用于按钮 / 搜索框 / 标签 / 徽章） */
+  --bt-px-clip-sm: polygon(
+    4px 0, calc(100% - 4px) 0,
+    calc(100% - 4px) 2px, calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px, 100% 4px,
+    100% calc(100% - 4px), calc(100% - 2px) calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 2px), calc(100% - 4px) calc(100% - 2px),
+    calc(100% - 4px) 100%, 4px 100%,
+    4px calc(100% - 2px), 2px calc(100% - 2px),
+    2px calc(100% - 4px), 0 calc(100% - 4px),
+    0 4px, 2px 4px,
+    2px 2px, 4px 2px
+  );
+}
+
+/* 1. 悬浮 Bento 卡片 & 速览弹窗：4px 像素玻璃阶梯框 */
+.bt-tile,
+.bt-peek-sheet {
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  clip-path: var(--bt-px-clip-lg);
+}
+.bt-tile::after,
+.bt-peek-sheet::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  border: 16px solid transparent;
+  border-image-source: var(--bt-px-frame);
+  border-image-slice: 4;
+  border-image-width: 16px;
+  border-image-repeat: stretch;
+  background: none;
+  pointer-events: none;
+  z-index: 3;
+}
+.bt-tile.bt-tilt:hover::after {
+  border-image-source: var(--bt-px-frame-hover);
+}
+
+/* 2. 悬浮顶部导航栏：3px 像素玻璃框 */
+.bt-nav {
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  clip-path: var(--bt-px-clip-md);
+}
+.bt-nav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 12px solid transparent;
+  border-image-source: var(--bt-px-frame);
+  border-image-slice: 4;
+  border-image-width: 12px;
+  border-image-repeat: stretch;
+  pointer-events: none;
+  z-index: 3;
+}
+.bt-nav-slider,
+.bt-nav-link {
+  border-radius: 0 !important;
+  clip-path: var(--bt-px-clip-sm);
+}
+
+/* 3. 所有玻璃按钮、搜索框、标签、时钟、徽章、灵感签：2px 像素玻璃框 */
+.bt-btn-primary,
+.bt-btn-ghost,
+.bt-back-link,
+.bt-peek-trigger,
+.bt-status-pill,
+.bt-greeting-pill,
+.bt-clock-mini,
+.bt-tag-pill,
+.bt-friend-pill,
+.bt-tags-count-badge,
+.bt-search-box,
+.bt-mood-btn,
+.bt-cheer-btn,
+.bt-tags-toggle,
+.bt-post-arrow {
+  border-radius: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  clip-path: var(--bt-px-clip-sm);
+}
+.bt-btn-primary::after,
+.bt-btn-ghost::after,
+.bt-back-link::after,
+.bt-peek-trigger::after,
+.bt-status-pill::after,
+.bt-greeting-pill::after,
+.bt-clock-mini::after,
+.bt-tag-pill::after,
+.bt-friend-pill::after,
+.bt-tags-count-badge::after,
+.bt-search-box::after,
+.bt-mood-btn::after,
+.bt-cheer-btn::after,
+.bt-tags-toggle::after,
+.bt-post-arrow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 0;
+  border: 8px solid transparent;
+  border-image-source: var(--bt-px-frame);
+  border-image-slice: 4;
+  border-image-width: 8px;
+  border-image-repeat: stretch;
+  background: none;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* 4. 头像框与小标签呼应像素倒角 */
+.bt-portrait-frame {
+  border-radius: 0 !important;
+  border: 0 !important;
+  clip-path: var(--bt-px-clip-md);
+}
+.bt-portrait-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 12px solid transparent;
+  border-image-source: var(--bt-px-frame);
+  border-image-slice: 4;
+  border-image-width: 12px;
+  border-image-repeat: stretch;
+  pointer-events: none;
+  z-index: 3;
+}
+.bt-portrait-frame img {
+  border-radius: 0 !important;
+}
+.bt-mini-tag,
+.bt-post-num,
+.bt-coord-tag,
+.bt-cheer-ring {
+  border-radius: 0 !important;
+  clip-path: var(--bt-px-clip-sm);
+}
+
+/* ==========================================================================
  * 响应式适配（Apple HIG Compact / Regular Size Classes）
  * ========================================================================== */
 @media (max-width: 960px) {
