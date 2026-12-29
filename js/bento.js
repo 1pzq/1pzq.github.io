@@ -1455,8 +1455,36 @@
       return 'night';                                    // 18:45 - 05:29 星夜月海
     }
 
+    var WORLD_STORAGE_KEY = 'bt-world-mode';
+    var WORLD_TTL_MS = 6 * 60 * 60 * 1000; // 手动切换状态跨页保持 6 小时，之后自动恢复跟随真实时间
+
+    function loadSavedWorldMode() {
+      try {
+        if (!win.localStorage) return 'auto';
+        var raw = win.localStorage.getItem(WORLD_STORAGE_KEY);
+        if (!raw) return 'auto';
+        var parsed = JSON.parse(raw);
+        if (parsed && /^(day|sunset|night)$/.test(parsed.mode) && (Date.now() - (parsed.ts || 0) < WORLD_TTL_MS)) {
+          return parsed.mode;
+        }
+        win.localStorage.removeItem(WORLD_STORAGE_KEY);
+      } catch (e) {}
+      return 'auto';
+    }
+
+    function saveWorldMode(mode) {
+      try {
+        if (!win.localStorage) return;
+        if (mode === 'auto') {
+          win.localStorage.removeItem(WORLD_STORAGE_KEY);
+        } else {
+          win.localStorage.setItem(WORLD_STORAGE_KEY, JSON.stringify({ mode: mode, ts: Date.now() }));
+        }
+      } catch (e) {}
+    }
+
     var queryMatch = (win.location.search || '').match(/[?&]world=(day|sunset|night)\b/i);
-    var worldMode = queryMatch ? queryMatch[1].toLowerCase() : 'auto';
+    var worldMode = queryMatch ? queryMatch[1].toLowerCase() : loadSavedWorldMode();
     var worldPhase = worldMode === 'auto' ? resolveAutoPhase() : worldMode;
     var theme = THEMES[worldPhase] || THEMES.night;
 
@@ -1988,8 +2016,9 @@
       drawJumpingFish(t);
     }
 
-    function applyWorld(newMode) {
+    function applyWorld(newMode, skipSave) {
       worldMode = newMode;
+      if (!skipSave) saveWorldMode(worldMode);
       worldPhase = worldMode === 'auto' ? resolveAutoPhase() : worldMode;
       syncDocumentWorld();
       buildScene();
@@ -1999,13 +2028,20 @@
     win.__btWorld = {
       getMode: function () { return worldMode; },
       getPhase: function () { return worldPhase; },
-      setMode: applyWorld,
+      setMode: function (m) { applyWorld(m, false); },
       cycle: function () {
         var order = ['auto', 'day', 'sunset', 'night'];
         var next = order[(order.indexOf(worldMode) + 1) % order.length];
-        applyWorld(next);
+        applyWorld(next, false);
       }
     };
+
+    // 多标签页联动同步世界切换
+    win.addEventListener('storage', function (e) {
+      if (e.key !== WORLD_STORAGE_KEY) return;
+      var synced = loadSavedWorldMode();
+      if (synced !== worldMode) applyWorld(synced, true);
+    });
 
     syncDocumentWorld();
     buildScene();

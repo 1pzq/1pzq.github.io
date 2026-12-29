@@ -16,8 +16,8 @@
     <link rel="apple-touch-icon" href="{{ site.baseurl }}/img/WechatIMG149.jpg">
     <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.baseurl | prepend: site.url }}">
 
-    <!-- Pre-paint World Phase (Day Sun / Sunset / Night Moon by local time) -->
-    <script>(function(){try{var q=(location.search.match(/[?&]world=(day|sunset|night)\b/i)||[])[1];var w=q?q.toLowerCase():'';if(!w){var d=new Date(),m=d.getHours()*60+d.getMinutes();w=(m>=420&&m<1020)?'day':((m>=330&&m<420)||(m>=1020&&m<1125))?'sunset':'night';}document.documentElement.setAttribute('data-world',w);}catch(e){}})();</script>
+    <!-- Pre-paint World Phase (URL > saved preference within 6h > local time) -->
+    <script>(function(){try{var q=(location.search.match(/[?&]world=(day|sunset|night)\b/i)||[])[1];var w=q?q.toLowerCase():'';if(!w&&window.localStorage){var raw=localStorage.getItem('bt-world-mode');if(raw){var o=JSON.parse(raw);if(o&&/^(day|sunset|night)$/.test(o.mode)&&Date.now()-(o.ts||0)<21600000)w=o.mode;}}if(!w){var d=new Date(),m=d.getHours()*60+d.getMinutes();w=(m>=420&&m<1020)?'day':((m>=330&&m<420)||(m>=1020&&m<1125))?'sunset':'night';}document.documentElement.setAttribute('data-world',w);}catch(e){}})();</script>
 
     <!-- Local Critical CSS First (Auto cache-busted per build) -->
     {% if page.layout == 'post' %}
