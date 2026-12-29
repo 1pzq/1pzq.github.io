@@ -127,7 +127,7 @@ button { font-family: inherit; }
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(180deg, #071324 0%, #0d213d 35%, #14324d 40%, #091827 100%);
+  background: linear-gradient(180deg, #132a4d 0%, #22497d 35%, #2b618a 40%, #122c46 100%);
   transition: background 0.6s var(--bt-ease);
 }
 
@@ -180,7 +180,7 @@ html[data-world="sunset"] .bt-canvas {
   left: 0;
   right: 0;
   height: calc(92px + env(safe-area-inset-top, 0px));
-  background: linear-gradient(180deg, rgba(7, 19, 36, 0.72) 0%, rgba(7, 19, 36, 0.34) 52%, transparent 100%);
+  background: linear-gradient(180deg, rgba(19, 42, 77, 0.54) 0%, rgba(25, 55, 99, 0.24) 52%, transparent 100%);
   -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
   mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
   pointer-events: none;
@@ -3225,9 +3225,10 @@ html[data-world="day"] .bt-footer-inner {
 }
 
 .bt-peek-sheet {
-  background: var(--bt-lg-bg-sheet);
-  -webkit-backdrop-filter: blur(18px) saturate(200%) brightness(1.03);
-  backdrop-filter: blur(18px) saturate(200%) brightness(1.03);
+  background-color: rgba(246, 250, 255, 0.95);
+  background-image: var(--bt-lg-bg-sheet);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: 1px solid var(--bt-lg-border);
   box-shadow:
     inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
@@ -3738,6 +3739,266 @@ html[data-world="day"] .bt-footer-inner {
     background-position: left 52% top 4px, right 50px bottom 4px, right 10px bottom 4px;
   }
 }
+
+/* ==========================================================================
+ * NIGHT & SUNSET LUMINOUS TYPOGRAPHY (星夜 & 黄昏模式：月白高亮文字与清朗通透夜海玻璃)
+ * 白天保持深炭黑文字，夜晚与黄昏自动切换为高对比月光白字 + 清朗月海玻璃底色
+ * ========================================================================== */
+html[data-world="night"],
+html[data-world="sunset"] {
+  --bt-bg: #132a4d;
+  --bt-surface: rgba(20, 48, 84, 0.42);
+  --bt-surface-strong: rgba(18, 44, 78, 0.64);
+  --bt-surface-hover: rgba(28, 64, 108, 0.54);
+  --bt-border-outer: rgba(214, 234, 255, 0.24);
+
+  --bt-ink: #f8fbff;
+  --bt-ink-soft: rgba(238, 246, 255, 0.92);
+  --bt-ink-muted: rgba(208, 228, 250, 0.84);
+  --bt-c1: #ffffff;
+  --bt-c2: #dbeafe;
+  --bt-c3: #bfdbfe;
+  --bt-c4: #93c5fd;
+  --bt-grad: linear-gradient(135deg, #e0f2fe 0%, #93c5fd 55%, #ffffff 100%);
+  --bt-grad-soft: linear-gradient(135deg, rgba(224, 242, 254, 0.16), rgba(147, 197, 253, 0.10));
+
+  --bt-lg-bg-pill: linear-gradient(180deg, rgba(196, 228, 255, 0.22) 0%, rgba(19, 46, 82, 0.34) 50%, rgba(182, 218, 255, 0.20) 100%);
+  --bt-lg-bg-chip: linear-gradient(180deg, rgba(206, 234, 255, 0.22) 0%, rgba(22, 52, 90, 0.30) 50%, rgba(188, 222, 255, 0.18) 100%);
+  --bt-lg-bg-sheet: linear-gradient(180deg, rgba(20, 46, 82, 0.92) 0%, rgba(15, 36, 66, 0.88) 50%, rgba(22, 50, 88, 0.92) 100%);
+  --bt-lg-sheen: rgba(215, 238, 255, 0.32);
+}
+html[data-world="sunset"] {
+  --bt-bg: #272d59;
+  --bt-lg-bg-pill: linear-gradient(180deg, rgba(255, 228, 210, 0.22) 0%, rgba(44, 42, 78, 0.36) 50%, rgba(240, 206, 218, 0.20) 100%);
+  --bt-lg-bg-chip: linear-gradient(180deg, rgba(255, 232, 218, 0.22) 0%, rgba(48, 46, 84, 0.32) 50%, rgba(240, 212, 224, 0.18) 100%);
+  --bt-lg-bg-sheet: linear-gradient(180deg, rgba(38, 38, 72, 0.92) 0%, rgba(28, 30, 60, 0.88) 50%, rgba(42, 40, 76, 0.92) 100%);
+}
+
+html[data-world="night"] ::selection,
+html[data-world="sunset"] ::selection {
+  background: rgba(147, 197, 253, 0.34);
+  color: #ffffff;
+}
+
+/* 卡片保持中央清透可见夜海、帆船与月波，外缘保留高亮白霜，文字附带柔影防背景干扰 */
+html[data-world="night"] .bt-tile,
+html[data-world="sunset"] .bt-tile {
+  background-image: radial-gradient(ellipse 88% 84% at 50% 50%, rgba(14, 34, 62, 0.24) 0%, rgba(22, 50, 86, 0.30) 64%, rgba(226, 242, 255, 0.42) 100%);
+  text-shadow: 0 1px 5px rgba(6, 18, 36, 0.56);
+}
+html[data-world="sunset"] .bt-tile {
+  background-image: radial-gradient(ellipse 88% 84% at 50% 50%, rgba(28, 28, 56, 0.26) 0%, rgba(42, 38, 72, 0.32) 64%, rgba(255, 236, 224, 0.40) 100%);
+}
+html[data-world="night"] .bt-nav,
+html[data-world="sunset"] .bt-nav {
+  text-shadow: 0 1px 5px rgba(6, 18, 36, 0.58);
+}
+
+/* 顶部导航：月光半透滑块 + 全程亮白文字，悬停滑动零反差闪烁 */
+html[data-world="night"] .bt-brand-orb,
+html[data-world="sunset"] .bt-brand-orb {
+  box-shadow: 0 0 12px rgba(190, 228, 255, 0.78);
+}
+html[data-world="night"] .bt-nav-slider,
+html[data-world="sunset"] .bt-nav-slider {
+  background: linear-gradient(160deg, rgba(196, 228, 255, 0.34) 0%, rgba(120, 178, 236, 0.22) 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.72),
+    inset 0 -1.5px 2px rgba(8, 24, 48, 0.24),
+    0 6px 16px -6px rgba(4, 14, 30, 0.42);
+}
+html[data-world="night"] .bt-nav-link,
+html[data-world="sunset"] .bt-nav-link {
+  color: rgba(235, 246, 255, 0.86);
+}
+html[data-world="night"] .bt-nav-link:hover,
+html[data-world="sunset"] .bt-nav-link:hover,
+html[data-world="night"] .bt-nav-link.is-active,
+html[data-world="sunset"] .bt-nav-link.is-active {
+  color: #ffffff;
+}
+html[data-world="night"] .bt-nav-links:not(.has-slider) .bt-nav-link.is-active,
+html[data-world="sunset"] .bt-nav-links:not(.has-slider) .bt-nav-link.is-active {
+  background: rgba(196, 228, 255, 0.26);
+}
+
+/* 按钮、标签与微件：高对比月白字 + 选中态冰白高亮胶囊 */
+html[data-world="night"] .bt-tag-pill.is-active,
+html[data-world="sunset"] .bt-tag-pill.is-active {
+  color: #0d2240;
+  text-shadow: none;
+  background: linear-gradient(155deg, rgba(246, 251, 255, 0.96) 0%, rgba(214, 234, 255, 0.88) 100%);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    0 8px 20px -6px rgba(6, 18, 36, 0.48);
+}
+html[data-world="night"] .bt-peek-trigger:hover,
+html[data-world="sunset"] .bt-peek-trigger:hover {
+  color: #0d2240;
+  text-shadow: none;
+  background: linear-gradient(155deg, rgba(246, 251, 255, 0.95) 0%, rgba(214, 234, 255, 0.86) 100%);
+}
+html[data-world="night"] .bt-post-arrow,
+html[data-world="sunset"] .bt-post-arrow {
+  color: #ffffff;
+  background: radial-gradient(circle at 50% 42%, rgba(22, 54, 96, 0.94) 54%, rgba(62, 114, 168, 0.84) 100%);
+}
+html[data-world="night"] .bt-cheer-ring,
+html[data-world="sunset"] .bt-cheer-ring {
+  background: linear-gradient(135deg, #1d4e89, #3b82c4);
+  box-shadow: 0 8px 18px -6px rgba(8, 28, 56, 0.62);
+}
+html[data-world="night"] .bt-tags-toggle,
+html[data-world="sunset"] .bt-tags-toggle {
+  background: rgba(196, 228, 255, 0.14);
+  color: var(--bt-ink-soft);
+}
+html[data-world="night"] .bt-tags-toggle:hover,
+html[data-world="sunset"] .bt-tags-toggle:hover {
+  background: rgba(196, 228, 255, 0.26);
+  color: #ffffff;
+}
+html[data-world="night"] .bt-mini-tag,
+html[data-world="sunset"] .bt-mini-tag,
+html[data-world="night"] .bt-coord-tag,
+html[data-world="sunset"] .bt-coord-tag,
+html[data-world="night"] .bt-post-num,
+html[data-world="sunset"] .bt-post-num {
+  background: rgba(196, 228, 255, 0.16);
+  color: #eef6ff;
+}
+html[data-world="night"] .bt-hairline-divider,
+html[data-world="sunset"] .bt-hairline-divider {
+  background: rgba(214, 234, 255, 0.24);
+}
+html[data-world="night"] .bt-search-box:focus-within,
+html[data-world="sunset"] .bt-search-box:focus-within {
+  box-shadow: var(--bt-lg-rim-chip), 0 0 0 3px rgba(147, 197, 253, 0.28);
+}
+html[data-world="night"] .bt-empty-state,
+html[data-world="sunset"] .bt-empty-state {
+  background: rgba(18, 42, 74, 0.78);
+  border-color: rgba(214, 234, 255, 0.36);
+}
+html[data-world="night"] .bt-peek-backdrop.is-open,
+html[data-world="sunset"] .bt-peek-backdrop.is-open {
+  background: rgba(6, 16, 34, 0.62);
+}
+html[data-world="night"] .bt-peek-sheet {
+  background-color: rgba(16, 38, 70, 0.95);
+  background-image: var(--bt-lg-bg-sheet);
+  text-shadow: 0 1px 4px rgba(6, 18, 36, 0.48);
+}
+html[data-world="sunset"] .bt-peek-sheet {
+  background-color: rgba(32, 32, 64, 0.95);
+  background-image: var(--bt-lg-bg-sheet);
+  text-shadow: 0 1px 4px rgba(12, 10, 28, 0.48);
+}
+html[data-world="night"] .bt-section-sub,
+html[data-world="sunset"] .bt-section-sub {
+  color: #edf6ff;
+  text-shadow: 0 1px 8px rgba(6, 18, 38, 0.92), 0 0 18px rgba(6, 18, 38, 0.72);
+}
+
+/* 文章页、更新日志、计划、归档与代码块夜间高亮适配 */
+html[data-world="night"] .bt-log-badge-new,
+html[data-world="night"] .bt-log-badge-update,
+html[data-world="night"] .bt-log-badge-site,
+html[data-world="night"] .bt-plan-status-doing,
+html[data-world="night"] .bt-plan-status-done,
+html[data-world="sunset"] .bt-log-badge-new,
+html[data-world="sunset"] .bt-log-badge-update,
+html[data-world="sunset"] .bt-log-badge-site,
+html[data-world="sunset"] .bt-plan-status-doing,
+html[data-world="sunset"] .bt-plan-status-done {
+  color: #f0f8ff;
+  background: rgba(186, 230, 253, 0.20);
+}
+html[data-world="night"] .bt-log-dot-new,
+html[data-world="sunset"] .bt-log-dot-new    { background: #ffffff; }
+html[data-world="night"] .bt-log-dot-update,
+html[data-world="sunset"] .bt-log-dot-update { background: #93c5fd; }
+html[data-world="night"] .bt-log-dot-site,
+html[data-world="sunset"] .bt-log-dot-site   { background: #cbd5e1; }
+html[data-world="night"] .bt-log-list,
+html[data-world="sunset"] .bt-log-list,
+html[data-world="night"] .bt-timeline,
+html[data-world="sunset"] .bt-timeline {
+  border-left-color: rgba(214, 234, 255, 0.28);
+}
+html[data-world="night"] .bt-bar-fill.has-data,
+html[data-world="sunset"] .bt-bar-fill.has-data {
+  background: linear-gradient(180deg, #e0f2fe 0%, #60a5fa 100%);
+}
+html[data-world="night"] .bt-prose a,
+html[data-world="sunset"] .bt-prose a {
+  border-bottom-color: rgba(186, 230, 253, 0.56);
+}
+html[data-world="night"] .bt-prose code,
+html[data-world="night"] .bt-log-hero code,
+html[data-world="night"] .bt-plan-hero code,
+html[data-world="night"] .bt-analytics-sub code,
+html[data-world="night"] .bt-comments-setup code,
+html[data-world="night"] .bt-token-steps code,
+html[data-world="sunset"] .bt-prose code,
+html[data-world="sunset"] .bt-log-hero code,
+html[data-world="sunset"] .bt-plan-hero code,
+html[data-world="sunset"] .bt-analytics-sub code,
+html[data-world="sunset"] .bt-comments-setup code,
+html[data-world="sunset"] .bt-token-steps code {
+  background: rgba(186, 230, 253, 0.16);
+  color: #e0f2fe;
+}
+html[data-world="night"] .bt-prose div.highlighter-rouge,
+html[data-world="night"] .bt-prose figure.highlight,
+html[data-world="night"] .bt-prose > pre,
+html[data-world="sunset"] .bt-prose div.highlighter-rouge,
+html[data-world="sunset"] .bt-prose figure.highlight,
+html[data-world="sunset"] .bt-prose > pre {
+  background: rgba(10, 26, 48, 0.80);
+  border-color: rgba(196, 228, 255, 0.24);
+  text-shadow: none;
+}
+html[data-world="night"] .bt-prose .highlight .n,
+html[data-world="sunset"] .bt-prose .highlight .n   { color: #e2e8f0; }
+html[data-world="night"] .bt-prose .highlight .c,
+html[data-world="night"] .bt-prose .highlight .c1,
+html[data-world="night"] .bt-prose .highlight .cm,
+html[data-world="sunset"] .bt-prose .highlight .c,
+html[data-world="sunset"] .bt-prose .highlight .c1,
+html[data-world="sunset"] .bt-prose .highlight .cm  { color: #94a3b8; }
+html[data-world="night"] .bt-prose .highlight .k,
+html[data-world="night"] .bt-prose .highlight .kd,
+html[data-world="night"] .bt-prose .highlight .kn,
+html[data-world="night"] .bt-prose .highlight .kr,
+html[data-world="night"] .bt-prose .highlight .kt,
+html[data-world="night"] .bt-prose .highlight .nt,
+html[data-world="sunset"] .bt-prose .highlight .k,
+html[data-world="sunset"] .bt-prose .highlight .kd,
+html[data-world="sunset"] .bt-prose .highlight .kn,
+html[data-world="sunset"] .bt-prose .highlight .kr,
+html[data-world="sunset"] .bt-prose .highlight .kt,
+html[data-world="sunset"] .bt-prose .highlight .nt  { color: #7dd3fc; }
+html[data-world="night"] .bt-prose .highlight .s,
+html[data-world="night"] .bt-prose .highlight .s1,
+html[data-world="night"] .bt-prose .highlight .s2,
+html[data-world="sunset"] .bt-prose .highlight .s,
+html[data-world="sunset"] .bt-prose .highlight .s1,
+html[data-world="sunset"] .bt-prose .highlight .s2  { color: #fda4af; }
+html[data-world="night"] .bt-prose .highlight .nf,
+html[data-world="night"] .bt-prose .highlight .nc,
+html[data-world="sunset"] .bt-prose .highlight .nf,
+html[data-world="sunset"] .bt-prose .highlight .nc  { color: #fde68a; }
+html[data-world="night"] .bt-prose .highlight .m,
+html[data-world="night"] .bt-prose .highlight .mi,
+html[data-world="night"] .bt-prose .highlight .mf,
+html[data-world="night"] .bt-prose .highlight .nb,
+html[data-world="night"] .bt-prose .highlight .na,
+html[data-world="sunset"] .bt-prose .highlight .m,
+html[data-world="sunset"] .bt-prose .highlight .mi,
+html[data-world="sunset"] .bt-prose .highlight .mf,
+html[data-world="sunset"] .bt-prose .highlight .nb,
+html[data-world="sunset"] .bt-prose .highlight .na  { color: #86efac; }
 
 /* ==========================================================================
  * 响应式适配（Apple HIG Compact / Regular Size Classes）
