@@ -2090,9 +2090,517 @@
     requestAnimationFrame(tick);
   }
 
+  /* ------------------------------------------------------------
+   * 21. 微弱海浪与远海海鸥环境音（纯 Web Audio API 实时合成，零音频文件开销）
+   * ---------------------------------------------------------- */
+  function initOceanAudio() {
+    var btn = $('#bt-sound-toggle');
+    var AudioCtx = win.AudioContext || win.webkitAudioContext;
+    if (!AudioCtx) {
+      if (btn) btn.style.display = 'none';
+      return;
+    }
+
+    var STORAGE_KEY = 'bt-ocean-audio';
+    function loadPref() {
+      try {
+        return (win.localStorage && win.localStorage.getItem(STORAGE_KEY) === 'off') ? 'off' : 'on';
+      } catch (e) {
+        return 'on';
+      }
+    }
+    function savePref(val) {
+      try {
+        if (win.localStorage) win.localStorage.setItem(STORAGE_KEY, val);
+      } catch (e) {}
+    }
+
+    var pref = loadPref(); // 'on' | 'off'
+    var ctx = null;
+    var masterGain = null;
+    var masterInput = null;
+    var gullBus = null;
+    var noiseBuf = null;
+    var built = false;
+    var isPlaying = false;
+    var gullTimer = null;
+    var suspendTimer = null;
+
+    function getPhase() {
+      return (win.__btWorld && win.__btWorld.getPhase)
+        ? win.__btWorld.getPhase()
+        : (doc.documentElement.getAttribute('data-world') || 'night');
+    }
+
+    function targetMasterGain() {
+      var p = getPhase();
+      if (p === 'day') return 0.36;
+      if (p === 'sunset') return 0.32;
+      return 0.27; // 星夜更轻柔克制
+    }
+
+    function updateButtonUI() {
+      if (!btn) return;
+      btn.classList.toggle('is-playing', isPlaying);
+      btn.classList.toggle('is-muted', pref === 'off');
+      btn.classList.toggle('is-armed', pref === 'on' && !isPlaying);
+      btn.setAttribute('aria-pressed', isPlaying ? 'true' : 'false');
+      if (pref === 'off') {
+        btn.title = '海浪与海鸥声已静音（点击开启）';
+      } else if (isPlaying) {
+        btn.title = '微弱海浪与海鸥声播放中（点击静音）';
+      } else {
+        btn.title = '点击开启微弱海浪与海鸥声';
+      }
+    }
+
+    function createOceanNoiseBuffer(audioCtx) {
+      var sr = audioCtx.sampleRate;
+      var len = Math.floor(sr * 8);
+      var buffer = audioCtx.createBuffer(2, len, sr);
+      var fadeLen = Math.floor(sr * 0.45);
+
+      for (var ch = 0; ch < 2; ch++) {
+        var data = buffer.getChannelData(ch);
+        var b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+        var brown = 0;
+        for (var i = 0; i < len; i++) {
+          var white = Math.random() * 2 - 1;
+          // Paul Kellet 粉红噪声滤波器
+          b0 = 0.99886 * b0 + white * 0.0555179;
+          b1 = 0.99332 * b1 + white * 0.0750759;
+          b2 = 0.96900 * b2 + white * 0.1538520;
+          b3 = 0.86650 * b3 + white * 0.3104856;
+          b4 = 0.55000 * b4 + white * 0.5329522;
+          b5 = -0.7616 * b5 - white * 0.0168980;
+          var pink = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.08;
+          b6 = white * 0.115926;
+
+          brown = (brown + 0.028 * white) / 1.028;
+          data[i] = Math.max(-0.92, Math.min(0.92, (pink * 0.52 + brown * 1.45) * 0.56));
+        }
+        // 首尾余弦交叉淡入淡出，彻底消除 8 秒循环接缝
+        for (var j = 0; j < fadeLen; j++) {
+          var t = j / fadeLen;
+          var w = 0.5 - 0.5 * Math.cos(Math.PI * t);
+          var tailIdx = len - fadeLen + j;
+          data[j] = data[j] * w + data[tailIdx] * (1 - w);
+        }
+      }
+      return buffer;
+    }
+
+    function createPanner(audioCtx, pan) {
+      if (audioCtx.createStereoPanner) {
+        var p = audioCtx.createStereoPanner();
+        p.pan.value = pan;
+        return p;
+      }
+      return audioCtx.createGain();
+    }
+
+    function buildGraph() {
+      if (built) return;
+      ctx = new AudioCtx();
+      noiseBuf = createOceanNoiseBuffer(ctx);
+
+      masterInput = ctx.createGain();
+      masterInput.gain.value = 1;
+
+      var masterWarmLP = ctx.createBiquadFilter();
+      masterWarmLP.type = 'lowpass';
+      masterWarmLP.frequency.value = 3400;
+      masterWarmLP.Q.value = 0.5;
+
+      masterGain = ctx.createGain();
+      masterGain.gain.value = 0.0001;
+
+      masterInput.connect(masterWarmLP);
+      masterWarmLP.connect(masterGain);
+      masterGain.connect(ctx.destination);
+
+      // 海浪层 1：缓慢起伏的近岸主涌浪（偏左声道，约 8.7 秒一浪 + 23 秒潮汐自然起伏）
+      var src1 = ctx.createBufferSource();
+      src1.buffer = noiseBuf;
+      src1.loop = true;
+
+      var lp1 = ctx.createBiquadFilter();
+      lp1.type = 'lowpass';
+      lp1.frequency.value = 340;
+      lp1.Q.value = 0.65;
+
+      var gain1 = ctx.createGain();
+      gain1.gain.value = 0.28;
+
+      var lfo1 = ctx.createOscillator();
+      lfo1.type = 'sine';
+      lfo1.frequency.value = 0.115;
+
+      var lfo1Freq = ctx.createGain();
+      lfo1Freq.gain.value = 210;
+      var lfo1Amp = ctx.createGain();
+      lfo1Amp.gain.value = 0.14;
+
+      var driftLfo = ctx.createOscillator();
+      driftLfo.type = 'sine';
+      driftLfo.frequency.value = 0.043;
+      var driftFreq = ctx.createGain();
+      driftFreq.gain.value = 80;
+
+      lfo1.connect(lfo1Freq);
+      lfo1Freq.connect(lp1.frequency);
+      lfo1.connect(lfo1Amp);
+      lfo1Amp.connect(gain1.gain);
+      driftLfo.connect(driftFreq);
+      driftFreq.connect(lp1.frequency);
+
+      var pan1 = createPanner(ctx, -0.18);
+      src1.connect(lp1);
+      lp1.connect(gain1);
+      gain1.connect(pan1);
+      pan1.connect(masterInput);
+
+      // 海浪层 2：轻柔退潮泡沫声（偏右声道、错开相位，约 12.2 秒周期）
+      var src2 = ctx.createBufferSource();
+      src2.buffer = noiseBuf;
+      src2.loop = true;
+
+      var bp2 = ctx.createBiquadFilter();
+      bp2.type = 'bandpass';
+      bp2.frequency.value = 620;
+      bp2.Q.value = 0.55;
+
+      var gain2 = ctx.createGain();
+      gain2.gain.value = 0.14;
+
+      var lfo2 = ctx.createOscillator();
+      lfo2.type = 'sine';
+      lfo2.frequency.value = 0.082;
+      var lfo2Freq = ctx.createGain();
+      lfo2Freq.gain.value = 230;
+      var lfo2Amp = ctx.createGain();
+      lfo2Amp.gain.value = 0.085;
+
+      lfo2.connect(lfo2Freq);
+      lfo2Freq.connect(bp2.frequency);
+      lfo2.connect(lfo2Amp);
+      lfo2Amp.connect(gain2.gain);
+
+      var pan2 = createPanner(ctx, 0.20);
+      src2.connect(bp2);
+      bp2.connect(gain2);
+      gain2.connect(pan2);
+      pan2.connect(masterInput);
+
+      // 海浪层 3：柔和低频海面底噪（营造开阔海岸空间感）
+      var src3 = ctx.createBufferSource();
+      src3.buffer = noiseBuf;
+      src3.loop = true;
+
+      var lp3 = ctx.createBiquadFilter();
+      lp3.type = 'lowpass';
+      lp3.frequency.value = 135;
+      lp3.Q.value = 0.5;
+
+      var gain3 = ctx.createGain();
+      gain3.gain.value = 0.18;
+
+      src3.connect(lp3);
+      lp3.connect(gain3);
+      gain3.connect(masterInput);
+
+      // 远海海鸥声总线 + 开阔海面柔和回声
+      gullBus = ctx.createGain();
+      gullBus.gain.value = 1;
+
+      var gullLP = ctx.createBiquadFilter();
+      gullLP.type = 'lowpass';
+      gullLP.frequency.value = 2650;
+      gullLP.Q.value = 0.65;
+
+      var echoDelay = ctx.createDelay(1.0);
+      echoDelay.delayTime.value = 0.28;
+      var echoLP = ctx.createBiquadFilter();
+      echoLP.type = 'lowpass';
+      echoLP.frequency.value = 1450;
+      var echoFeedback = ctx.createGain();
+      echoFeedback.gain.value = 0.28;
+
+      gullBus.connect(gullLP);
+      gullLP.connect(masterInput);
+      gullLP.connect(echoDelay);
+      echoDelay.connect(echoLP);
+      echoLP.connect(echoFeedback);
+      echoFeedback.connect(masterInput);
+      echoFeedback.connect(echoDelay);
+
+      var now = ctx.currentTime;
+      src1.start(now, 0);
+      src2.start(now, 3.9);
+      src3.start(now, 1.7);
+      lfo1.start(now);
+      driftLfo.start(now);
+      lfo2.start(now);
+
+      built = true;
+    }
+
+    function triggerGullCry(when, panVal, pitchScale, volScale) {
+      if (!ctx || !gullBus || !noiseBuf || ctx.state !== 'running') return;
+      var f0 = (1460 + Math.random() * 320) * (pitchScale || 1);
+      var dur = 0.44 + Math.random() * 0.18;
+      var peak = 0.105 * (volScale || 1);
+
+      var osc1 = ctx.createOscillator();
+      osc1.type = 'triangle';
+      var osc2 = ctx.createOscillator();
+      osc2.type = 'sawtooth';
+      osc2.detune.value = 11;
+
+      var osc2Gain = ctx.createGain();
+      osc2Gain.gain.value = 0.26;
+
+      // 喉部微小颤音，模拟真实海鸟声带微颤
+      var vib = ctx.createOscillator();
+      vib.type = 'sine';
+      vib.frequency.value = 26 + Math.random() * 7;
+      var vibDepth = ctx.createGain();
+      vibDepth.gain.value = 16;
+      vib.connect(vibDepth);
+      vibDepth.connect(osc1.frequency);
+      vibDepth.connect(osc2.frequency);
+
+      // 自然拱形海鸥音高曲线（起扬 -> 滑翔 -> 轻落）
+      [osc1.frequency, osc2.frequency].forEach(function (param) {
+        param.setValueAtTime(f0 * 0.86, when);
+        param.exponentialRampToValueAtTime(f0 * 1.16, when + 0.075);
+        param.linearRampToValueAtTime(f0 * 1.07, when + 0.17);
+        param.exponentialRampToValueAtTime(f0 * 0.66, when + dur);
+      });
+
+      // 共振峰带通，塑造远海微哑的鸟鸣音色而非电子嘀声
+      var formant = ctx.createBiquadFilter();
+      formant.type = 'bandpass';
+      formant.frequency.value = f0 * 1.12;
+      formant.Q.value = 2.6;
+
+      // 极轻气声纹理，增加真实羽翼空气感
+      var breath = ctx.createBufferSource();
+      breath.buffer = noiseBuf;
+      var breathBP = ctx.createBiquadFilter();
+      breathBP.type = 'bandpass';
+      breathBP.frequency.value = f0 * 1.25;
+      breathBP.Q.value = 4.2;
+      var breathGain = ctx.createGain();
+      breathGain.gain.value = 0.06;
+
+      var env = ctx.createGain();
+      env.gain.setValueAtTime(0.0001, when);
+      env.gain.linearRampToValueAtTime(peak, when + 0.065);
+      env.gain.exponentialRampToValueAtTime(peak * 0.72, when + 0.18);
+      env.gain.exponentialRampToValueAtTime(0.0001, when + dur + 0.09);
+
+      var panner = createPanner(ctx, panVal);
+
+      osc1.connect(formant);
+      osc2.connect(osc2Gain);
+      osc2Gain.connect(formant);
+      breath.connect(breathBP);
+      breathBP.connect(breathGain);
+      breathGain.connect(env);
+      formant.connect(env);
+      env.connect(panner);
+      panner.connect(gullBus);
+
+      var stopAt = when + dur + 0.14;
+      osc1.start(when);
+      osc2.start(when);
+      vib.start(when);
+      breath.start(when, Math.random() * 5, dur + 0.14);
+      osc1.stop(stopAt);
+      osc2.stop(stopAt);
+      vib.stop(stopAt);
+      osc1.onended = function () {
+        try {
+          osc1.disconnect();
+          osc2.disconnect();
+          vib.disconnect();
+          breath.disconnect();
+          formant.disconnect();
+          env.disconnect();
+          panner.disconnect();
+        } catch (e) {}
+      };
+    }
+
+    function playGullPhrase() {
+      if (!isPlaying || !ctx || ctx.state !== 'running' || doc.hidden) return;
+      var phase = getPhase();
+      var baseVol = phase === 'night' ? 0.62 : (phase === 'sunset' ? 0.85 : 0.96);
+      var pan = (Math.random() * 1.48) - 0.74;
+      var pitch = 0.92 + Math.random() * 0.18;
+      var now = ctx.currentTime + 0.05;
+      var r = Math.random();
+
+      if (r < 0.50) {
+        triggerGullCry(now, pan, pitch, baseVol * (0.75 + Math.random() * 0.25));
+      } else if (r < 0.85) {
+        triggerGullCry(now, pan, pitch, baseVol * 0.88);
+        triggerGullCry(now + 0.60 + Math.random() * 0.18, pan * 0.85, pitch * 0.94, baseVol * 0.64);
+      } else {
+        triggerGullCry(now, pan, pitch * 1.04, baseVol * 0.78);
+        triggerGullCry(now + 0.30, pan * 0.92, pitch * 0.97, baseVol * 0.62);
+        triggerGullCry(now + 0.62, pan * 0.82, pitch * 0.89, baseVol * 0.44);
+      }
+    }
+
+    function scheduleNextGull(isInitial) {
+      clearTimeout(gullTimer);
+      if (!isPlaying || doc.hidden) return;
+      var phase = getPhase();
+      var delayMs;
+      if (isInitial) {
+        delayMs = phase === 'night' ? (3800 + Math.random() * 2400) : (2200 + Math.random() * 2000);
+      } else if (phase === 'night') {
+        delayMs = 18000 + Math.random() * 16000;
+      } else {
+        delayMs = 10000 + Math.random() * 12000;
+      }
+      gullTimer = setTimeout(function () {
+        playGullPhrase();
+        scheduleNextGull(false);
+      }, delayMs);
+    }
+
+    function attachUnlockListeners() {
+      doc.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
+      doc.addEventListener('keydown', onFirstGesture, { capture: true, passive: true });
+    }
+
+    function removeUnlockListeners() {
+      doc.removeEventListener('pointerdown', onFirstGesture, true);
+      doc.removeEventListener('keydown', onFirstGesture, true);
+    }
+
+    function startAudio(fadeSec) {
+      clearTimeout(suspendTimer);
+      try {
+        buildGraph();
+      } catch (e) {
+        return Promise.resolve(false);
+      }
+      var res = ctx.state === 'suspended' ? ctx.resume() : Promise.resolve();
+      // 防止部分浏览器在未交互时 resume() 永久挂起，加 400ms 超时兜底
+      var guarded = Promise.race([
+        Promise.resolve(res).then(function () { return true; }).catch(function () { return false; }),
+        new Promise(function (resolve) { setTimeout(function () { resolve(false); }, 400); })
+      ]);
+      return guarded.then(function () {
+        if (!ctx || ctx.state !== 'running') {
+          isPlaying = false;
+          updateButtonUI();
+          return false;
+        }
+        removeUnlockListeners();
+        isPlaying = true;
+        var now = ctx.currentTime;
+        var tc = Math.max(0.18, (fadeSec || 1.6) / 3);
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setTargetAtTime(targetMasterGain(), now, tc);
+        scheduleNextGull(true);
+        updateButtonUI();
+        return true;
+      });
+    }
+
+    function pauseAudio(fadeSec) {
+      clearTimeout(gullTimer);
+      clearTimeout(suspendTimer);
+      isPlaying = false;
+      updateButtonUI();
+      if (!ctx || !masterGain) return;
+      var now = ctx.currentTime;
+      var tc = Math.max(0.06, (fadeSec || 0.35) / 3);
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setTargetAtTime(0.0001, now, tc);
+      suspendTimer = setTimeout(function () {
+        if (!isPlaying && ctx && ctx.state === 'running') {
+          ctx.suspend().catch(function () {});
+        }
+      }, Math.round((fadeSec || 0.35) * 1000) + 140);
+    }
+
+    function onFirstGesture(e) {
+      if (pref !== 'on' || isPlaying) {
+        removeUnlockListeners();
+        return;
+      }
+      // 若用户直接点了声音按钮本身，交给按钮 click 事件统一处理，避免二次触发
+      if (btn && e.target && btn.contains(e.target)) return;
+      removeUnlockListeners();
+      startAudio(2.0);
+    }
+
+    if (btn) {
+      btn.addEventListener('click', function () {
+        removeUnlockListeners();
+        if (isPlaying) {
+          pref = 'off';
+          savePref('off');
+          pauseAudio(0.4);
+        } else {
+          pref = 'on';
+          savePref('on');
+          startAudio(1.2);
+        }
+      });
+    }
+
+    // 切换白天/黄昏/星夜时平滑调整海浪音量与海鸥频率
+    win.addEventListener('bt-world-change', function () {
+      if (!isPlaying || !ctx || !masterGain || ctx.state !== 'running') return;
+      masterGain.gain.setTargetAtTime(targetMasterGain(), ctx.currentTime, 0.55);
+    });
+
+    // 切换浏览器标签页时柔和淡出静音，切回时自动恢复
+    doc.addEventListener('visibilitychange', function () {
+      if (doc.hidden) {
+        if (isPlaying) pauseAudio(0.35);
+      } else if (pref === 'on' && built) {
+        startAudio(1.2);
+      }
+    });
+
+    // 跨标签页同步静音偏好
+    win.addEventListener('storage', function (e) {
+      if (e.key !== STORAGE_KEY) return;
+      pref = loadPref();
+      if (pref === 'off' && isPlaying) pauseAudio(0.35);
+      else if (pref === 'on' && !isPlaying) attachUnlockListeners();
+      updateButtonUI();
+    });
+
+    win.__btAudio = {
+      getState: function () {
+        return { pref: pref, playing: isPlaying, ctxState: ctx ? ctx.state : 'idle', phase: getPhase() };
+      },
+      toggle: function () { if (btn) btn.click(); },
+      triggerGull: function () { playGullPhrase(); }
+    };
+
+    updateButtonUI();
+    if (pref === 'on') {
+      attachUnlockListeners();
+      // 若浏览器已具备用户激活态（例如站内点击跳转进入），自动平滑淡入；否则零报错等待首次轻触
+      if (navigator.userActivation && navigator.userActivation.hasBeenActive) {
+        startAudio(2.0);
+      }
+    }
+  }
+
   function boot() {
     cleanupLegacySW();
-    [initPixelOcean, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initNavSlider, initMagneticAndRipple, initLinkPrefetch, initVisitBeacon, initReveal]
+    [initPixelOcean, initOceanAudio, initSplitTitle, initClock, initMottoAndMood, initHeroCanvas, initVinylAndCheer, initFilters, initTagsArchive, initLogAndPlan, initActivityChart, initPostReader, initGiscus, initQuickPeek, initTilt, initLiquidGlass, initNavSlider, initMagneticAndRipple, initLinkPrefetch, initVisitBeacon, initReveal]
       .forEach(function (fn) {
         try { fn(); } catch (err) { if (win.console) console.warn('[bento]', fn.name, err); }
       });

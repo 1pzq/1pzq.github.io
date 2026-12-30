@@ -46,10 +46,16 @@
     <!-- Floating Frosted-Glass Pill Navbar -->
     <header class="bt-nav-wrap">
         <nav class="bt-nav" aria-label="主导航">
-            <a class="bt-brand" href="{{ site.baseurl }}/">
-                <span class="bt-brand-orb"></span>
-                <span class="bt-brand-name">{{ site.title }}</span>
-            </a>
+            <div class="bt-nav-left">
+                <a class="bt-brand" href="{{ site.baseurl }}/">
+                    <span class="bt-brand-orb"></span>
+                    <span class="bt-brand-name">{{ site.title }}</span>
+                </a>
+                <button type="button" class="bt-sound-btn" id="bt-sound-toggle" aria-label="切换海浪与海鸥环境音" aria-pressed="false" title="点击开启微弱海浪与海鸥声">
+                    <span class="bt-sound-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span class="bt-sound-label">海声</span>
+                </button>
+            </div>
 
             <div class="bt-nav-links">
                 <a href="{{ site.baseurl }}/" class="bt-nav-link{% if page.url == '/' or page.url == '/index.html' %} is-active{% endif %}">首页</a>
